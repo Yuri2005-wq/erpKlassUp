@@ -1595,7 +1595,7 @@ CREATE TABLE IF NOT EXISTS Candidature (
 -- ==============================================================
 
 CREATE TABLE IF NOT EXISTS Eleve (
-                                     idEleve VARCHAR(50) NOT NULL,
+    idEleve VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idUtilisateur VARCHAR(50) NULL,
     matricule VARCHAR(50) NOT NULL,
@@ -1606,10 +1606,19 @@ CREATE TABLE IF NOT EXISTS Eleve (
     lieuNaissance VARCHAR(100),
     adresse TEXT,
     nationalite VARCHAR(50) DEFAULT 'Camerounaise',
+    ancienneEcole Varchar(150),
+    noteBulletinAncienneEcole DECIMAL(5,2) NULL DEFAULT NULL,
+    BulletinAncienneEcolePath VARCHAR(550),
     nomTuteur VARCHAR(100),
     telephoneTuteur VARCHAR(30),
     emailTuteur VARCHAR(100),
     photoPath VARCHAR(255),
+
+    statusEleve VARCHAR(50) DEFAULT  'Actif',
+    dateInscription DATE,
+    dateSortie Date,
+    motifSortie TEXT,
+
     antecedentsMedicaux TEXT,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
@@ -1625,7 +1634,7 @@ CREATE TABLE IF NOT EXISTS Eleve (
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS Parent (
-                                      idParent VARCHAR(50) NOT NULL,
+    idParent VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idUtilisateur VARCHAR(50) NULL,
     nom VARCHAR(100) NOT NULL,
@@ -1649,7 +1658,7 @@ CREATE TABLE IF NOT EXISTS Parent (
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS ParentEleve (
-                                           idParentEleve VARCHAR(50) NOT NULL,
+    idParentEleve VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idParent VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
@@ -1768,7 +1777,7 @@ CREATE TABLE IF NOT EXISTS Evaluation (
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS Note (
-                                    idNote VARCHAR(50) NOT NULL,
+    idNote VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEvaluation VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,

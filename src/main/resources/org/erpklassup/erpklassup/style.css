@@ -86,18 +86,55 @@
 
 /* ================ 3. FORMULAIRES (INPUTS, COMBOBOX, ETC.) =============== */
 
+/* ============================================================
+   Champs texte — style de base + focus identique au DatePicker
+   ============================================================ */
+
 .input {
     -fx-background-color: white !important;
     -fx-border-color: #E2E8F0 !important;
     -fx-background-radius: 10;
     -fx-border-radius: 10;
     -fx-padding: 8 14;
+    /* Neutralise le ring AtlantaFX pour ne garder QUE notre bordure orange */
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-background-insets: 0;
 }
 
+/* Focus sur un TextField qui porte .input directement */
 .input:focused {
     -fx-border-color: #F5A524 !important;
-    -fx-effect: dropshadow(three-pass-box, rgba(245, 165, 36, 0.2), 6, 0, 0, 0);
+    -fx-border-width: 1.5 !important;
+    -fx-effect: dropshadow(three-pass-box, rgba(245, 165, 36, 0.35), 8, 0, 0, 0) !important;
 }
+
+/* Hover : bordure discrète avant focus */
+.input:hover {
+    -fx-border-color: #CBD5E1 !important;
+}
+
+/* Filet de sécurité : .input posé sur un conteneur (HBox/VBox autour du TextField) */
+.input:focused-within {
+    -fx-border-color: #F5A524 !important;
+    -fx-border-width: 1.5 !important;
+    -fx-effect: dropshadow(three-pass-box, rgba(245, 165, 36, 0.35), 8, 0, 0, 0) !important;
+}
+
+/* Quand le TextField enfant (dans un conteneur .input) est focus,
+   on neutralise son propre ring pour ne garder que celui du conteneur */
+.input .text-field:focused,
+.input .text-field:focused .text {
+    -fx-border-color: transparent !important;
+    -fx-background-color: transparent !important;
+    -fx-effect: none !important;
+    -fx-focus-color: transparent !important;
+    -fx-faint-focus-color: transparent !important;
+}
+
+
+
+
 
 .combo-box .list-cell {
     -fx-text-fill: #1E293B !important;
@@ -1012,6 +1049,8 @@
     -fx-border-color: transparent;
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
+
+
 }
 
 .toggle-password-btn {

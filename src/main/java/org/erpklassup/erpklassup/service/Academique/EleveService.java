@@ -1,25 +1,82 @@
 package org.erpklassup.erpklassup.service.Academique;
 
+import org.erpklassup.erpklassup.dao.module2.ClasseDAO;
 import org.erpklassup.erpklassup.dao.Academique.EleveDAO;
+import org.erpklassup.erpklassup.dto.*;
+import org.erpklassup.erpklassup.enums.StatutEleve;
+import org.erpklassup.erpklassup.models.module2.Classe;
 import org.erpklassup.erpklassup.models.Academique.Eleve;
 import org.erpklassup.erpklassup.service.ServiceAsyncBase;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
+@SuppressWarnings({"unused", "SpellCheckingInspection"})
 public class EleveService extends ServiceAsyncBase {
 
     private final EleveDAO eleveDAO;
+    private final ClasseDAO classeDAO;
 
     public EleveService() {
-        this(new EleveDAO());
+        this(new EleveDAO(), new ClasseDAO());
     }
 
-    public EleveService(EleveDAO eleveDAO) {
+    public EleveService(EleveDAO eleveDAO, ClasseDAO classeDAO) {
         this.eleveDAO = eleveDAO;
+        this.classeDAO = classeDAO;
     }
+
+    // ==========================================
+    // RECHERCHE PAGINÉE
+    // ==========================================
+
+    public ResultatPagine<EleveLigne> rechercher(FiltreEleve filtre) {
+        if (filtre == null) throw new IllegalArgumentException("Le filtre est obligatoire.");
+        if (filtre.idEcole() == null || filtre.idEcole().isBlank()) {
+            throw new IllegalArgumentException("L'identifiant de l'école est obligatoire.");
+        }
+        return eleveDAO.rechercherPagine(filtre);
+    }
+
+    public void rechercherAsync(FiltreEleve filtre,
+                                Consumer<ResultatPagine<EleveLigne>> onSucces,
+                                Consumer<Throwable> onErreur) {
+        long jeton = nouvelleRequete();
+        executer(() -> rechercher(filtre),
+                resultat -> {
+                    if (estRequeteActuelle(jeton)) onSucces.accept(resultat);
+                },
+                erreur -> {
+                    if (estRequeteActuelle(jeton)) onErreur.accept(erreur);
+                });
+    }
+
+    // ==========================================
+    // CHARGEMENT DES FILTRES
+    // ==========================================
+
+    /**
+     * Charge les classes. (Utile pour l'interface, même si on n'a pas encore d'inscriptions)
+     */
+    public void chargerClassesAsync(String idEcole, Consumer<List<Classe>> onSucces,
+                                    Consumer<Throwable> onErreur) {
+        executer(() -> classeDAO.rechercher(idEcole, null, null, null), onSucces, onErreur);
+    }
+
+    /**
+     * Charge la liste des statuts disponibles pour le ComboBox.
+     */
+    public void chargerStatutsAsync(Consumer<List<StatutEleve>> onSucces,
+                                    Consumer<Throwable> onErreur) {
+        executer(() -> List.of(StatutEleve.values()), onSucces, onErreur);
+    }
+
+    // ==========================================
+    // LECTURE STANDARD
+    // ==========================================
 
     public Optional<Eleve> charger(String idEcole, String idEleve) {
         validerIdentifiant(idEcole, "L'école");
@@ -76,23 +133,16 @@ public class EleveService extends ServiceAsyncBase {
         executer(() -> listerSansCompte(idEcole), onSucces, onErreur);
     }
 
-    public List<Eleve> rechercher(String idEcole, String terme) {
-        validerIdentifiant(idEcole, "L'école");
-        return eleveDAO.rechercher(idEcole, terme);
-    }
-
-    public void rechercherAsync(String idEcole, String terme,
-                                Consumer<List<Eleve>> onSucces,
-                                Consumer<Throwable> onErreur) {
-        executer(() -> rechercher(idEcole, terme), onSucces, onErreur);
-    }
+    // ==========================================
+    // CRÉATION / MODIFICATION / SUPPRESSION
+    // ==========================================
 
     public void creer(Eleve eleve) {
         valider(eleve);
         if (eleveDAO.existeMatricule(eleve.getIdEcole(), eleve.getMatricule(), null)) {
             throw new IllegalArgumentException("Ce matricule est déjà utilisé dans cette école.");
         }
-        if (!eleveDAO.insert(eleve)) {
+        if (!eleveDAO.create(eleve)) {
             throw new IllegalStateException("Impossible de créer l'élève (matricule déjà utilisé ou erreur de base de données).");
         }
     }
@@ -134,6 +184,41 @@ public class EleveService extends ServiceAsyncBase {
         executerSansRetour(() -> supprimer(idEcole, idEleve), onSucces, onErreur);
     }
 
+    // ==========================================
+    // ACTIONS PAR LOT
+    // ==========================================
+
+    public void supprimerEnMasseAsync(String idEcole, Set<String> idsEleves,
+                                      Runnable onSucces, Consumer<Throwable> onErreur) {
+        executerSansRetour(() -> {
+            for (String idEleve : idsEleves) {
+                try {
+                    supprimer(idEcole, idEleve);
+                } catch (Exception e) {
+                    System.err.println("Échec suppression élève " + idEleve + " : " + e.getMessage());
+                }
+            }
+        }, onSucces, onErreur);
+    }
+
+    public void changerStatutEnMasseAsync(String idEcole, Set<String> idsEleves, StatutEleve nouveauStatut,
+                                          Runnable onSucces, Consumer<Throwable> onErreur) {
+        executerSansRetour(() -> {
+            for (String idEleve : idsEleves) {
+                Eleve eleve = eleveDAO.findById(idEcole, idEleve)
+                        .orElseThrow(() -> new IllegalStateException("Élève introuvable : " + idEleve));
+                eleve.setStatusEleve(nouveauStatut.getLibelle());
+                if (!eleveDAO.update(eleve)) {
+                    System.err.println("Échec mise à jour statut de l'élève " + idEleve);
+                }
+            }
+        }, onSucces, onErreur);
+    }
+
+    // ==========================================
+    // LIAISON UTILISATEUR
+    // ==========================================
+
     public void lierUtilisateur(String idEcole, String idEleve, String idUtilisateur) {
         validerIdentifiant(idEcole, "L'école");
         validerIdentifiant(idEleve, "L'élève");
@@ -165,6 +250,10 @@ public class EleveService extends ServiceAsyncBase {
         executerSansRetour(() -> delierUtilisateur(idEcole, idEleve), onSucces, onErreur);
     }
 
+    // ==========================================
+    // VALIDATION MÉTIER
+    // ==========================================
+
     private void valider(Eleve eleve) {
         if (eleve == null) throw new IllegalArgumentException("L'élève est obligatoire.");
         validerIdentifiant(eleve.getIdEcole(), "L'école");
@@ -180,6 +269,9 @@ public class EleveService extends ServiceAsyncBase {
         validerLongueur(eleve.getTelephoneTuteur(), 30, "Le téléphone du tuteur");
         validerLongueur(eleve.getEmailTuteur(), 100, "L'adresse e-mail du tuteur");
         validerLongueur(eleve.getPhotoPath(), 255, "Le chemin de la photo");
+        validerLongueur(eleve.getAncienneEcole(), 50, "L'ancienne école");
+        validerLongueur(eleve.getBulletinAncienneEcolePath(), 550, "Le chemin du bulletin de l'ancienne école");
+
         if (eleve.getDateNaissance() != null && eleve.getDateNaissance().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("La date de naissance ne peut pas être dans le futur.");
         }
@@ -192,6 +284,9 @@ public class EleveService extends ServiceAsyncBase {
             eleve.setNationalite("Camerounaise");
         } else {
             eleve.setNationalite(eleve.getNationalite().trim());
+        }
+        if (eleve.getStatusEleve() == null || eleve.getStatusEleve().isBlank()) {
+            eleve.setStatusEleve(StatutEleve.ACTIF.getLibelle());
         }
     }
 

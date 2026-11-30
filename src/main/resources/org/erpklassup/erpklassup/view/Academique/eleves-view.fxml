@@ -2,7 +2,10 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Pagination?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
@@ -16,90 +19,153 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<VBox spacing="18" styleClass="page-root" stylesheets="@../../style.css"
-      xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.ElevesController">
-    <padding>
-        <Insets bottom="22" left="24" right="24" top="22"/>
-    </padding>
-    <children>
+<StackPane fx:id="rootStack" styleClass="root-pane"
+           stylesheets="@../../style.css"
+           xmlns="http://javafx.com/javafx/26"
+           xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.ElevesController">
+
+    <VBox spacing="16" VBox.vgrow="ALWAYS">
+        <padding><Insets bottom="20" left="24" right="24" top="20" /></padding>
+
+        <!-- ==================== TOOLBAR ==================== -->
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-toolbar">
+
+            <!-- Recherche -->
+            <HBox alignment="CENTER_LEFT" styleClass="search-box-light">
+                <FontIcon iconLiteral="fth-search" iconSize="14" styleClass="search-icon-light" />
+                <TextField fx:id="searchEleveField" promptText="Rechercher un élève (nom, matricule, tuteur)..." styleClass="search-field-inner" HBox.hgrow="ALWAYS" />
+                <Button fx:id="clearSearchEleve" styleClass="btn-clear-search">
+                    <graphic><FontIcon iconLiteral="fth-x" iconSize="10" /></graphic>
+                </Button>
+            </HBox>
+
+            <!-- Filtres -->
+            <ComboBox fx:id="filtreClasseCombo" prefWidth="180" promptText="Toutes les classes" styleClass="combo-box" />
+            <ComboBox fx:id="filtreStatutCombo" prefWidth="150" promptText="Tous les statuts" styleClass="special-combo" />
+
+            <Region HBox.hgrow="ALWAYS" />
+
+            <!-- Commutateur de Vue (Kanban / Tableau) -->
+            <HBox spacing="0" styleClass="lang-selector">
+                <ToggleButton fx:id="btnVueCartes" prefHeight="32" selected="true" styleClass="lang-btn, lang-btn-left" text="Kanban">
+                    <graphic><FontIcon iconLiteral="fth-grid" iconSize="12" /></graphic>
+                    <toggleGroup>
+                        <ToggleGroup fx:id="groupVue" />
+                    </toggleGroup>
+                </ToggleButton>
+                <ToggleButton fx:id="btnVueTable" prefHeight="32" styleClass="lang-btn, lang-btn-right" text="Liste" toggleGroup="$groupVue">
+                    <graphic><FontIcon iconLiteral="fth-list" iconSize="12" /></graphic>
+                </ToggleButton>
+            </HBox>
+
+            <!-- Actions Groupées -->
+            <Button fx:id="btnActionsGroupees" styleClass="button-primary" text="Actions groupées">
+                <graphic><FontIcon iconLiteral="fth-layers" iconSize="14" /></graphic>
+            </Button>
+
+            <!-- Action Création -->
+            <Button fx:id="btnNouveauEleve" styleClass="button-primary" text="Inscrire un élève">
+                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
+            </Button>
+        </HBox>
+
+        <!-- ==================== BANDEAU STATISTIQUES ==================== -->
         <HBox alignment="CENTER_LEFT" spacing="12">
-            <VBox spacing="4">
-                <Label styleClass="page-title" text="Gestion des élèves"/>
-                <Label styleClass="page-subtitle" text="Consultez et gérez les dossiers des élèves de l'école."/>
-            </VBox>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#handleActualiser" styleClass="btn-secondary" text="Actualiser">
-                <graphic><FontIcon iconLiteral="fth-refresh-cw"/></graphic>
-            </Button>
-            <Button onAction="#handleNouvelEleve" styleClass="btn-primary" text="Nouvel élève">
-                <graphic><FontIcon iconLiteral="fth-plus"/></graphic>
-            </Button>
+            <!-- Total Élèves -->
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10" styleClass="stat-card-compact" HBox.hgrow="ALWAYS">
+                <StackPane style="-fx-min-width:32; -fx-min-height:32; -fx-max-width:32; -fx-max-height:32;" styleClass="stat-icon icon-sm icon-blue">
+                    <FontIcon iconLiteral="fth-users" iconSize="14" />
+                </StackPane>
+                <VBox spacing="0">
+                    <Label styleClass="stat-card-label" text="Effectif total" />
+                    <Label fx:id="statTotalEleves" styleClass="stat-number" text="0" />
+                </VBox>
+            </HBox>
+
+            <!-- Actifs / Inscrits -->
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10" styleClass="stat-card-compact" HBox.hgrow="ALWAYS">
+                <StackPane style="-fx-min-width:32; -fx-min-height:32; -fx-max-width:32; -fx-max-height:32;" styleClass="stat-icon icon-sm icon-green">
+                    <FontIcon iconLiteral="fth-check-circle" iconSize="14" />
+                </StackPane>
+                <VBox spacing="0">
+                    <Label styleClass="stat-card-label" text="Actifs / Inscrits" />
+                    <Label fx:id="statActifs" styleClass="stat-number stat-success" text="0" />
+                </VBox>
+            </HBox>
+
+            <!-- Nouveaux (Ce mois) -->
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10" styleClass="stat-card-compact" HBox.hgrow="ALWAYS">
+                <StackPane style="-fx-min-width:32; -fx-min-height:32; -fx-max-width:32; -fx-max-height:32;" styleClass="stat-icon icon-sm icon-orange">
+                    <FontIcon iconLiteral="fth-user-plus" iconSize="14" />
+                </StackPane>
+                <VBox spacing="0">
+                    <Label styleClass="stat-card-label" text="Nouveaux" />
+                    <Label fx:id="statNouveaux" styleClass="stat-number" text="0" />
+                </VBox>
+            </HBox>
+
+            <!-- Inactifs / Sortis -->
+            <HBox alignment="CENTER_LEFT" maxWidth="1.7976931348623157E308" spacing="10" styleClass="stat-card-compact" HBox.hgrow="ALWAYS">
+                <StackPane style="-fx-min-width:32; -fx-min-height:32; -fx-max-width:32; -fx-max-height:32;" styleClass="stat-icon icon-sm icon-red">
+                    <FontIcon iconLiteral="fth-user-x" iconSize="14" />
+                </StackPane>
+                <VBox spacing="0">
+                    <Label styleClass="stat-card-label" text="Inactifs" />
+                    <Label fx:id="statInactifs" styleClass="stat-number stat-danger" text="0" />
+                </VBox>
+            </HBox>
         </HBox>
 
-        <HBox spacing="12">
-            <VBox spacing="5" styleClass="card" HBox.hgrow="ALWAYS">
-                <Label styleClass="footer-info" text="Total élèves"/>
-                <Label fx:id="totalLabel" styleClass="stat-value" text="0"/>
-            </VBox>
-            <VBox spacing="5" styleClass="card" HBox.hgrow="ALWAYS">
-                <Label styleClass="footer-info" text="Avec compte"/>
-                <Label fx:id="comptesLabel" styleClass="stat-value" text="0"/>
-            </VBox>
-            <VBox spacing="5" styleClass="card" HBox.hgrow="ALWAYS">
-                <Label styleClass="footer-info" text="Sans compte"/>
-                <Label fx:id="sansCompteLabel" styleClass="stat-value" text="0"/>
-            </VBox>
-        </HBox>
+        <!-- ==================== VUE CARTES KANBAN ==================== -->
+        <ScrollPane fx:id="scrollCartes" fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+            <FlowPane fx:id="cartesPane" alignment="TOP_LEFT" hgap="20" prefWrapLength="2000.0" styleClass="salles-flow-pane" vgap="20">
+                <padding><Insets bottom="12" left="12" right="12" top="12" /></padding>
+            </FlowPane>
+        </ScrollPane>
 
-        <HBox alignment="CENTER_LEFT" spacing="10">
-            <TextField fx:id="rechercheField" HBox.hgrow="ALWAYS"
-                       promptText="Rechercher par nom, prénom ou matricule…"
-                       styleClass="search-field"/>
-            <ToggleButton fx:id="btnVueListe" onAction="#handleVueListe" text="Liste">
-                <toggleGroup><ToggleGroup fx:id="groupeVue"/></toggleGroup>
-            </ToggleButton>
-            <ToggleButton fx:id="btnVueKanban" onAction="#handleVueKanban" text="Kanban"
-                          toggleGroup="$groupeVue"/>
-            <Button fx:id="btnModifier" disable="true" onAction="#handleModifier"
-                    styleClass="btn-secondary" text="Modifier"/>
-            <Button fx:id="btnSupprimer" disable="true" onAction="#handleSupprimer"
-                    styleClass="btn-danger" text="Supprimer"/>
-        </HBox>
+        <!-- ==================== VUE TABLEAU ==================== -->
+        <VBox fx:id="containerTable" managed="false" spacing="8" visible="false" VBox.vgrow="ALWAYS">
 
-        <StackPane VBox.vgrow="ALWAYS">
-            <VBox fx:id="vueListe" spacing="8">
-                <TableView fx:id="tableEleves" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colMatricule" prefWidth="125" text="Matricule"/>
-                        <TableColumn fx:id="colNom" prefWidth="190" text="Nom complet"/>
-                        <TableColumn fx:id="colSexe" prefWidth="95" text="Sexe"/>
-                        <TableColumn fx:id="colDateNaissance" prefWidth="125" text="Date de naissance"/>
-                        <TableColumn fx:id="colTuteur" prefWidth="170" text="Tuteur"/>
-                        <TableColumn fx:id="colTelephone" prefWidth="145" text="Téléphone tuteur"/>
-                        <TableColumn fx:id="colCompte" prefWidth="120" text="Compte"/>
-                    </columns>
-                    <placeholder><Label text="Aucun élève trouvé."/></placeholder>
-                </TableView>
-                <Label styleClass="footer-info" text="Double-cliquez sur une ligne pour modifier le dossier."/>
-            </VBox>
+            <TableView fx:id="tableEleves" style="-fx-background-color: white;" styleClass="custom-table" VBox.vgrow="ALWAYS">
+                <columns>
+                    <!-- Colonne Select -->
+                    <TableColumn fx:id="colSelect" maxWidth="40.0" minWidth="40.0" prefWidth="40.0" sortable="false">
+                        <graphic>
+                            <CheckBox fx:id="checkAllEleves" styleClass="remember-checkbox" />
+                        </graphic>
+                    </TableColumn>
 
-            <VBox fx:id="vueKanban" managed="false" spacing="12" visible="false">
-                <HBox spacing="14" VBox.vgrow="ALWAYS">
-                    <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
-                        <Label styleClass="card-title" text="Comptes liés"/>
-                        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-                            <content><FlowPane fx:id="kanbanAvecCompte" hgap="12" vgap="12"/></content>
-                        </ScrollPane>
+                    <!-- Colonne Élève -->
+                    <TableColumn fx:id="colEleve" prefWidth="240" text="Élève" />
+                    <!-- Colonne Matricule -->
+                    <TableColumn fx:id="colMatricule" prefWidth="120" text="Matricule" />
+                    <!-- Colonne Classe -->
+                    <TableColumn fx:id="colClasse" prefWidth="140" text="Classe" />
+                    <!-- Colonne Tuteur -->
+                    <TableColumn fx:id="colTuteur" prefWidth="180" text="Parent / Tuteur" />
+                    <!-- Colonne Contact -->
+                    <TableColumn fx:id="colContact" prefWidth="160" text="Contact" />
+                    <!-- Colonne Statut -->
+                    <TableColumn fx:id="colStatut" prefWidth="110" text="Statut" />
+                    <!-- Colonne Actions -->
+                    <TableColumn fx:id="colActions" prefWidth="100" sortable="false" style="-fx-alignment: CENTER;" text="Actions Rapides" />
+                </columns>
+                <placeholder>
+                    <VBox alignment="CENTER" spacing="8">
+                        <FontIcon iconLiteral="fth-users" iconSize="32" style="-fx-icon-color: #CBD5E1;" />
+                        <Label styleClass="table-placeholder" text="Aucun élève trouvé" />
                     </VBox>
-                    <VBox spacing="10" styleClass="card" HBox.hgrow="ALWAYS">
-                        <Label styleClass="card-title" text="Sans compte"/>
-                        <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
-                            <content><FlowPane fx:id="kanbanSansCompte" hgap="12" vgap="12"/></content>
-                        </ScrollPane>
-                    </VBox>
-                </HBox>
-            </VBox>
-        </StackPane>
-    </children>
-</VBox>
+                </placeholder>
+            </TableView>
+
+            <!-- Pied de page -->
+            <HBox alignment="CENTER_LEFT" spacing="8" styleClass="table-footer">
+                <Label fx:id="footerInfoEleves" styleClass="footer-info" text="0 élève" />
+                <Region HBox.hgrow="ALWAYS" />
+                <Pagination fx:id="pagination" maxPageIndicatorCount="5" pageCount="1" styleClass="custom-pagination" />
+            </HBox>
+        </VBox>
+    </VBox>
+
+</StackPane>

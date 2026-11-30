@@ -61,6 +61,10 @@ module org.erpklassup.erpklassup {
     opens  org.erpklassup.erpklassup.controllers.actionPage.module2 to javafx.fxml;
     opens  org.erpklassup.erpklassup.controllers.actionPage.GRH to javafx.fxml;
 
+    opens  org.erpklassup.erpklassup.controllers.actionPage.Academique to javafx.fxml;
+    exports org.erpklassup.erpklassup.controllers.actionPage.Academique;
+
+
     exports org.erpklassup.erpklassup.util.grh;
     opens org.erpklassup.erpklassup.util.grh to javafx.fxml;
 }

@@ -1,9 +1,14 @@
 package org.erpklassup.erpklassup.dao.Academique;
 
 import org.erpklassup.erpklassup.Database;
+import org.erpklassup.erpklassup.dto.EleveLigne;
+import org.erpklassup.erpklassup.dto.FiltreEleve;
+import org.erpklassup.erpklassup.dto.ResultatPagine;
 import org.erpklassup.erpklassup.models.Academique.Eleve;
 
+import java.math.BigDecimal;
 import java.sql.*;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -12,17 +17,21 @@ import java.util.UUID;
 public class EleveDAO {
 
     // ========== CREATE ==========
-    public boolean insert(Eleve e) {
+    public boolean create(Eleve e) {
         if (e.getIdEleve() == null || e.getIdEleve().isBlank()) {
             e.setIdEleve(UUID.randomUUID().toString());
         }
+
         String sql = """
             INSERT INTO Eleve
                 (idEleve, idEcole, idUtilisateur, matricule, nom, prenom, sexe,
-                 dateNaissance, lieuNaissance, adresse, nationalite,
-                 nomTuteur, telephoneTuteur, emailTuteur, photoPath, antecedentsMedicaux)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                 dateNaissance, lieuNaissance, adresse, nationalite, ancienneEcole, 
+                 noteBulletinAncienneEcole, BulletinAncienneEcolePath, nomTuteur, 
+                 telephoneTuteur, emailTuteur, photoPath, statusEleve, dateInscription, 
+                 dateSortie, motifSortie, antecedentsMedicaux)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
+
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -34,74 +43,41 @@ public class EleveDAO {
             ps.setString(i++, e.getNom());
             ps.setString(i++, e.getPrenom());
             ps.setString(i++, e.getSexe());
-            ps.setDate(i++, e.getDateNaissance() != null ? Date.valueOf(e.getDateNaissance()) : null);
+
+            ps.setObject(i++, e.getDateNaissance() != null ? Date.valueOf(e.getDateNaissance()) : null);
+
             ps.setString(i++, e.getLieuNaissance());
             ps.setString(i++, e.getAdresse());
             ps.setString(i++, e.getNationalite());
+            ps.setString(i++, e.getAncienneEcole());
+
+            if (e.getNoteBulletinAncienneEcole() != null) {
+                ps.setDouble(i++, e.getNoteBulletinAncienneEcole());
+            } else {
+                ps.setNull(i++, Types.DECIMAL);
+            }
+
+            ps.setString(i++, e.getBulletinAncienneEcolePath());
             ps.setString(i++, e.getNomTuteur());
             ps.setString(i++, e.getTelephoneTuteur());
             ps.setString(i++, e.getEmailTuteur());
             ps.setString(i++, e.getPhotoPath());
+            ps.setString(i++, e.getStatusEleve() != null ? e.getStatusEleve() : "Actif");
+
+            ps.setObject(i++, e.getDateInscription() != null ? Date.valueOf(e.getDateInscription()) : null);
+            ps.setObject(i++, e.getDateSortie() != null ? Date.valueOf(e.getDateSortie()) : null);
+
+            ps.setString(i++, e.getMotifSortie());
             ps.setString(i, e.getAntecedentsMedicaux());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException ex) {
-            System.err.println("Erreur insert eleve : " + ex.getMessage());
-            return false;
-        }
-    }
-
-    public boolean lierUtilisateur(String idEleve, String idUtilisateur) {
-        String sql = """
-            UPDATE Eleve
-            SET idUtilisateur = ?, version = version + 1, updated_at = NOW(3)
-            WHERE idEleve = ? AND deleted_at IS NULL
-            """;
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idUtilisateur);
-            ps.setString(2, idEleve);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Erreur lierUtilisateur eleve : " + e.getMessage());
-            return false;
-        }
-    }
-
-    public boolean lierUtilisateur(String idEcole, String idEleve, String idUtilisateur, long version) {
-        String sql = """
-            UPDATE Eleve
-            SET idUtilisateur = ?, version = version + 1, updated_at = NOW(3)
-            WHERE idEcole = ? AND idEleve = ? AND version = ? AND deleted_at IS NULL
-            """;
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idUtilisateur);
-            ps.setString(2, idEcole);
-            ps.setString(3, idEleve);
-            ps.setLong(4, version);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Erreur lierUtilisateur eleve : " + e.getMessage());
+            System.err.println("Erreur create eleve : " + ex.getMessage());
             return false;
         }
     }
 
     // ========== READ ==========
-    public Optional<Eleve> findById(String idEleve) {
-        String sql = "SELECT * FROM Eleve WHERE idEleve = ? AND deleted_at IS NULL";
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idEleve);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return Optional.of(mapRow(rs));
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur findById eleve : " + e.getMessage());
-        }
-        return Optional.empty();
-    }
-
     public Optional<Eleve> findById(String idEcole, String idEleve) {
         String sql = "SELECT * FROM Eleve WHERE idEcole = ? AND idEleve = ? AND deleted_at IS NULL";
         try (Connection conn = Database.getConnexion();
@@ -109,10 +85,10 @@ public class EleveDAO {
             ps.setString(1, idEcole);
             ps.setString(2, idEleve);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return Optional.of(mapRow(rs));
+                if (rs.next()) return Optional.of(mapToEleve(rs));
             }
         } catch (SQLException e) {
-            System.err.println("Erreur findById et ecole eleve : " + e.getMessage());
+            System.err.println("Erreur findById eleve : " + e.getMessage());
         }
         return Optional.empty();
     }
@@ -123,7 +99,7 @@ public class EleveDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idUtilisateur);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return Optional.of(mapRow(rs));
+                if (rs.next()) return Optional.of(mapToEleve(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur findByUtilisateurId eleve : " + e.getMessage());
@@ -132,16 +108,13 @@ public class EleveDAO {
     }
 
     public Optional<Eleve> findByMatricule(String idEcole, String matricule) {
-        String sql = """
-            SELECT * FROM Eleve
-            WHERE idEcole = ? AND matricule = ? AND deleted_at IS NULL
-            """;
+        String sql = "SELECT * FROM Eleve WHERE idEcole = ? AND matricule = ? AND deleted_at IS NULL";
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idEcole);
             ps.setString(2, matricule);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return Optional.of(mapRow(rs));
+                if (rs.next()) return Optional.of(mapToEleve(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur findByMatricule eleve : " + e.getMessage());
@@ -156,9 +129,7 @@ public class EleveDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idEcole);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    result.add(mapRow(rs));
-                }
+                while (rs.next()) result.add(mapToEleve(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur findByEcole eleve : " + e.getMessage());
@@ -173,37 +144,10 @@ public class EleveDAO {
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idEcole);
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    result.add(mapRow(rs));
-                }
+                while (rs.next()) result.add(mapToEleve(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur findSansCompte eleve : " + e.getMessage());
-        }
-        return result;
-    }
-
-    public List<Eleve> rechercher(String idEcole, String terme) {
-        String sql = """
-            SELECT * FROM Eleve
-            WHERE idEcole = ? AND deleted_at IS NULL
-              AND (nom LIKE ? OR prenom LIKE ? OR matricule LIKE ?)
-            ORDER BY nom, prenom
-            LIMIT 200
-            """;
-        List<Eleve> result = new ArrayList<>();
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            String motif = "%" + (terme == null ? "" : terme.trim()) + "%";
-            ps.setString(1, idEcole);
-            ps.setString(2, motif);
-            ps.setString(3, motif);
-            ps.setString(4, motif);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) result.add(mapRow(rs));
-            }
-        } catch (SQLException e) {
-            System.err.println("Erreur rechercher eleves : " + e.getMessage());
         }
         return result;
     }
@@ -232,11 +176,14 @@ public class EleveDAO {
         String sql = """
             UPDATE Eleve SET
                 matricule = ?, nom = ?, prenom = ?, sexe = ?, dateNaissance = ?,
-                lieuNaissance = ?, adresse = ?, nationalite = ?, nomTuteur = ?,
-                telephoneTuteur = ?, emailTuteur = ?, photoPath = ?,
+                lieuNaissance = ?, adresse = ?, nationalite = ?, ancienneEcole = ?, 
+                noteBulletinAncienneEcole = ?, BulletinAncienneEcolePath = ?, 
+                nomTuteur = ?, telephoneTuteur = ?, emailTuteur = ?, photoPath = ?, 
+                statusEleve = ?, dateInscription = ?, dateSortie = ?, motifSortie = ?, 
                 antecedentsMedicaux = ?, version = version + 1, updated_at = NOW(3)
             WHERE idEleve = ? AND idEcole = ? AND version = ? AND deleted_at IS NULL
             """;
+
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -245,15 +192,30 @@ public class EleveDAO {
             ps.setString(i++, e.getNom());
             ps.setString(i++, e.getPrenom());
             ps.setString(i++, e.getSexe());
-            ps.setDate(i++, e.getDateNaissance() != null ? Date.valueOf(e.getDateNaissance()) : null);
+            ps.setObject(i++, e.getDateNaissance() != null ? Date.valueOf(e.getDateNaissance()) : null);
             ps.setString(i++, e.getLieuNaissance());
             ps.setString(i++, e.getAdresse());
             ps.setString(i++, e.getNationalite());
+            ps.setString(i++, e.getAncienneEcole());
+
+            if (e.getNoteBulletinAncienneEcole() != null) {
+                ps.setDouble(i++, e.getNoteBulletinAncienneEcole());
+            } else {
+                ps.setNull(i++, Types.DECIMAL);
+            }
+
+            ps.setString(i++, e.getBulletinAncienneEcolePath());
             ps.setString(i++, e.getNomTuteur());
             ps.setString(i++, e.getTelephoneTuteur());
             ps.setString(i++, e.getEmailTuteur());
             ps.setString(i++, e.getPhotoPath());
+            ps.setString(i++, e.getStatusEleve());
+            ps.setObject(i++, e.getDateInscription() != null ? Date.valueOf(e.getDateInscription()) : null);
+            ps.setObject(i++, e.getDateSortie() != null ? Date.valueOf(e.getDateSortie()) : null);
+            ps.setString(i++, e.getMotifSortie());
             ps.setString(i++, e.getAntecedentsMedicaux());
+
+            // WHERE
             ps.setString(i++, e.getIdEleve());
             ps.setString(i++, e.getIdEcole());
             ps.setLong(i, e.getVersion() != null ? e.getVersion() : 1L);
@@ -267,23 +229,26 @@ public class EleveDAO {
         }
     }
 
-    // ========== DELETE (SOFT) ==========
-    public boolean softDelete(String idEleve) {
+    public boolean lierUtilisateur(String idEcole, String idEleve, String idUtilisateur, long version) {
         String sql = """
             UPDATE Eleve
-            SET deleted_at = NOW(3), version = version + 1, updated_at = NOW(3)
-            WHERE idEleve = ? AND deleted_at IS NULL
+            SET idUtilisateur = ?, version = version + 1, updated_at = NOW(3)
+            WHERE idEcole = ? AND idEleve = ? AND version = ? AND deleted_at IS NULL
             """;
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setString(1, idEleve);
+            ps.setString(1, idUtilisateur);
+            ps.setString(2, idEcole);
+            ps.setString(3, idEleve);
+            ps.setLong(4, version);
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
-            System.err.println("Erreur softDelete eleve : " + e.getMessage());
+            System.err.println("Erreur lierUtilisateur eleve : " + e.getMessage());
             return false;
         }
     }
 
+    // ========== DELETE (SOFT) ==========
     public boolean softDelete(String idEcole, String idEleve, long version) {
         String sql = """
             UPDATE Eleve
@@ -302,8 +267,93 @@ public class EleveDAO {
         }
     }
 
-    // ========== MAPPING ==========
-    private Eleve mapRow(ResultSet rs) throws SQLException {
+    // ========== RECHERCHE PAGINÉE ==========
+    public ResultatPagine<EleveLigne> rechercherPagine(FiltreEleve filtre) {
+        StringBuilder clause = new StringBuilder("""
+             FROM Eleve e
+             WHERE e.deleted_at IS NULL
+             AND e.idEcole = ?
+            """);
+
+        List<Object> parametres = new ArrayList<>();
+        parametres.add(filtre.idEcole());
+
+        if (filtre.idClasse() != null && !filtre.idClasse().isBlank()) {
+            clause.append("""
+                 AND EXISTS (
+                     SELECT 1 FROM Inscription i
+                     WHERE i.idEleve = e.idEleve
+                       AND i.idClasse = ?
+                       AND i.deleted_at IS NULL
+                 )
+                """);
+            parametres.add(filtre.idClasse());
+        }
+
+        if (filtre.statut() != null) {
+            clause.append(" AND e.statutEleve = ? ");
+            parametres.add(filtre.statut().getLibelle());
+        }
+
+        if (filtre.terme() != null && !filtre.terme().isBlank()) {
+            clause.append(" AND (e.nom LIKE ? OR e.prenom LIKE ? OR e.matricule LIKE ?) ");
+            String motif = "%" + filtre.terme().trim() + "%";
+            for (int i = 0; i < 3; i++) parametres.add(motif);
+        }
+
+        long total = compterEleves(clause.toString(), parametres);
+
+        String sqlPage = """
+            SELECT e.idEleve, e.matricule, e.nom, e.prenom, e.sexe, e.dateNaissance,
+                   e.photoPath, e.statutEleve, e.nomTuteur, e.telephoneTuteur, e.emailTuteur,
+                   (SELECT c.nomClasse
+                    FROM Inscription i
+                    JOIN Classe c ON c.idClasse = i.idClasse
+                    WHERE i.idEleve = e.idEleve
+                      AND i.deleted_at IS NULL
+                    ORDER BY i.dateInscription DESC
+                    LIMIT 1) AS nomClasse
+            """ + clause + " ORDER BY e.nom ASC, e.prenom ASC LIMIT ? OFFSET ?";
+
+        List<EleveLigne> lignes = new ArrayList<>();
+
+        try (Connection conn = Database.getConnexion();
+             PreparedStatement ps = conn.prepareStatement(sqlPage)) {
+
+            int index = 1;
+            for (Object param : parametres) ps.setObject(index++, param);
+            ps.setInt(index++, filtre.taillePage());
+            ps.setInt(index, filtre.offset());
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) lignes.add(mapToLigne(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur rechercherPagine eleves : " + e.getMessage());
+        }
+
+        return new ResultatPagine<>(lignes, total, filtre.page(), filtre.taillePage());
+    }
+
+    private long compterEleves(String clauseWhere, List<Object> parametres) {
+        String sql = "SELECT COUNT(DISTINCT e.idEleve) AS total " + clauseWhere;
+        try (Connection conn = Database.getConnexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            int index = 1;
+            for (Object param : parametres) ps.setObject(index++, param);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getLong("total");
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur comptage eleves : " + e.getMessage());
+        }
+        return 0;
+    }
+
+    // ========== HELPERS DE MAPPING ==========
+    private Eleve mapToEleve(ResultSet rs) throws SQLException {
         Eleve e = new Eleve();
         e.setIdEleve(rs.getString("idEleve"));
         e.setIdEcole(rs.getString("idEcole"));
@@ -312,24 +362,75 @@ public class EleveDAO {
         e.setNom(rs.getString("nom"));
         e.setPrenom(rs.getString("prenom"));
         e.setSexe(rs.getString("sexe"));
-        Date dateNaissance = rs.getDate("dateNaissance");
-        e.setDateNaissance(dateNaissance != null ? dateNaissance.toLocalDate() : null);
+
+        Date dNaiss = rs.getDate("dateNaissance");
+        e.setDateNaissance(dNaiss != null ? dNaiss.toLocalDate() : null);
+
         e.setLieuNaissance(rs.getString("lieuNaissance"));
         e.setAdresse(rs.getString("adresse"));
         e.setNationalite(rs.getString("nationalite"));
+
+        e.setAncienneEcole(rs.getString("ancienneEcole"));
+
+        BigDecimal note = rs.getBigDecimal("noteBulletinAncienneEcole");
+        e.setNoteBulletinAncienneEcole(note != null ? note.doubleValue() : null);
+
+        e.setBulletinAncienneEcolePath(rs.getString("BulletinAncienneEcolePath"));
         e.setNomTuteur(rs.getString("nomTuteur"));
         e.setTelephoneTuteur(rs.getString("telephoneTuteur"));
         e.setEmailTuteur(rs.getString("emailTuteur"));
         e.setPhotoPath(rs.getString("photoPath"));
+
+        e.setStatusEleve(rs.getString("statusEleve"));
+
+        Date dInsc = rs.getDate("dateInscription");
+        e.setDateInscription(dInsc != null ? dInsc.toLocalDate() : null);
+
+        Date dSortie = rs.getDate("dateSortie");
+        e.setDateSortie(dSortie != null ? dSortie.toLocalDate() : null);
+
+        e.setMotifSortie(rs.getString("motifSortie"));
         e.setAntecedentsMedicaux(rs.getString("antecedentsMedicaux"));
         e.setVersion(rs.getLong("version"));
 
         Timestamp deletedAt = rs.getTimestamp("deleted_at");
-        Timestamp createdAt = rs.getTimestamp("created_at");
-        Timestamp updatedAt = rs.getTimestamp("updated_at");
         if (deletedAt != null) e.setDeletedAt(deletedAt.toLocalDateTime());
+        Timestamp createdAt = rs.getTimestamp("created_at");
         if (createdAt != null) e.setCreatedAt(createdAt.toLocalDateTime());
+        Timestamp updatedAt = rs.getTimestamp("updated_at");
         if (updatedAt != null) e.setUpdatedAt(updatedAt.toLocalDateTime());
+
         return e;
+    }
+
+    private EleveLigne mapToLigne(ResultSet rs) throws SQLException {
+        String prenom = rs.getString("prenom");
+        String nom = rs.getString("nom");
+        String nomComplet = (prenom != null && !prenom.isBlank()) ? prenom + " " + nom : nom;
+
+        Date dNaiss = rs.getDate("dateNaissance");
+        LocalDate dateNaissance = dNaiss != null ? dNaiss.toLocalDate() : null;
+
+        String statusEleve = rs.getString("statutEleve");
+        boolean estActif = "Actif".equalsIgnoreCase(statusEleve) || "Inscrit".equalsIgnoreCase(statusEleve);
+
+        return new EleveLigne(
+                rs.getString("idEleve"),
+                rs.getString("matricule"),
+                nom,
+                prenom,
+                nomComplet,
+                rs.getString("sexe"),
+                dateNaissance,
+                rs.getString("photoPath"),
+                rs.getString("nomClasse"),
+                rs.getString("nomTuteur"),
+                rs.getString("telephoneTuteur"),
+                rs.getString("telephoneTuteur"), // Utilisé comme contact élève par défaut
+                rs.getString("emailTuteur"),
+                statusEleve,
+                estActif,
+                rs.getString("nomClasse") != null
+        );
     }
 }

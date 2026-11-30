@@ -1,263 +1,788 @@
 package org.erpklassup.erpklassup.controllers.actionPage.Academique;
 
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
+import javafx.beans.property.SimpleBooleanProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
+import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.*;
-import javafx.scene.input.MouseButton;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import javafx.scene.control.cell.CheckBoxTableCell;
+import javafx.scene.layout.*;
+import javafx.scene.paint.Color;
 import javafx.stage.Stage;
-import org.erpklassup.erpklassup.models.Academique.Eleve;
+import javafx.util.Duration;
+
+import org.erpklassup.erpklassup.dto.EleveLigne;
+import org.erpklassup.erpklassup.dto.FiltreEleve;
+import org.erpklassup.erpklassup.enums.StatutEleve;
+import org.erpklassup.erpklassup.models.module2.Classe;
 import org.erpklassup.erpklassup.service.Academique.EleveService;
+import org.erpklassup.erpklassup.service.AuditService;
 import org.erpklassup.erpklassup.service.SessionManager;
-import org.erpklassup.erpklassup.util.AlertUtil;
-import org.erpklassup.erpklassup.util.AvatarUtil;
-import org.erpklassup.erpklassup.util.ModalUtil;
-import org.erpklassup.erpklassup.util.ToastNotification;
+import org.erpklassup.erpklassup.util.*;
+import org.kordamp.ikonli.javafx.FontIcon;
 
 import java.net.URL;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.Set;
 
-public class ElevesController implements Initializable {
+@SuppressWarnings({"unused", "SpellCheckingInspection"})
+public class ElevesController implements Initializable, VueDisposable {
 
-    @FXML private TextField rechercheField;
-    @FXML private Label totalLabel;
-    @FXML private Label comptesLabel;
-    @FXML private Label sansCompteLabel;
-    @FXML private TableView<Eleve> tableEleves;
-    @FXML private TableColumn<Eleve, String> colMatricule;
-    @FXML private TableColumn<Eleve, String> colNom;
-    @FXML private TableColumn<Eleve, String> colSexe;
-    @FXML private TableColumn<Eleve, String> colDateNaissance;
-    @FXML private TableColumn<Eleve, String> colTuteur;
-    @FXML private TableColumn<Eleve, String> colTelephone;
-    @FXML private TableColumn<Eleve, String> colCompte;
-    @FXML private FlowPane kanbanAvecCompte;
-    @FXML private FlowPane kanbanSansCompte;
-    @FXML private VBox vueListe;
-    @FXML private VBox vueKanban;
-    @FXML private ToggleButton btnVueListe;
-    @FXML private ToggleButton btnVueKanban;
-    @FXML private Button btnModifier;
-    @FXML private Button btnSupprimer;
+    /* ============================================================
+       CHAMPS FXML
+       ============================================================ */
+    @FXML private StackPane rootStack;
+    @FXML private TextField searchEleveField;
+    @FXML private Button clearSearchEleve;
+    @FXML private ComboBox<Classe> filtreClasseCombo;
+    @FXML private ComboBox<StatutEleve> filtreStatutCombo;
+    @FXML private ToggleButton btnVueCartes;
+    @FXML private ToggleButton btnVueTable;
+    @FXML private Button btnNouveauEleve;
+    @FXML private Button btnActionsGroupees;
+
+    @FXML private Label statTotalEleves;
+    @FXML private Label statActifs;
+    @FXML private Label statNouveaux;
+    @FXML private Label statInactifs;
+
+    @FXML private ScrollPane scrollCartes;
+    @FXML private FlowPane cartesPane;
+
+    @FXML private VBox containerTable;
+    @FXML private TableView<EleveLigne> tableEleves;
+    @FXML private TableColumn<EleveLigne, Boolean> colSelect;
+    @FXML private CheckBox checkAllEleves;
+    @FXML private TableColumn<EleveLigne, EleveLigne> colEleve;
+    @FXML private TableColumn<EleveLigne, String> colMatricule;
+    @FXML private TableColumn<EleveLigne, String> colClasse;
+    @FXML private TableColumn<EleveLigne, EleveLigne> colTuteur;
+    @FXML private TableColumn<EleveLigne, EleveLigne> colContact;
+    @FXML private TableColumn<EleveLigne, EleveLigne> colStatut;
+    @FXML private TableColumn<EleveLigne, EleveLigne> colActions;
+    @FXML private Label footerInfoEleves;
+    @FXML private Pagination pagination;
+
+    /* ============================================================
+       SERVICES & ÉTAT
+       ============================================================ */
+    private static final int TAILLE_PAGE = FiltreEleve.TAILLE_PAGE_DEFAUT;
+    private static final Duration PERIODE_REFRESH = Duration.seconds(15);
 
     private final EleveService eleveService = new EleveService();
+    private final AuditService auditService = new AuditService();
+
+    private final PauseTransition debounceRecherche = new PauseTransition(Duration.millis(350));
+    private final Runnable ecouteurPermissions = this::appliquerControlesAcces;
+
+    private final Set<String> selectionnes = new HashSet<>();
+
     private String idEcoleCourante;
-    private List<Eleve> eleves = new ArrayList<>();
+    private GestionnairePagination<EleveLigne> gestionnairePagination;
+    private AutoRefreshService<List<EleveLigne>> autoRefresh;
+
+    /* ============================================================
+       INITIALISATION
+       ============================================================ */
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+        // On utilise la nouvelle API non-dépréciée
+        tableEleves.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        idEcoleCourante = SessionManager.getInstance().getIdEcoleCourante();
+
+        gestionnairePagination = new GestionnairePagination<>(
+                tableEleves, pagination, TAILLE_PAGE,
+                EleveLigne::idEleve
+        );
+
+        configurerFiltres();
+        configurerTable();
+        configurerRecherche();
+        configurerToggleVue();
+        configurerMenuContextuel();
+
+        btnNouveauEleve.setOnAction(e -> ouvrirModalCreation());
+        btnActionsGroupees.setOnAction(this::ouvrirActionsGroupees);
+
+        SessionManager.getInstance().ecouterChangementsPermissions(ecouteurPermissions);
+        appliquerControlesAcces();
+
+        if (idEcoleCourante == null) {
+            afficherPlaceholder("Aucune école sélectionnée");
+            return;
+        }
+        RechercheUtil.configurer(searchEleveField, clearSearchEleve, this::lancerRecherche);
+
+        chargerClasses();
+        lancerRecherche();
+        demarrerRafraichissementAuto();
+    }
 
     @Override
-    public void initialize(URL location, ResourceBundle resources) {
-        idEcoleCourante = SessionManager.getInstance().getIdEcoleCourante();
-        configurerTableau();
-        configurerActions();
-        basculerVue(true);
-        lancerRecherche();
+    public void disposer() {
+        if (autoRefresh != null) {
+            autoRefresh.dispose();
+            autoRefresh = null;
+        }
+        SessionManager.getInstance().arreterEcoute(ecouteurPermissions);
     }
 
-    private void configurerTableau() {
-        colMatricule.setCellValueFactory(cell ->
-                new SimpleStringProperty(valeur(cell.getValue().getMatricule())));
-        colNom.setCellValueFactory(cell ->
-                new SimpleStringProperty(valeur(cell.getValue().getNomComplet())));
-        colSexe.setCellValueFactory(cell ->
-                new SimpleStringProperty(valeur(cell.getValue().getSexe())));
-        colDateNaissance.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().getDateNaissance() == null
-                        ? "—" : cell.getValue().getDateNaissance().toString()));
-        colTuteur.setCellValueFactory(cell ->
-                new SimpleStringProperty(valeur(cell.getValue().getNomTuteur())));
-        colTelephone.setCellValueFactory(cell ->
-                new SimpleStringProperty(valeur(cell.getValue().getTelephoneTuteur())));
-        colCompte.setCellValueFactory(cell ->
-                new SimpleStringProperty(cell.getValue().getIdUtilisateur() == null
-                        || cell.getValue().getIdUtilisateur().isBlank() ? "Sans compte" : "Compte lié"));
-        tableEleves.setRowFactory(table -> {
-            TableRow<Eleve> row = new TableRow<>();
-            row.setOnMouseClicked(event -> {
-                if (!row.isEmpty() && event.getButton() == MouseButton.PRIMARY
-                        && event.getClickCount() == 2) {
-                    ouvrirEdition(row.getItem());
+    /* ============================================================
+       CONFIGURATION DE LA TABLE
+       ============================================================ */
+    private void configurerTable() {
+        tableEleves.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
+        tableEleves.setEditable(true);
+
+        // ---------- Colonne SELECT ----------
+        colSelect.setCellValueFactory(data -> {
+            EleveLigne ligne = data.getValue();
+            SimpleBooleanProperty prop = new SimpleBooleanProperty(
+                    selectionnes.contains(ligne.idEleve()));
+            prop.addListener((obs, ancien, nouveau) -> {
+                if (Boolean.TRUE.equals(nouveau)) {
+                    selectionnes.add(ligne.idEleve());
+                } else {
+                    selectionnes.remove(ligne.idEleve());
+                    if (checkAllEleves.isSelected()) {
+                        checkAllEleves.setSelected(false);
+                    }
                 }
             });
+            return prop;
+        });
+        colSelect.setCellFactory(CheckBoxTableCell.forTableColumn(colSelect));
+        colSelect.setEditable(true);
+
+        checkAllEleves.setOnAction(e -> {
+            boolean coche = checkAllEleves.isSelected();
+            tableEleves.getItems().forEach(ligne -> {
+                if (coche) {
+                    selectionnes.add(ligne.idEleve());
+                } else {
+                    selectionnes.remove(ligne.idEleve());
+                }
+            });
+            tableEleves.refresh();
+        });
+
+        // ---------- Colonne Élève ----------
+        colEleve.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colEleve.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EleveLigne e, boolean empty) {
+                super.updateItem(e, empty);
+                if (empty || e == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                HBox box = new HBox(10);
+                box.setAlignment(Pos.CENTER_LEFT);
+                Node avatar = AvatarUtil.creer(e.photoPath(), e.nom(), e.prenom(), e.idEleve(), e.statusEleve());
+
+                VBox texte = new VBox(2);
+                Label lblNom = new Label(e.nomCompletAffiche());
+                lblNom.setStyle("-fx-font-weight: bold; -fx-text-fill: #1E293B;");
+                Label lblEmail = new Label(e.email() != null ? e.email() : "—");
+                lblEmail.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
+
+                texte.getChildren().addAll(lblNom, lblEmail);
+                box.getChildren().addAll(avatar, texte);
+                setGraphic(box);
+            }
+        });
+
+        // ---------- Colonne Matricule ----------
+        colMatricule.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().matricule() != null ? d.getValue().matricule() : "—"));
+
+        // ---------- Colonne Classe ----------
+        colClasse.setCellValueFactory(d -> new SimpleStringProperty(
+                d.getValue().nomClasse() != null ? d.getValue().nomClasse() : "Non inscrit"));
+
+        // ---------- Colonne Tuteur ----------
+        colTuteur.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colTuteur.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EleveLigne e, boolean empty) {
+                super.updateItem(e, empty);
+                if (empty || e == null) { setGraphic(null); return; }
+                VBox v = new VBox(2);
+                Label nom = new Label(e.nomTuteur() != null ? e.nomTuteur() : "—");
+                nom.setStyle("-fx-text-fill: #1E293B; -fx-font-weight: bold; -fx-font-size: 12px;");
+                Label tel = new Label(e.telephoneTuteur() != null ? e.telephoneTuteur() : "");
+                tel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
+                v.getChildren().addAll(nom, tel);
+                setGraphic(v);
+            }
+        });
+
+        // ---------- Colonne Contact ----------
+        colContact.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colContact.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EleveLigne e, boolean empty) {
+                super.updateItem(e, empty);
+                if (empty || e == null) { setGraphic(null); return; }
+                setGraphic(new Label(e.telephoneEleve() != null ? e.telephoneEleve() : "—"));
+            }
+        });
+
+        // ---------- Colonne Statut ----------
+        colStatut.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colStatut.setCellFactory(col -> new TableCell<>() {
+            @Override
+            protected void updateItem(EleveLigne e, boolean empty) {
+                super.updateItem(e, empty);
+                if (empty || e == null || e.statusEleve() == null) {
+                    setGraphic(null);
+                    return;
+                }
+
+                String st = e.statusEleve();
+                Label badge = new Label(st);
+                badge.getStyleClass().addAll("event-tag", switch (st) {
+                    case "Actif" -> "tag-green";
+                    case "Suspendu" -> "tag-orange";
+                    case "Sorti" -> "tag-red";
+                    default -> "tag-blue";
+                });
+                setGraphic(badge);
+            }
+        });
+
+        // ---------- Colonne Actions ----------
+        colActions.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
+        colActions.setCellFactory(col -> new TableCell<>() {
+            private final Button btnVoir = new Button();
+            private final Button btnEdit = new Button();
+            private final Button btnDel = new Button();
+            private final HBox box = new HBox(8, btnVoir, btnEdit, btnDel);
+
+            {
+                box.setAlignment(Pos.CENTER);
+
+                FontIcon iconView = new FontIcon("fth-eye");
+                iconView.setIconSize(14);
+                iconView.setIconColor(Color.web("#0284C7"));
+                btnVoir.setGraphic(iconView);
+                btnVoir.getStyleClass().add("btn-icon-light");
+                btnVoir.setTooltip(new Tooltip("Voir les détails"));
+                btnVoir.setOnAction(e -> {
+                    EleveLigne el = getItem();
+                    if (el != null) ouvrirModalEdition(el);
+                });
+
+                FontIcon iconEdit = new FontIcon("fth-edit-2");
+                iconEdit.setIconSize(14);
+                iconEdit.setIconColor(Color.web("#D97706"));
+                btnEdit.setGraphic(iconEdit);
+                btnEdit.getStyleClass().add("btn-icon-light");
+                btnEdit.setTooltip(new Tooltip("Modifier"));
+                btnEdit.setOnAction(e -> {
+                    EleveLigne el = getItem();
+                    if (el != null) ouvrirModalEdition(el);
+                });
+
+                FontIcon iconDel = new FontIcon("fth-trash-2");
+                iconDel.setIconSize(14);
+                iconDel.getStyleClass().add("icon-red");
+                btnDel.setGraphic(iconDel);
+                btnDel.getStyleClass().add("btn-icon-light");
+                btnDel.setTooltip(new Tooltip("Supprimer"));
+                btnDel.setOnAction(e -> {
+                    EleveLigne el = getItem();
+                    if (el != null) supprimerEleve(el);
+                });
+            }
+
+            @Override
+            protected void updateItem(EleveLigne e, boolean empty) {
+                super.updateItem(e, empty);
+                setGraphic((empty || e == null) ? null : box);
+            }
+        });
+    }
+
+    /* ============================================================
+       MENU CONTEXTUEL (CLIC DROIT)
+       ============================================================ */
+    private void configurerMenuContextuel() {
+        tableEleves.setRowFactory(tv -> {
+            TableRow<EleveLigne> row = new TableRow<>();
+            ContextMenu contextMenu = new ContextMenu();
+
+            MenuItem itemVoirDetails = new MenuItem("Voir les détails");
+            itemVoirDetails.setGraphic(new FontIcon("fth-eye"));
+            itemVoirDetails.setOnAction(e -> ouvrirModalEdition(row.getItem()));
+
+            MenuItem itemDossier = new MenuItem("Dossier de " + (row.getItem() != null ? row.getItem().nom() : ""));
+            itemDossier.setGraphic(new FontIcon("fth-folder"));
+            itemDossier.setOnAction(e -> {
+                ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture du dossier de " + row.getItem().nomCompletAffiche());
+            });
+
+            MenuItem itemModifier = new MenuItem("Modifier");
+            itemModifier.setGraphic(new FontIcon("fth-edit-2"));
+            itemModifier.setOnAction(e -> ouvrirModalEdition(row.getItem()));
+
+            MenuItem itemSuspendre = new MenuItem("Suspendre / Désactiver");
+            itemSuspendre.setGraphic(new FontIcon("fth-slash"));
+            itemSuspendre.setOnAction(e -> {
+                ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Suspension de " + row.getItem().nomCompletAffiche());
+            });
+
+            MenuItem itemSupprimer = new MenuItem("Supprimer");
+            itemSupprimer.setGraphic(new FontIcon("fth-trash-2"));
+            itemSupprimer.setStyle("-fx-text-fill: #EF4444;");
+            itemSupprimer.setOnAction(e -> supprimerEleve(row.getItem()));
+
+            contextMenu.getItems().addAll(
+                    itemVoirDetails,
+                    itemDossier,
+                    new SeparatorMenuItem(),
+                    itemModifier,
+                    itemSuspendre,
+                    new SeparatorMenuItem(),
+                    itemSupprimer
+            );
+
+            row.contextMenuProperty().bind(
+                    javafx.beans.binding.Bindings.when(row.emptyProperty())
+                            .then((ContextMenu) null)
+                            .otherwise(contextMenu)
+            );
+
             return row;
         });
-        tableEleves.getSelectionModel().selectedItemProperty().addListener((obs, ancien, selection) -> {
-            boolean aucun = selection == null;
-            btnModifier.setDisable(aucun);
-            btnSupprimer.setDisable(aucun);
+    }
+
+    /* ============================================================
+       ACTIONS GROUPÉES
+       ============================================================ */
+    private void ouvrirActionsGroupees(ActionEvent event) {
+        if (selectionnes.isEmpty()) {
+            AlertUtil.afficherInformation("Information", "Veuillez sélectionner au moins un élève.");
+            return;
+        }
+
+        ContextMenu menu = new ContextMenu();
+
+        MenuItem activer = new MenuItem("Activer la sélection");
+        activer.setGraphic(new FontIcon("fth-check-circle"));
+        activer.setOnAction(e -> changerStatutEnMasse(StatutEleve.ACTIF));
+
+        MenuItem suspendre = new MenuItem("Suspendre la sélection");
+        suspendre.setGraphic(new FontIcon("fth-slash"));
+        suspendre.setOnAction(e -> changerStatutEnMasse(StatutEleve.SUSPENDU));
+
+        MenuItem supprimer = new MenuItem("Supprimer la sélection");
+        supprimer.setGraphic(new FontIcon("fth-trash-2"));
+        supprimer.setStyle("-fx-text-fill: #EF4444;");
+        supprimer.setOnAction(e -> {
+            boolean confirmation = AlertUtil.afficherConfirmation(
+                    "Suppression en masse",
+                    "Êtes-vous sûr de vouloir supprimer les " + selectionnes.size() + " élèves sélectionnés ?",
+                    tableEleves.getScene().getWindow()
+            );
+            if (confirmation) {
+                eleveService.supprimerEnMasseAsync(idEcoleCourante, new HashSet<>(selectionnes),
+                        () -> Platform.runLater(() -> {
+                            ToastNotification.succes((Stage) rootStack.getScene().getWindow(),
+                                    selectionnes.size() + " élève(s) supprimé(s).");
+                            selectionnes.clear();
+                            checkAllEleves.setSelected(false);
+                            lancerRecherche();
+                        }),
+                        err -> Platform.runLater(() -> ToastNotification.erreur((Stage) rootStack.getScene().getWindow(), err.getMessage()))
+                );
+            }
+        });
+
+        menu.getItems().addAll(activer, suspendre, new SeparatorMenuItem(), supprimer);
+        menu.show(btnActionsGroupees, Side.BOTTOM, 0, 4);
+    }
+
+    private void changerStatutEnMasse(StatutEleve statut) {
+        Set<String> copiesIds = new HashSet<>(selectionnes);
+
+        eleveService.changerStatutEnMasseAsync(idEcoleCourante, copiesIds, statut,
+                () -> Platform.runLater(() -> {
+                    ToastNotification.succes((Stage) rootStack.getScene().getWindow(),
+                            "Statut mis à jour pour " + copiesIds.size() + " élève(s).");
+                    selectionnes.clear();
+                    checkAllEleves.setSelected(false);
+                    lancerRecherche();
+                }),
+                err -> Platform.runLater(() -> ToastNotification.erreur((Stage) rootStack.getScene().getWindow(), err.getMessage()))
+        );
+    }
+
+    /* ============================================================
+       TOGGLE ENTRE VUE KANBAN ET VUE TABLEAU
+       ============================================================ */
+    private void configurerToggleVue() {
+        btnVueCartes.selectedProperty().addListener((o, a, isCartes) -> {
+            if (Boolean.TRUE.equals(isCartes)) {
+                scrollCartes.setVisible(true);
+                scrollCartes.setManaged(true);
+                containerTable.setVisible(false);
+                containerTable.setManaged(false);
+            }
+        });
+
+        btnVueTable.selectedProperty().addListener((o, a, isTable) -> {
+            if (Boolean.TRUE.equals(isTable)) {
+                scrollCartes.setVisible(false);
+                scrollCartes.setManaged(false);
+                containerTable.setVisible(true);
+                containerTable.setManaged(true);
+            }
         });
     }
 
-    private void configurerActions() {
-        rechercheField.textProperty().addListener((obs, ancien, nouveau) -> lancerRecherche());
+    /* ============================================================
+       CONFIGURATION DES FILTRES & RECHERCHE
+       ============================================================ */
+    private void configurerFiltres() {
+        ObservableList<StatutEleve> statuts = FXCollections.observableArrayList();
+        statuts.add(null);
+        statuts.addAll(StatutEleve.values());
+        filtreStatutCombo.setItems(statuts);
+
+        filtreStatutCombo.setCellFactory(lv -> new ListCell<>() {
+            @Override
+            protected void updateItem(StatutEleve item, boolean empty) {
+                super.updateItem(item, empty);
+                setText(empty || item == null ? "Tous les statuts" : item.getLibelle());
+            }
+        });
+        filtreStatutCombo.setButtonCell(filtreStatutCombo.getCellFactory().call(null));
+        filtreStatutCombo.getSelectionModel().selectFirst();
+
+        filtreClasseCombo.valueProperty().addListener((o, a, n) -> lancerRecherche());
+        filtreStatutCombo.valueProperty().addListener((o, a, n) -> lancerRecherche());
     }
 
-    @FXML
-    private void handleActualiser() {
-        lancerRecherche();
-    }
+    private void chargerClasses() {
+        eleveService.chargerClassesAsync(idEcoleCourante,
+                classes -> Platform.runLater(() -> {
+                    ObservableList<Classe> items = FXCollections.observableArrayList();
+                    items.add(null);
+                    if (classes != null) items.addAll(classes);
 
-    @FXML
-    private void handleNouvelEleve() {
-        ModalEleveController controller = ModalUtil.ouvrirModal(
-                getClass(),
-                "/org/erpklassup/erpklassup/view/Academique/eleve-modal.fxml",
-                "Nouvel élève",
-                tableEleves.getScene().getWindow(),
-                920,
-                760
+                    filtreClasseCombo.setCellFactory(lv -> new ListCell<>() {
+                        @Override
+                        protected void updateItem(Classe item, boolean empty) {
+                            super.updateItem(item, empty);
+                            setText(empty || item == null ? "Toutes les classes" : item.getNomClasse());
+                        }
+                    });
+                    filtreClasseCombo.setButtonCell(filtreClasseCombo.getCellFactory().call(null));
+                    filtreClasseCombo.setItems(items);
+                    filtreClasseCombo.getSelectionModel().selectFirst();
+                }),
+                err -> System.err.println("❌ Erreur chargement classes : " + err.getMessage())
         );
-        if (controller != null) controller.initCreation(idEcoleCourante, this::lancerRecherche);
     }
 
-    @FXML
-    private void handleModifier() {
-        ouvrirEdition(tableEleves.getSelectionModel().getSelectedItem());
+    private void configurerRecherche() {
+        debounceRecherche.setOnFinished(e -> lancerRecherche());
+        searchEleveField.textProperty().addListener((o, a, n) -> {
+            if (clearSearchEleve != null) {
+                clearSearchEleve.setVisible(n != null && !n.isBlank());
+            }
+            debounceRecherche.playFromStart();
+        });
+
+        if (clearSearchEleve != null) {
+            clearSearchEleve.setOnAction(e -> searchEleveField.clear());
+        }
     }
 
-    @FXML
-    private void handleSupprimer() {
-        supprimer(tableEleves.getSelectionModel().getSelectedItem());
+    /* ============================================================
+       RECHERCHE & AUTO-REFRESH
+       ============================================================ */
+    private void demarrerRafraichissementAuto() {
+        autoRefresh = new AutoRefreshService<List<EleveLigne>>(PERIODE_REFRESH)
+                .loader(this::chargerElevesPourRefresh)
+                .onSuccess(this::appliquerResultatRefresh)
+                .onFailure(err -> System.err.println("❌ Erreur auto-refresh élèves : " + err.getMessage()))
+                .start();
     }
 
-    @FXML
-    private void handleVueListe() {
-        basculerVue(true);
-    }
+    private List<EleveLigne> chargerElevesPourRefresh() {
+        if (idEcoleCourante == null) return List.of();
 
-    @FXML
-    private void handleVueKanban() {
-        basculerVue(false);
-    }
+        Classe classe = filtreClasseCombo.getSelectionModel().getSelectedItem();
+        StatutEleve statut = filtreStatutCombo.getSelectionModel().getSelectedItem();
+        String idClasse = (classe != null) ? classe.getIdClasse() : null;
 
-    private void basculerVue(boolean liste) {
-        vueListe.setVisible(liste);
-        vueListe.setManaged(liste);
-        vueKanban.setVisible(!liste);
-        vueKanban.setManaged(!liste);
-        btnVueListe.setSelected(liste);
-        btnVueKanban.setSelected(!liste);
+        FiltreEleve filtre = new FiltreEleve(
+                idEcoleCourante,
+                null, // idDepartement
+                idClasse,
+                null, // idNiveau
+                statut,
+                searchEleveField.getText(),
+                1,
+                Integer.MAX_VALUE
+        );
+
+        var res = eleveService.rechercher(filtre);
+        return res != null ? res.elements() : List.of();
     }
 
     private void lancerRecherche() {
-        if (idEcoleCourante == null || idEcoleCourante.isBlank()) {
-            afficherErreur(new IllegalStateException("Aucune école active n'est sélectionnée."));
-            return;
-        }
-        eleveService.rechercherAsync(idEcoleCourante, rechercheField.getText(),
-                resultat -> {
-                    eleves = resultat;
-                    tableEleves.setItems(FXCollections.observableArrayList(resultat));
-                    afficherKanban(resultat);
-                    mettreAJourStatistiques(resultat);
-                },
-                this::afficherErreur
+        if (idEcoleCourante == null) return;
+
+        Classe classe = filtreClasseCombo.getSelectionModel().getSelectedItem();
+        StatutEleve statut = filtreStatutCombo.getSelectionModel().getSelectedItem();
+        String idClasse = (classe != null) ? classe.getIdClasse() : null;
+
+        FiltreEleve filtre = new FiltreEleve(
+                idEcoleCourante,
+                null,
+                idClasse,
+                null,
+                statut,
+                searchEleveField.getText(),
+                1,
+                TAILLE_PAGE
+        );
+
+        tableEleves.setPlaceholder(new Label("Chargement des élèves..."));
+
+        eleveService.rechercherAsync(filtre,
+                resultat -> Platform.runLater(() -> {
+                    gestionnairePagination.mettreAJourDonnees(resultat.elements());
+                    tableEleves.setPlaceholder(new Label("Aucun élève trouvé."));
+                    footerInfoEleves.setText(resultat.total() + " élève(s)");
+
+                    afficherCartesEleves(resultat.elements());
+                    mettreAJourStatistiques(resultat.elements(), resultat.total());
+
+                    selectionnes.clear();
+                    checkAllEleves.setSelected(false);
+
+                    if (autoRefresh != null && autoRefresh.isRunning()) {
+                        autoRefresh.restartNow();
+                    }
+                }),
+                err -> Platform.runLater(() -> {
+                    tableEleves.setPlaceholder(new Label("Erreur de chargement."));
+                    AlertUtil.afficherErreur("Erreur", err.getMessage());
+                })
         );
     }
 
-    private void afficherKanban(List<Eleve> resultat) {
-        kanbanAvecCompte.getChildren().clear();
-        kanbanSansCompte.getChildren().clear();
-        for (Eleve eleve : resultat) {
-            FlowPane colonne = eleve.getIdUtilisateur() == null || eleve.getIdUtilisateur().isBlank()
-                    ? kanbanSansCompte : kanbanAvecCompte;
-            colonne.getChildren().add(creerCarte(eleve));
-        }
-        if (kanbanAvecCompte.getChildren().isEmpty()) kanbanAvecCompte.getChildren().add(placeholder("Aucun élève avec compte."));
-        if (kanbanSansCompte.getChildren().isEmpty()) kanbanSansCompte.getChildren().add(placeholder("Aucun élève sans compte."));
+    private void appliquerResultatRefresh(List<EleveLigne> resultat) {
+        if (resultat == null) return;
+        ObservableList<EleveLigne> listeCourante = tableEleves.getItems();
+        FusionListeUtil.fusionner(listeCourante, resultat, EleveLigne::idEleve);
+        gestionnairePagination.mettreAJourDonnees(listeCourante);
+        afficherCartesEleves(resultat);
     }
 
-    private Node creerCarte(Eleve eleve) {
-        HBox identite = new HBox(10,
-                AvatarUtil.creer(eleve.getPhotoPath(), eleve.getNom(), eleve.getPrenom(), eleve.getIdEleve(), 42),
-                new VBox(3, new Label(eleve.getNomComplet()), new Label(eleve.getMatricule())));
-        identite.setAlignment(Pos.CENTER_LEFT);
-        Label sexe = new Label("Sexe : " + valeur(eleve.getSexe()));
-        Label tuteur = new Label("Tuteur : " + valeur(eleve.getNomTuteur()));
-        Label telephone = new Label(valeur(eleve.getTelephoneTuteur()));
-        Button modifier = new Button("Modifier");
-        modifier.setOnAction(event -> ouvrirEdition(eleve));
-        Button supprimer = new Button("Supprimer");
-        supprimer.setOnAction(event -> supprimer(eleve));
-        HBox actions = new HBox(8, modifier, supprimer);
-        VBox carte = new VBox(10, identite, sexe, tuteur, telephone, actions);
-        carte.setPrefWidth(250);
-        carte.setMaxWidth(280);
-        carte.getStyleClass().add("card");
+    /* ============================================================
+       GÉNÉRATION DES CARTES KANBAN
+       ============================================================ */
+    private void afficherCartesEleves(List<EleveLigne> eleves) {
+        if (cartesPane == null) return;
+        cartesPane.getChildren().clear();
+
+        if (eleves == null || eleves.isEmpty()) {
+            afficherPlaceholder("Aucun élève enregistré");
+            return;
+        }
+
+        for (EleveLigne e : eleves) {
+            cartesPane.getChildren().add(creerCarteEleveMaquette(e));
+        }
+    }
+
+    private Node creerCarteEleveMaquette(EleveLigne e) {
+        VBox carte = new VBox(12);
+        carte.setPrefWidth(275);
+        carte.setMinWidth(275);
+        carte.setMaxWidth(275);
+        carte.setStyle("""
+            -fx-background-color: white;
+            -fx-background-radius: 14;
+            -fx-padding: 16;
+            -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 10, 0, 0, 4);
+        """);
+
+        HBox header = new HBox(12);
+        header.setAlignment(Pos.CENTER_LEFT);
+
+        Node photoAvatar = AvatarUtil.creer(e.photoPath(), e.nom(), e.prenom(), e.idEleve(), 60, e.statusEleve());
+
+        VBox identityBox = new VBox(2);
+        HBox.setHgrow(identityBox, Priority.ALWAYS);
+
+        Label lblNom = new Label(e.nomCompletAffiche());
+        lblNom.setStyle("-fx-font-weight: bold; -fx-font-size: 14px; -fx-text-fill: #1E293B;");
+
+        Label lblClasse = new Label(e.nomClasse() != null ? e.nomClasse() : "Non inscrit");
+        lblClasse.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11.5px;");
+
+        identityBox.getChildren().addAll(lblNom, lblClasse);
+
+        Button btnMore = new Button();
+        btnMore.setGraphic(new FontIcon("fth-more-horizontal"));
+        btnMore.setStyle("-fx-background-color: transparent; -fx-cursor: hand; -fx-text-fill: #64748B;");
+        btnMore.setOnAction(ev -> ouvrirMenuActionsLigne(btnMore, e));
+
+        header.getChildren().addAll(photoAvatar, identityBox, btnMore);
+
+        VBox detailsContainer = new VBox(10);
+        detailsContainer.setStyle("""
+            -fx-background-color: #F8FAFC;
+            -fx-background-radius: 10;
+            -fx-padding: 12;
+        """);
+
+        GridPane gridInfo = new GridPane();
+        gridInfo.setHgap(30);
+        gridInfo.setVgap(2);
+
+        VBox tuteurBox = new VBox(2);
+        Label lblTuteurTitle = new Label("Parent / Tuteur");
+        lblTuteurTitle.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;");
+        Label lblTuteurVal = new Label(e.nomTuteur() != null ? e.nomTuteur() : "—");
+        lblTuteurVal.setStyle("-fx-text-fill: #0F172A; -fx-font-weight: bold; -fx-font-size: 12px;");
+        tuteurBox.getChildren().addAll(lblTuteurTitle, lblTuteurVal);
+
+        VBox dateBox = new VBox(2);
+        Label lblDateTitle = new Label("Date de naissance");
+        lblDateTitle.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;");
+        Label lblDateVal = new Label(e.dateNaissance() != null ? e.dateNaissance().toString() : "—");
+        lblDateVal.setStyle("-fx-text-fill: #0F172A; -fx-font-weight: bold; -fx-font-size: 12px;");
+        dateBox.getChildren().addAll(lblDateTitle, lblDateVal);
+
+        gridInfo.add(tuteurBox, 0, 0);
+        gridInfo.add(dateBox, 1, 0);
+
+        HBox matriculeRow = new HBox(6, createIcon("fth-hash"), new Label("Matricule : " + (e.matricule() != null ? e.matricule() : "—")));
+        matriculeRow.setAlignment(Pos.CENTER_LEFT);
+        ((Label) matriculeRow.getChildren().get(1)).setStyle("-fx-text-fill: #475569; -fx-font-size: 11.5px; -fx-font-weight: bold;");
+
+        HBox telRow = new HBox(6, createIcon("fth-phone"), new Label(e.telephoneEleve() != null ? e.telephoneEleve() : "—"));
+        telRow.setAlignment(Pos.CENTER_LEFT);
+        ((Label) telRow.getChildren().get(1)).setStyle("-fx-text-fill: #475569; -fx-font-size: 11.5px;");
+
+        HBox emailRow = new HBox(6, createIcon("fth-mail"), new Label(e.email() != null ? e.email() : "—"));
+        emailRow.setAlignment(Pos.CENTER_LEFT);
+        ((Label) emailRow.getChildren().get(1)).setStyle("-fx-text-fill: #475569; -fx-font-size: 11.5px;");
+
+        detailsContainer.getChildren().addAll(gridInfo, new Separator(), matriculeRow, telRow, emailRow);
+
+        carte.getChildren().addAll(header, detailsContainer);
         return carte;
     }
 
-    private Node placeholder(String texte) {
-        Label label = new Label(texte);
-        label.getStyleClass().add("footer-info");
-        return label;
+    private FontIcon createIcon(String literal) {
+        FontIcon ic = new FontIcon(literal);
+        ic.setIconSize(12);
+        ic.setIconColor(Color.web("#64748B"));
+        return ic;
     }
 
-    private void mettreAJourStatistiques(List<Eleve> resultat) {
-        long avecCompte = resultat.stream()
-                .filter(e -> e.getIdUtilisateur() != null && !e.getIdUtilisateur().isBlank())
-                .count();
-        totalLabel.setText(String.valueOf(resultat.size()));
-        comptesLabel.setText(String.valueOf(avecCompte));
-        sansCompteLabel.setText(String.valueOf(resultat.size() - avecCompte));
+    /* ============================================================
+       MENU CONTEXTUEL KANBAN
+       ============================================================ */
+    private void ouvrirMenuActionsLigne(Button btnSource, EleveLigne e) {
+        ContextMenu menu = new ContextMenu();
+
+        MenuItem view = new MenuItem("Détails / Modifier");
+        view.setGraphic(new FontIcon("fth-edit-2"));
+        view.setOnAction(ev -> ouvrirModalEdition(e));
+        menu.getItems().add(view);
+
+        MenuItem dossier = new MenuItem("Dossier de " + e.nom());
+        dossier.setGraphic(new FontIcon("fth-folder"));
+        dossier.setOnAction(ev -> ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture du dossier de " + e.nomCompletAffiche()));
+        menu.getItems().add(dossier);
+
+        menu.getItems().add(new SeparatorMenuItem());
+
+        MenuItem del = new MenuItem("Supprimer");
+        FontIcon icDel = new FontIcon("fth-trash-2");
+        icDel.getStyleClass().add("icon-red");
+        del.setGraphic(icDel);
+        del.setStyle("-fx-text-fill: #EF4444;");
+        del.setOnAction(ev -> supprimerEleve(e));
+        menu.getItems().add(del);
+
+        menu.show(btnSource, Side.BOTTOM, 0, 4);
     }
 
-    private void ouvrirEdition(Eleve eleve) {
-        if (eleve == null) return;
-        eleveService.chargerAsync(idEcoleCourante, eleve.getIdEleve(),
-                resultat -> resultat.ifPresentOrElse(
-                        frais -> {
-                            ModalEleveController controller = ModalUtil.ouvrirModal(
-                                    getClass(),
-                                    "/org/erpklassup/erpklassup/view/Academique/eleve-modal.fxml",
-                                    "Modifier l'élève : " + frais.getNomComplet(),
-                                    tableEleves.getScene().getWindow(),
-                                    920,
-                                    760
-                            );
-                            if (controller != null) controller.initEdition(frais, this::lancerRecherche);
-                        },
-                        () -> afficherErreur(new IllegalStateException("Élève introuvable."))
-                ),
-                this::afficherErreur
-        );
+    /* ============================================================
+       STATISTIQUES & HELPERS
+       ============================================================ */
+    private void mettreAJourStatistiques(List<EleveLigne> liste, long totalElements) {
+        if (liste == null) return;
+        long actifs = liste.stream().filter(EleveLigne::estActif).count();
+        long inactifs = totalElements - actifs;
+
+        statTotalEleves.setText(String.valueOf(totalElements));
+        statActifs.setText(String.valueOf(actifs));
+        statInactifs.setText(String.valueOf(inactifs));
+        statNouveaux.setText("0"); // À calculer plus tard selon la date d'inscription
     }
 
-    private void supprimer(Eleve eleve) {
-        if (eleve == null) return;
-        boolean confirmation = AlertUtil.afficherConfirmation(
-                "Supprimer l'élève",
-                "Voulez-vous vraiment supprimer " + eleve.getNomComplet() + " ?",
-                tableEleves.getScene().getWindow()
-        );
-        if (!confirmation) return;
-        eleveService.supprimerAsync(idEcoleCourante, eleve.getIdEleve(),
-                () -> {
-                    ToastNotification.succes(getStage(), "Élève supprimé.");
-                    lancerRecherche();
-                },
-                this::afficherErreur
-        );
+    private void afficherPlaceholder(String msg) {
+        cartesPane.getChildren().clear();
+        VBox empty = new VBox(12);
+        empty.setAlignment(Pos.CENTER);
+        empty.getChildren().addAll(new FontIcon("fth-users"), new Label(msg));
+        cartesPane.getChildren().add(empty);
     }
 
-    private void afficherErreur(Throwable erreur) {
-        Platform.runLater(() -> ToastNotification.erreur(getStage(),
-                erreur == null || erreur.getMessage() == null ? "Une erreur est survenue." : erreur.getMessage()));
+    private void appliquerControlesAcces() {
+        // ControleAcces.appliquerAction(btnNouveauEleve, "eleve.creer");
     }
 
-    private Stage getStage() {
-        return (Stage) tableEleves.getScene().getWindow();
+    /* ============================================================
+       GESTION DES MODALES
+       ============================================================ */
+    private void ouvrirModalCreation() {
+        ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture du formulaire de création d'élève (à implémenter).");
     }
 
-    private String valeur(String texte) {
-        return texte == null || texte.isBlank() ? "—" : texte;
+    private void ouvrirModalEdition(EleveLigne e) {
+        if (e == null) return;
+        ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture de la modification de " + e.nomCompletAffiche() + " (à implémenter).");
+    }
+
+    private void supprimerEleve(EleveLigne e) {
+        if (e == null) return;
+        boolean ok = AlertUtil.afficherConfirmation("Suppression",
+                "Êtes-vous sûr de vouloir supprimer l'élève " + e.nomCompletAffiche() + " ?",
+                rootStack.getScene().getWindow());
+
+        if (ok) {
+            eleveService.supprimerAsync(idEcoleCourante, e.idEleve(),
+                    () -> Platform.runLater(() -> {
+                        auditService.tracerActionAsync("ACADEMIQUE", "SUPPRESSION_ELEVE", "Élève supprimé : " + e.nomCompletAffiche());
+                        ToastNotification.succes((Stage) rootStack.getScene().getWindow(), "Élève supprimé.");
+                        lancerRecherche();
+                    }),
+                    err -> Platform.runLater(() -> ToastNotification.erreur((Stage) rootStack.getScene().getWindow(), err.getMessage()))
+            );
+        }
     }
 }

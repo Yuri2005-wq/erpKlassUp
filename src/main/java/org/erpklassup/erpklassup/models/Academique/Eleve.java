@@ -1,12 +1,11 @@
 package org.erpklassup.erpklassup.models.Academique;
 
 import org.erpklassup.erpklassup.models.BaseEntity;
-
 import java.time.LocalDate;
 
 public class Eleve extends BaseEntity {
     private String idEcole;
-    private String idUtilisateur;   // nullable — élève sans compte tant que le portail n'est pas activé
+    private String idUtilisateur; // Peut être null
     private String matricule;
     private String nom;
     private String prenom;
@@ -15,15 +14,27 @@ public class Eleve extends BaseEntity {
     private String lieuNaissance;
     private String adresse;
     private String nationalite;
+
+    private String ancienneEcole;
+    private Double noteBulletinAncienneEcole;
+    private String bulletinAncienneEcolePath;
+
     private String nomTuteur;
     private String telephoneTuteur;
     private String emailTuteur;
     private String photoPath;
+
+    private String statusEleve;
+    private LocalDate dateInscription;
+    private LocalDate dateSortie;
+    private String motifSortie;
+
     private String antecedentsMedicaux;
 
     public Eleve() {
         super();
         this.nationalite = "Camerounaise";
+        this.statusEleve = "Actif";
     }
 
     public String getIdEleve() { return getId(); }
@@ -59,6 +70,15 @@ public class Eleve extends BaseEntity {
     public String getNationalite() { return nationalite; }
     public void setNationalite(String nationalite) { this.nationalite = nationalite; }
 
+    public String getAncienneEcole() { return ancienneEcole; }
+    public void setAncienneEcole(String ancienneEcole) { this.ancienneEcole = ancienneEcole; }
+
+    public Double getNoteBulletinAncienneEcole() { return noteBulletinAncienneEcole; }
+    public void setNoteBulletinAncienneEcole(Double noteBulletinAncienneEcole) { this.noteBulletinAncienneEcole = noteBulletinAncienneEcole; }
+
+    public String getBulletinAncienneEcolePath() { return bulletinAncienneEcolePath; }
+    public void setBulletinAncienneEcolePath(String bulletinAncienneEcolePath) { this.bulletinAncienneEcolePath = bulletinAncienneEcolePath; }
+
     public String getNomTuteur() { return nomTuteur; }
     public void setNomTuteur(String nomTuteur) { this.nomTuteur = nomTuteur; }
 
@@ -71,11 +91,23 @@ public class Eleve extends BaseEntity {
     public String getPhotoPath() { return photoPath; }
     public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
 
+    public String getStatusEleve() { return statusEleve; }
+    public void setStatusEleve(String statusEleve) { this.statusEleve = statusEleve; }
+
+    public LocalDate getDateInscription() { return dateInscription; }
+    public void setDateInscription(LocalDate dateInscription) { this.dateInscription = dateInscription; }
+
+    public LocalDate getDateSortie() { return dateSortie; }
+    public void setDateSortie(LocalDate dateSortie) { this.dateSortie = dateSortie; }
+
+    public String getMotifSortie() { return motifSortie; }
+    public void setMotifSortie(String motifSortie) { this.motifSortie = motifSortie; }
+
     public String getAntecedentsMedicaux() { return antecedentsMedicaux; }
     public void setAntecedentsMedicaux(String antecedentsMedicaux) { this.antecedentsMedicaux = antecedentsMedicaux; }
 
     public String getNomComplet() {
-        if (prenom != null && !prenom.isEmpty()) return prenom + " " + nom;
+        if (prenom != null && !prenom.trim().isEmpty()) return prenom + " " + nom;
         return nom;
     }
 
