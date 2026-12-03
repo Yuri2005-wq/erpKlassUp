@@ -7,12 +7,15 @@ import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.concurrent.Task;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Pos;
 import javafx.geometry.Side;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
 import javafx.scene.layout.*;
@@ -73,6 +76,7 @@ public class ElevesController implements Initializable, VueDisposable {
     @FXML private TableColumn<EleveLigne, EleveLigne> colActions;
     @FXML private Label footerInfoEleves;
     @FXML private Pagination pagination;
+    @FXML private VBox mainContent;
 
     /* ============================================================
        SERVICES & ÉTAT
@@ -141,9 +145,87 @@ public class ElevesController implements Initializable, VueDisposable {
     /* ============================================================
        CONFIGURATION DE LA TABLE
        ============================================================ */
+    /* ============================================================
+       CONFIGURATION DE LA TABLE
+       ============================================================ */
+    /* ============================================================
+       CONFIGURATION DE LA TABLE (DOUBLE-CLIC & MENU CONTEXTUEL)
+       ============================================================ */
     private void configurerTable() {
         tableEleves.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         tableEleves.setEditable(true);
+
+        // ✅ 1. Double-clic géré directement sur le TableView (contourne le blocage des cellules)
+        NavigationUtil.configurerDoubleClicNavigation(
+                tableEleves,
+                rootStack,
+                mainContent,
+                "/org/erpklassup/erpklassup/view/Academique/FicheEleve.fxml",
+                (loader, actionRetour) -> {
+                    // On récupère le contrôleur de la fiche élève pour lui passer ses données
+                    FicheEleveController ctrl = loader.getController();
+                    EleveLigne eleveSelectionne = tableEleves.getSelectionModel().getSelectedItem();
+
+                    if (ctrl != null && eleveSelectionne != null) {
+                        ctrl.initData(eleveSelectionne.idEleve(), actionRetour);
+                    }
+                }
+        );
+
+        // ✅ 2. RowFactory dédié uniquement au Menu Contextuel (Clic droit)
+        tableEleves.setRowFactory(tv -> {
+            TableRow<EleveLigne> row = new TableRow<>();
+            ContextMenu contextMenu = new ContextMenu();
+
+            MenuItem itemVoirDetails = new MenuItem("Voir les détails");
+            itemVoirDetails.setGraphic(new FontIcon("fth-eye"));
+            itemVoirDetails.setOnAction(e -> ouvrirFicheEleveFluide(row.getItem()));
+
+            MenuItem itemDossier = new MenuItem("Dossier de l'élève");
+            itemDossier.setGraphic(new FontIcon("fth-folder"));
+            itemDossier.setOnAction(e -> {
+                if (row.getItem() != null) {
+                    ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture du dossier de " + row.getItem().nomCompletAffiche());
+                }
+            });
+
+            MenuItem itemModifier = new MenuItem("Modifier");
+            itemModifier.setGraphic(new FontIcon("fth-edit-2"));
+            itemModifier.setOnAction(e -> ouvrirModalEdition(row.getItem()));
+
+            MenuItem itemSuspendre = new MenuItem("Suspendre / Désactiver");
+            itemSuspendre.setGraphic(new FontIcon("fth-slash"));
+            itemSuspendre.setOnAction(e -> {
+                if (row.getItem() != null) {
+                    ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Suspension de " + row.getItem().nomCompletAffiche());
+                }
+            });
+
+            MenuItem itemSupprimer = new MenuItem("Supprimer");
+            FontIcon icDel = new FontIcon("fth-trash-2");
+            icDel.getStyleClass().add("icon-red");
+            itemSupprimer.setGraphic(icDel);
+            itemSupprimer.setStyle("-fx-text-fill: #EF4444;");
+            itemSupprimer.setOnAction(e -> supprimerEleve(row.getItem()));
+
+            contextMenu.getItems().addAll(
+                    itemVoirDetails,
+                    itemDossier,
+                    new SeparatorMenuItem(),
+                    itemModifier,
+                    itemSuspendre,
+                    new SeparatorMenuItem(),
+                    itemSupprimer
+            );
+
+            row.contextMenuProperty().bind(
+                    javafx.beans.binding.Bindings.when(row.emptyProperty())
+                            .then((ContextMenu) null)
+                            .otherwise(contextMenu)
+            );
+
+            return row;
+        });
 
         // ---------- Colonne SELECT ----------
         colSelect.setCellValueFactory(data -> {
@@ -282,7 +364,7 @@ public class ElevesController implements Initializable, VueDisposable {
                 btnVoir.setTooltip(new Tooltip("Voir les détails"));
                 btnVoir.setOnAction(e -> {
                     EleveLigne el = getItem();
-                    if (el != null) ouvrirModalEdition(el);
+                    if (el != null) ouvrirFicheEleveFluide(el);
                 });
 
                 FontIcon iconEdit = new FontIcon("fth-edit-2");
@@ -293,7 +375,7 @@ public class ElevesController implements Initializable, VueDisposable {
                 btnEdit.setTooltip(new Tooltip("Modifier"));
                 btnEdit.setOnAction(e -> {
                     EleveLigne el = getItem();
-                    if (el != null) ouvrirModalEdition(el);
+                    if (el != null) ouvrirFicheEleveFluide(el);
                 });
 
                 FontIcon iconDel = new FontIcon("fth-trash-2");
@@ -314,6 +396,44 @@ public class ElevesController implements Initializable, VueDisposable {
                 setGraphic((empty || e == null) ? null : box);
             }
         });
+    }
+
+    /**
+     * Ouvre la fiche élève avec une transition fluide de zoom avant (drill-in)
+     */
+    private void ouvrirFicheEleveFluide(EleveLigne eleve) {
+        if (eleve == null) return;
+
+        Task<Parent> loadTask = new Task<>() {
+            @Override
+            protected Parent call() throws Exception {
+                FXMLLoader loader = I18nManager.getInstance().creerLoader(
+                        getClass(),
+                        "/org/erpklassup/erpklassup/view/Academique/FicheEleve.fxml"
+                );
+                Parent ficheView = loader.load();
+
+                FicheEleveController ctrl = loader.getController();
+                if (ctrl != null) {
+                    ctrl.initData(eleve.idEleve(), () -> {
+                        AnimationsUtil.retourAccueil(rootStack, mainContent);
+                    });
+                }
+                return ficheView;
+            }
+        };
+
+        loadTask.setOnSucceeded(e -> {
+            Parent ficheView = loadTask.getValue();
+            AnimationsUtil.entreeCategorie(rootStack, ficheView);
+        });
+
+        loadTask.setOnFailed(e -> {
+            System.err.println("❌ Erreur chargement fiche élève : " + loadTask.getException().getMessage());
+            AlertUtil.afficherErreur("Erreur", "Impossible d'ouvrir la fiche de l'élève.");
+        });
+
+        new Thread(loadTask).start();
     }
 
     /* ============================================================
@@ -622,6 +742,7 @@ public class ElevesController implements Initializable, VueDisposable {
             -fx-background-color: white;
             -fx-background-radius: 14;
             -fx-padding: 16;
+            -fx-cursor: hand;
             -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.06), 10, 0, 0, 4);
         """);
 
@@ -691,6 +812,20 @@ public class ElevesController implements Initializable, VueDisposable {
         detailsContainer.getChildren().addAll(gridInfo, new Separator(), matriculeRow, telRow, emailRow);
 
         carte.getChildren().addAll(header, detailsContainer);
+
+        NavigationUtil.configurerDoubleClicCarte(
+                carte,
+                rootStack,
+                mainContent,
+                "/org/erpklassup/erpklassup/view/Academique/FicheEleve.fxml",
+                (loader, actionRetour) -> {
+                    FicheEleveController ctrl = loader.getController();
+                    if (ctrl != null) {
+                        ctrl.initData(e.idEleve(), actionRetour);
+                    }
+                }
+        );
+
         return carte;
     }
 
@@ -760,7 +895,17 @@ public class ElevesController implements Initializable, VueDisposable {
        GESTION DES MODALES
        ============================================================ */
     private void ouvrirModalCreation() {
-        ToastNotification.info((Stage) rootStack.getScene().getWindow(), "Ouverture du formulaire de création d'élève (à implémenter).");
+        WizardInscriptionController ctrl = ModalUtil.ouvrirModal(
+                getClass(),
+                "/org/erpklassup/erpklassup/view/Academique/WizardInscription.fxml",
+                "Inscription d'un élève",
+                tableEleves.getScene().getWindow(),
+                1040,
+                720
+        );
+        if (ctrl != null) {
+            ctrl.initData(this.idEcoleCourante, this::lancerRecherche);
+        }
     }
 
     private void ouvrirModalEdition(EleveLigne e) {
@@ -785,4 +930,8 @@ public class ElevesController implements Initializable, VueDisposable {
             );
         }
     }
+
+
+
+
 }

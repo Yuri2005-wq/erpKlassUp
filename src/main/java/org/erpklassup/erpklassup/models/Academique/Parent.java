@@ -1,25 +1,26 @@
-package org.erpklassup.erpklassup.models;
+package org.erpklassup.erpklassup.models.Academique;
+
+import org.erpklassup.erpklassup.models.BaseEntity;
 
 public class Parent extends BaseEntity {
     private String idEcole;
-    private String idUtilisateur;   // nullable — parent sans accès portail tant que non activé
+    private String idUtilisateur;
     private String nom;
     private String prenom;
     private String sexe;
     private String telephone;
+    private String telephoneNormalise; // 9 derniers chiffres, rempli par le service
+    private String whatsapp;
     private String email;
     private String profession;
     private String adresse;
     private String photo;
-    private boolean estActif;
+    private boolean estActif = true;
 
-    public Parent() {
-        super();
-        this.estActif = true;
-    }
+    public Parent() { super(); }
 
     public String getIdParent() { return getId(); }
-    public void setIdParent(String idParent) { setId(idParent); }
+    public void setIdParent(String id) { setId(id); }
 
     public String getIdEcole() { return idEcole; }
     public void setIdEcole(String idEcole) { this.idEcole = idEcole; }
@@ -39,6 +40,12 @@ public class Parent extends BaseEntity {
     public String getTelephone() { return telephone; }
     public void setTelephone(String telephone) { this.telephone = telephone; }
 
+    public String getTelephoneNormalise() { return telephoneNormalise; }
+    public void setTelephoneNormalise(String t) { this.telephoneNormalise = t; }
+
+    public String getWhatsapp() { return whatsapp; }
+    public void setWhatsapp(String whatsapp) { this.whatsapp = whatsapp; }
+
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
@@ -55,10 +62,9 @@ public class Parent extends BaseEntity {
     public void setEstActif(boolean estActif) { this.estActif = estActif; }
 
     public String getNomComplet() {
-        if (prenom != null && !prenom.isEmpty()) return prenom + " " + nom;
-        return nom;
+        return (prenom != null ? prenom : "") + " " + (nom != null ? nom : "");
     }
 
     @Override
-    public String toString() { return getNomComplet(); }
+    public String toString() { return getNomComplet().trim(); }
 }

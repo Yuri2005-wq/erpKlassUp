@@ -265,12 +265,12 @@ public class EleveService extends ServiceAsyncBase {
         validerChamp(eleve.getSexe(), 10, "Le sexe");
         validerLongueur(eleve.getLieuNaissance(), 100, "Le lieu de naissance");
         validerLongueur(eleve.getNationalite(), 50, "La nationalité");
-        validerLongueur(eleve.getNomTuteur(), 100, "Le nom du tuteur");
-        validerLongueur(eleve.getTelephoneTuteur(), 30, "Le téléphone du tuteur");
-        validerLongueur(eleve.getEmailTuteur(), 100, "L'adresse e-mail du tuteur");
+//        validerLongueur(eleve.getNomTuteur(), 100, "Le nom du tuteur");
+//        validerLongueur(eleve.getTelephoneTuteur(), 30, "Le téléphone du tuteur");
+//        validerLongueur(eleve.getEmailTuteur(), 100, "L'adresse e-mail du tuteur");
         validerLongueur(eleve.getPhotoPath(), 255, "Le chemin de la photo");
         validerLongueur(eleve.getAncienneEcole(), 50, "L'ancienne école");
-        validerLongueur(eleve.getBulletinAncienneEcolePath(), 550, "Le chemin du bulletin de l'ancienne école");
+//        validerLongueur(eleve.getBulletinAncienneEcolePath(), 550, "Le chemin du bulletin de l'ancienne école");
 
         if (eleve.getDateNaissance() != null && eleve.getDateNaissance().isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("La date de naissance ne peut pas être dans le futur.");

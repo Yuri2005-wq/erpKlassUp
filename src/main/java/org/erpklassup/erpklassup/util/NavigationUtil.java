@@ -1,14 +1,20 @@
 package org.erpklassup.erpklassup.util;
 
 import javafx.animation.FadeTransition;
+import javafx.concurrent.Task;
 import javafx.fxml.FXMLLoader;
+import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.TableView;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import org.erpklassup.erpklassup.WindowsTitleBar;
 
 import java.io.IOException;
+import java.util.function.BiConsumer;
 
 /**
  * Classe utilitaire centralisée pour la navigation.
@@ -123,4 +129,100 @@ public final class NavigationUtil {
             appliquerNouvelleScene.run();
         }
     }
+
+
+    public static <T> void configurerDoubleClicNavigation(
+            TableView<T> tableView,
+            StackPane rootStack,
+            VBox vuePrincipale,
+            String fxmlPath,
+            BiConsumer<FXMLLoader, Runnable> dataInitializer
+    ) {
+        // Intercepte les clics directement sur le tableau pour éviter les blocages de cellules riches
+        tableView.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                T item = tableView.getSelectionModel().getSelectedItem();
+                if (item != null) {
+                    lancerNavigationFluide(rootStack, vuePrincipale, fxmlPath, dataInitializer);
+                }
+            }
+        });
+    }
+
+    /**
+     * Exécute le chargement en arrière-plan (Task) et déclenche l'animation d'ouverture.
+     */
+    private static void lancerNavigationFluide(
+            StackPane rootStack,
+            VBox vuePrincipale,
+            String fxmlPath,
+            BiConsumer<FXMLLoader, Runnable> dataInitializer
+    ) {
+        Task<Parent> loadTask = new Task<>() {
+            @Override
+            protected Parent call() throws Exception {
+                FXMLLoader loader = I18nManager.getInstance().creerLoader(
+                        NavigationUtil.class,
+                        fxmlPath
+                );
+                Parent detailView = loader.load();
+
+                // Définition de l'action de retour en arrière (animation inverse)
+                Runnable actionRetour = () -> {
+                    AnimationsUtil.transitionEtapeWizard(detailView, vuePrincipale, false);
+                };
+
+                // Initialisation personnalisée du contrôleur cible
+                if (dataInitializer != null) {
+                    dataInitializer.accept(loader, actionRetour);
+                }
+
+                return detailView;
+            }
+        };
+
+        loadTask.setOnSucceeded(e -> {
+            Parent detailView = loadTask.getValue();
+            if (!rootStack.getChildren().contains(detailView)) {
+                rootStack.getChildren().add(detailView);
+            }
+            // Animation vers l'avant
+            AnimationsUtil.transitionEtapeWizard(vuePrincipale, detailView, true);
+        });
+
+        loadTask.setOnFailed(e -> {
+            Throwable err = loadTask.getException();
+            System.err.println("❌ Erreur de navigation vers " + fxmlPath + " : " + (err != null ? err.getMessage() : "Inconnue"));
+            if (err != null) err.printStackTrace();
+            AlertUtil.afficherErreur("Erreur", "Impossible d'ouvrir la page demandée.");
+        });
+
+        new Thread(loadTask).start();
+    }
+
+    /**
+     * Configure le double-clic sur une carte (Node) en vue Kanban pour lancer
+     * la navigation fluide vers une vue de détail.
+     *
+     * @param carte           Le composant graphique cliquable (ex: VBox représentant une carte)
+     * @param rootStack       Le StackPane racine
+     * @param vuePrincipale   Le conteneur VBox principal de la liste/kanban actuelle
+     * @param fxmlPath        Le chemin vers le fichier FXML de la vue de détail
+     * @param dataInitializer Un callback pour initialiser le contrôleur de destination
+     */
+    public static void configurerDoubleClicCarte(
+            Node carte,
+            StackPane rootStack,
+            VBox vuePrincipale,
+            String fxmlPath,
+            BiConsumer<FXMLLoader, Runnable> dataInitializer
+    ) {
+        carte.setOnMouseClicked(event -> {
+            if (event.getClickCount() == 2) {
+                lancerNavigationFluide(rootStack, vuePrincipale, fxmlPath, dataInitializer);
+            }
+        });
+    }
+
+
 }

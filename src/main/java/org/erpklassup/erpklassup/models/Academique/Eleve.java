@@ -12,24 +12,29 @@ public class Eleve extends BaseEntity {
     private String sexe;
     private LocalDate dateNaissance;
     private String lieuNaissance;
-    private String adresse;
     private String nationalite;
-
-    private String ancienneEcole;
-    private Double noteBulletinAncienneEcole;
-    private String bulletinAncienneEcolePath;
-
-    private String nomTuteur;
-    private String telephoneTuteur;
-    private String emailTuteur;
+    private String adresse;
     private String photoPath;
 
-    private String statusEleve;
+    // --- État civil ---
+    private String numeroActeNaissance;
+    private String centreEtatCivil;
+    private String numeroJugementSupletif;
+
+    // --- Famille ---
+    // DEUX_PARENTS, PERE_SEUL, MERE_SEULE, ORPHELIN_PERE, ORPHELIN_MERE, ORPHELIN_DOUBLE, TUTEUR
+    private String situationFamiliale;
+
+    // --- Provenance ---
+    private String ancienneEcole;
+    private Double noteBulletinAncienneEcole;
+
+    // --- Cycle de vie ---
+    private String statusEleve;    // Actif, Sorti, Suspendu...
     private LocalDate dateInscription;
     private LocalDate dateSortie;
+    private String typeSortie;     // TRANSFERT, ABANDON, EXCLUSION, DECES, FIN_CYCLE
     private String motifSortie;
-
-    private String antecedentsMedicaux;
 
     public Eleve() {
         super();
@@ -37,6 +42,7 @@ public class Eleve extends BaseEntity {
         this.statusEleve = "Actif";
     }
 
+    // --- Accesseurs de base (héritage BaseEntity) ---
     public String getIdEleve() { return getId(); }
     public void setIdEleve(String idEleve) { setId(idEleve); }
 
@@ -64,33 +70,37 @@ public class Eleve extends BaseEntity {
     public String getLieuNaissance() { return lieuNaissance; }
     public void setLieuNaissance(String lieuNaissance) { this.lieuNaissance = lieuNaissance; }
 
-    public String getAdresse() { return adresse; }
-    public void setAdresse(String adresse) { this.adresse = adresse; }
-
     public String getNationalite() { return nationalite; }
     public void setNationalite(String nationalite) { this.nationalite = nationalite; }
 
-    public String getAncienneEcole() { return ancienneEcole; }
-    public void setAncienneEcole(String ancienneEcole) { this.ancienneEcole = ancienneEcole; }
-
-    public Double getNoteBulletinAncienneEcole() { return noteBulletinAncienneEcole; }
-    public void setNoteBulletinAncienneEcole(Double noteBulletinAncienneEcole) { this.noteBulletinAncienneEcole = noteBulletinAncienneEcole; }
-
-    public String getBulletinAncienneEcolePath() { return bulletinAncienneEcolePath; }
-    public void setBulletinAncienneEcolePath(String bulletinAncienneEcolePath) { this.bulletinAncienneEcolePath = bulletinAncienneEcolePath; }
-
-    public String getNomTuteur() { return nomTuteur; }
-    public void setNomTuteur(String nomTuteur) { this.nomTuteur = nomTuteur; }
-
-    public String getTelephoneTuteur() { return telephoneTuteur; }
-    public void setTelephoneTuteur(String telephoneTuteur) { this.telephoneTuteur = telephoneTuteur; }
-
-    public String getEmailTuteur() { return emailTuteur; }
-    public void setEmailTuteur(String emailTuteur) { this.emailTuteur = emailTuteur; }
+    public String getAdresse() { return adresse; }
+    public void setAdresse(String adresse) { this.adresse = adresse; }
 
     public String getPhotoPath() { return photoPath; }
     public void setPhotoPath(String photoPath) { this.photoPath = photoPath; }
 
+    // --- État civil ---
+    public String getNumeroActeNaissance() { return numeroActeNaissance; }
+    public void setNumeroActeNaissance(String numeroActeNaissance) { this.numeroActeNaissance = numeroActeNaissance; }
+
+    public String getCentreEtatCivil() { return centreEtatCivil; }
+    public void setCentreEtatCivil(String centreEtatCivil) { this.centreEtatCivil = centreEtatCivil; }
+
+    public String getNumeroJugementSupletif() { return numeroJugementSupletif; }
+    public void setNumeroJugementSupletif(String numeroJugementSupletif) { this.numeroJugementSupletif = numeroJugementSupletif; }
+
+    // --- Famille ---
+    public String getSituationFamiliale() { return situationFamiliale; }
+    public void setSituationFamiliale(String situationFamiliale) { this.situationFamiliale = situationFamiliale; }
+
+    // --- Provenance ---
+    public String getAncienneEcole() { return ancienneEcole; }
+    public void setAncienneEcole(String ancienneEcole) { this.ancienneEcole = ancienneEcole; }
+
+    public Double getNoteBulletinAncienneEcole() { return noteBulletinAncienneEcole; }
+    public void setNoteBulletinAncienneEcole(Double note) { this.noteBulletinAncienneEcole = note; }
+
+    // --- Cycle de vie ---
     public String getStatusEleve() { return statusEleve; }
     public void setStatusEleve(String statusEleve) { this.statusEleve = statusEleve; }
 
@@ -100,17 +110,21 @@ public class Eleve extends BaseEntity {
     public LocalDate getDateSortie() { return dateSortie; }
     public void setDateSortie(LocalDate dateSortie) { this.dateSortie = dateSortie; }
 
+    public String getTypeSortie() { return typeSortie; }
+    public void setTypeSortie(String typeSortie) { this.typeSortie = typeSortie; }
+
     public String getMotifSortie() { return motifSortie; }
     public void setMotifSortie(String motifSortie) { this.motifSortie = motifSortie; }
 
-    public String getAntecedentsMedicaux() { return antecedentsMedicaux; }
-    public void setAntecedentsMedicaux(String antecedentsMedicaux) { this.antecedentsMedicaux = antecedentsMedicaux; }
-
     public String getNomComplet() {
-        if (prenom != null && !prenom.trim().isEmpty()) return prenom + " " + nom;
-        return nom;
+        return (prenom != null ? prenom : "") + " " + (nom != null ? nom : "");
     }
 
+    public String getNomTuteur(){
+        return "";
+    }
+
+
     @Override
-    public String toString() { return getNomComplet(); }
+    public String toString() { return getNomComplet().trim(); }
 }

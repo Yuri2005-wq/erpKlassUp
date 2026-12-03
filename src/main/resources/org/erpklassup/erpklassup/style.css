@@ -2547,3 +2547,47 @@
     -fx-background-color: transparent;
     -fx-effect: null;
 }
+
+
+/* Conteneur de champ avec icône à gauche (remplace le HBox inline) */
+.input-hbox {
+    -fx-background-color: white;
+    -fx-border-color: #E2E8F0;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-padding: 6 12;
+    -fx-spacing: 10;
+    -fx-alignment: CENTER_LEFT;
+    -fx-min-height: 34;
+    -fx-max-height: 34;
+}
+
+.input-hbox:hover {
+    -fx-border-color: #CBD5E1;
+}
+
+/* Focus géré par le parent quand l'enfant TextField est focus */
+.input-hbox:focused-within {
+    -fx-border-color: #F5A524;
+    -fx-border-width: 1.5;
+    -fx-effect: dropshadow(three-pass-box, rgba(245, 165, 36, 0.25), 8, 0, 0, 0);
+}
+
+/* Neutralise le focus interne des TextField dans un .input-hbox */
+.input-hbox .text-field:focused,
+.input-hbox .text-field:focused .text {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+    -fx-effect: none;
+}
+
+/* Pour les TextField qui doivent rester transparents (dans .input-hbox) */
+.input-hbox .text-field {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-padding: 0;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}

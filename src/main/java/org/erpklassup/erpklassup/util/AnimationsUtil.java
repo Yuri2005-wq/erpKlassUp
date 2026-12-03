@@ -1,10 +1,6 @@
 package org.erpklassup.erpklassup.util;
 
-import javafx.animation.FadeTransition;
-import javafx.animation.Interpolator;
-import javafx.animation.ParallelTransition;
-import javafx.animation.ScaleTransition;
-import javafx.animation.SequentialTransition;
+import javafx.animation.*;
 import javafx.scene.Node;
 import javafx.scene.layout.StackPane;
 import javafx.util.Duration;
@@ -77,4 +73,52 @@ public final class AnimationsUtil {
         fondu.setOnFinished(e -> container.getChildren().retainAll(accueil));
         fondu.play();
     }
+
+    public static void transitionEtapeWizard(Node etapeSortante, Node etapeEntrante, boolean versAvant) {
+        if (etapeEntrante == null) return;
+
+        double decalage = versAvant ? 45.0 : -45.0;
+
+        // Préparation de l'étape entrante
+        etapeEntrante.setOpacity(0);
+        etapeEntrante.setTranslateX(decalage);
+        etapeEntrante.setVisible(true);
+        etapeEntrante.setManaged(true);
+
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(240), etapeEntrante);
+        fadeIn.setFromValue(0.0);
+        fadeIn.setToValue(1.0);
+
+        TranslateTransition slideIn = new TranslateTransition(Duration.millis(240), etapeEntrante);
+        slideIn.setFromX(decalage);
+        slideIn.setToX(0);
+        slideIn.setInterpolator(Interpolator.SPLINE(0.25, 0.8, 0.25, 1.0));
+
+        ParallelTransition animEntree = new ParallelTransition(fadeIn, slideIn);
+
+        if (etapeSortante != null && etapeSortante != etapeEntrante && etapeSortante.isVisible()) {
+            FadeTransition fadeOut = new FadeTransition(Duration.millis(160), etapeSortante);
+            fadeOut.setFromValue(1.0);
+            fadeOut.setToValue(0.0);
+
+            TranslateTransition slideOut = new TranslateTransition(Duration.millis(160), etapeSortante);
+            slideOut.setFromX(0);
+            slideOut.setToX(-decalage * 0.6);
+            slideOut.setInterpolator(Interpolator.EASE_IN);
+
+            ParallelTransition animSortie = new ParallelTransition(fadeOut, slideOut);
+            animSortie.setOnFinished(e -> {
+                etapeSortante.setVisible(false);
+                etapeSortante.setManaged(false);
+                etapeSortante.setOpacity(1.0);
+                etapeSortante.setTranslateX(0);
+                animEntree.play();
+            });
+            animSortie.play();
+        } else {
+            animEntree.play();
+        }
+    }
+
+
 }

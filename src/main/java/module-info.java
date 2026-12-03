@@ -51,7 +51,7 @@ module org.erpklassup.erpklassup {
 
     exports org.erpklassup.erpklassup.controllers.actionPage.GRH;
 
-
+    exports org.erpklassup.erpklassup.models.Academique;
     exports org.erpklassup.erpklassup.controllers.renduView.RH;
     opens org.erpklassup.erpklassup.controllers.renduView.module2 to javafx.fxml;
 

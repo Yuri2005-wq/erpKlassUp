@@ -12,22 +12,16 @@ public record EleveLigne(
         LocalDate dateNaissance,
         String photoPath,
         String nomClasse,
-        String nomTuteur,
-        String telephoneTuteur,
+        String nomTuteur,       // via jointure
+        String telephoneTuteur, // via jointure
         String telephoneEleve,
         String email,
         String statusEleve,
         boolean estActif,
         boolean estInscrit
 ) {
-    /**
-     * Méthode de secours pour l'affichage.
-     * Utilise le nom complet s'il est fourni, sinon concatène nom + prénom.
-     */
     public String nomCompletAffiche() {
-        if (nomComplet != null && !nomComplet.isBlank()) {
-            return nomComplet;
-        }
+        if (nomComplet != null && !nomComplet.isBlank()) return nomComplet;
         return (prenom != null ? prenom + " " : "") + (nom != null ? nom : "");
     }
 }

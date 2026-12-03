@@ -25,7 +25,7 @@
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.ElevesController">
 
-    <VBox spacing="16" VBox.vgrow="ALWAYS">
+    <VBox fx:id="mainContent" spacing="16" VBox.vgrow="ALWAYS">
         <padding><Insets bottom="20" left="24" right="24" top="20" /></padding>
 
         <!-- ==================== TOOLBAR ==================== -->

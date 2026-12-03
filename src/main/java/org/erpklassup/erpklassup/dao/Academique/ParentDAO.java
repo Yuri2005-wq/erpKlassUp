@@ -1,9 +1,9 @@
-package org.erpklassup.erpklassup.dao;
+package org.erpklassup.erpklassup.dao.Academique;
 
 import org.erpklassup.erpklassup.Database;
 import org.erpklassup.erpklassup.models.Academique.Eleve;
-import org.erpklassup.erpklassup.models.Parent;
-import org.erpklassup.erpklassup.models.ParentEleve;
+import org.erpklassup.erpklassup.models.Academique.Parent;
+import org.erpklassup.erpklassup.models.Academique.ParentEleve;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -14,6 +14,34 @@ import java.util.UUID;
 public class ParentDAO {
 
     // ========== CREATE ==========
+
+    public boolean create(Parent p, Connection conn) throws SQLException {
+        String sql = """
+        INSERT INTO Parent
+            (idParent, idEcole, idUtilisateur, nom, prenom, sexe,
+             telephone, telephoneNormalise, whatsapp, email, profession, adresse, photo, estActif)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            ps.setString(i++, p.getIdParent());
+            ps.setString(i++, p.getIdEcole());
+            ps.setString(i++, p.getIdUtilisateur());
+            ps.setString(i++, p.getNom());
+            ps.setString(i++, p.getPrenom());
+            ps.setString(i++, p.getSexe());
+            ps.setString(i++, p.getTelephone());
+            ps.setString(i++, p.getTelephoneNormalise());
+            ps.setString(i++, p.getWhatsapp());
+            ps.setString(i++, p.getEmail());
+            ps.setString(i++, p.getProfession());
+            ps.setString(i++, p.getAdresse());
+            ps.setString(i++, p.getPhoto());
+            ps.setBoolean(i, p.isEstActif());
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean insert(Parent p) {
         if (p.getIdParent() == null) {
             p.setIdParent(UUID.randomUUID().toString());
@@ -79,9 +107,9 @@ public class ParentDAO {
             ps.setString(i++, pe.getIdEcole());
             ps.setString(i++, pe.getIdParent());
             ps.setString(i++, pe.getIdEleve());
-            ps.setString(i++, pe.getLienParente().name());
-            ps.setBoolean(i++, pe.isContactPrincipal());
-            ps.setBoolean(i, pe.isResponsableFinancier());
+            ps.setString(i++, pe.getLienParente());
+            ps.setBoolean(i++, pe.isEstContactPrincipal());
+            ps.setBoolean(i, pe.isEstResponsableFinancier());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
