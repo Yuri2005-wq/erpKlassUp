@@ -34,7 +34,7 @@
             </HBox>
 
             <!-- Filtre par statut -->
-            <ComboBox fx:id="filterStatut" prefWidth="200" promptText="Tous les statuts" styleClass="special-combo" />
+            <ComboBox fx:id="filterStatut" prefWidth="200" promptText="Tous les statuts" />
 
             <Region HBox.hgrow="ALWAYS" />
 
@@ -44,7 +44,7 @@
         </HBox>
 
         <!-- ==================== TABLE ==================== -->
-        <VBox spacing="8" styleClass="card" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" VBox.vgrow="ALWAYS">
 
             <TableView fx:id="tableAnnees" styleClass="custom-table" VBox.vgrow="ALWAYS">
                 <columns>

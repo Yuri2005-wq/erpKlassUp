@@ -15,7 +15,8 @@ import org.erpklassup.erpklassup.enums.TypeDepartement;
 import org.erpklassup.erpklassup.models.GRH.Departement;
 import org.erpklassup.erpklassup.models.GRH.Personnel;
 import org.erpklassup.erpklassup.service.GRH.DepartementService;
-import org.erpklassup.erpklassup.dao.PersonnelDAO;
+import org.erpklassup.erpklassup.dao.GRH.PersonnelDAO;
+import org.erpklassup.erpklassup.service.RBAC.AppExecutor;
 import org.erpklassup.erpklassup.util.ToastNotification;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -212,7 +213,7 @@ public class DepartementModalController implements Initializable {
 
         /* ---------- PERSONNEL (RESPONSABLES) ---------- */
         // Exécution asynchrone sur la base du DAO personnel
-        org.erpklassup.erpklassup.service.AppExecutor.get().submit(() -> {
+        AppExecutor.get().submit(() -> {
             try {
                 var personnels = personnelDAO.findByEcole(idEcole);
                 Platform.runLater(() -> {

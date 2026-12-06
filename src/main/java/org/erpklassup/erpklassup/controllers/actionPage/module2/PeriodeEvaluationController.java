@@ -13,7 +13,7 @@ import javafx.util.Duration;
 import org.erpklassup.erpklassup.models.module2.AnneeScolaire;
 import org.erpklassup.erpklassup.models.module2.AnneeScolaire.Statut;
 import org.erpklassup.erpklassup.models.module2.PeriodeEvaluation;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.PeriodeEvaluationService;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -487,7 +487,7 @@ public class PeriodeEvaluationController implements Initializable, VueDisposable
 //
 //import org.erpklassup.erpklassup.models.module2.AnneeScolaire;
 //import org.erpklassup.erpklassup.models.module2.PeriodeEvaluation;
-//import org.erpklassup.erpklassup.service.SessionManager;
+//import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 //import org.erpklassup.erpklassup.service.module2.AnneeScolaireService;
 //import org.erpklassup.erpklassup.service.module2.PeriodeEvaluationService;
 //import org.erpklassup.erpklassup.util.AlertUtil;

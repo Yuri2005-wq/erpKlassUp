@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import javafx.util.StringConverter;
 
 import org.erpklassup.erpklassup.models.module2.AnneeScolaire;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.PeriodeEvaluationService;
 import org.erpklassup.erpklassup.util.ControleAcces;
 import org.erpklassup.erpklassup.util.ToastNotification;

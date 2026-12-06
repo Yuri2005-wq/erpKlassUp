@@ -1,6 +1,6 @@
 package org.erpklassup.erpklassup.models.module2;
 
-import org.erpklassup.erpklassup.models.BaseEntity;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

@@ -23,8 +23,8 @@
 
         <!-- ===== EN-TÊTE DE LA PAGE (BARRE SUPÉRIEURE) ===== -->
         <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 16 24; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
-            <Button fx:id="btnRetour" styleClass="btn-icon-light">
-                <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" /></graphic>
+            <Button fx:id="btnRetour" style="-fx-background-color: transparent; -fx-cursor: hand;">
+                <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" styleClass="icon-orange" /></graphic>
             </Button>
             <VBox spacing="2">
                 <Label styleClass="page-title" text="Fiche Élève" />

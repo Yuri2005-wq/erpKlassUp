@@ -1,10 +1,8 @@
 package org.erpklassup.erpklassup.models.module2;
 
-import org.erpklassup.erpklassup.enums.NiveauClasse;
-import org.erpklassup.erpklassup.models.BaseEntity;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
 import java.util.Objects;
-import java.util.UUID;
 
 public class Classe extends BaseEntity {
     public enum Vacation {

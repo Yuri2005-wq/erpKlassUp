@@ -13,7 +13,6 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -21,10 +20,10 @@ import javafx.stage.Stage;
 import javafx.stage.Window;
 import javafx.util.Duration;
 import org.erpklassup.erpklassup.controllers.actionPage.GRH.ChangementMotDePasseModalController;
-import org.erpklassup.erpklassup.dao.SessionUtilisateurDAO;
-import org.erpklassup.erpklassup.service.AppExecutor;
-import org.erpklassup.erpklassup.service.AuditService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.dao.RBAC.SessionUtilisateurDAO;
+import org.erpklassup.erpklassup.service.RBAC.AppExecutor;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -34,8 +33,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.prefs.Preferences;
-
-import static org.erpklassup.erpklassup.util.StageHelper.getStage;
 
 public class HelloController implements Initializable {
 
@@ -400,7 +397,7 @@ public class HelloController implements Initializable {
        ============================================================ */
     @FXML void handleDashboardHome(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Dashboard.fxml",           btnDashboard); }
     @FXML void handleNouvelleInscription(ActionEvent e) { loadPage("/org/erpklassup/erpklassup/view/nouvelle-inscription.fxml", btnStudents); }
-    @FXML void handleListeEleves(ActionEvent e)         { loadPage("/org/erpklassup/erpklassup/view/Academique/eleves-view.fxml", btnStudents); }
+    @FXML void handleListeEleves(ActionEvent e)         { loadPage("/org/erpklassup/erpklassup/view/Academique/TabAcademique.fxml", btnStudents); }
     @FXML void handleReinscriptions(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/reinscriptions.fxml",      btnStudents); }
     @FXML void handleDossiersEleves(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/dossiers-eleves.fxml",     btnStudents); }
     @FXML void handleFeuilleAppel(ActionEvent e)        { loadPage("/org/erpklassup/erpklassup/view/feuille-appel.fxml",       btnPresences); }
@@ -437,7 +434,7 @@ public class HelloController implements Initializable {
     }
 
     @FXML void handleUtilisateurs(ActionEvent e) {
-        loadPage("/org/erpklassup/erpklassup/view/user.fxml",
+        loadPage("/org/erpklassup/erpklassup/view/RBAC/user.fxml",
                 btnUtilisateurs, "Paramètres");
     }
 

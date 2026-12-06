@@ -1,6 +1,6 @@
 package org.erpklassup.erpklassup.models.Academique;
 
-import org.erpklassup.erpklassup.models.BaseEntity;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 import java.time.LocalDate;
 
 public class Eleve extends BaseEntity {

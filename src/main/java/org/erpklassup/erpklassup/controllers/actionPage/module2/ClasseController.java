@@ -20,7 +20,7 @@ import org.erpklassup.erpklassup.models.module2.AnneeScolaire.Statut;
 import org.erpklassup.erpklassup.models.module2.Classe;
 import org.erpklassup.erpklassup.models.module2.Filiere;
 import org.erpklassup.erpklassup.models.module2.Niveau;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.AcademiqueService;
 import org.erpklassup.erpklassup.service.module2.AnneeScolaireService;
 import org.erpklassup.erpklassup.service.module2.ClasseService;

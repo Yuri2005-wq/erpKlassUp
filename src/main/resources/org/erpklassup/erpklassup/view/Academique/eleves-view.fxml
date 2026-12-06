@@ -19,56 +19,61 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<StackPane fx:id="rootStack" styleClass="root-pane"
-           stylesheets="@../../style.css"
-           xmlns="http://javafx.com/javafx/26"
-           xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.ElevesController">
+<StackPane fx:id="rootStack" styleClass="root-pane" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.ElevesController">
 
     <VBox fx:id="mainContent" spacing="16" VBox.vgrow="ALWAYS">
         <padding><Insets bottom="20" left="24" right="24" top="20" /></padding>
 
         <!-- ==================== TOOLBAR ==================== -->
-        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-toolbar">
+        <VBox spacing="10">
 
-            <!-- Recherche -->
-            <HBox alignment="CENTER_LEFT" styleClass="search-box-light">
-                <FontIcon iconLiteral="fth-search" iconSize="14" styleClass="search-icon-light" />
-                <TextField fx:id="searchEleveField" promptText="Rechercher un élève (nom, matricule, tuteur)..." styleClass="search-field-inner" HBox.hgrow="ALWAYS" />
-                <Button fx:id="clearSearchEleve" styleClass="btn-clear-search">
-                    <graphic><FontIcon iconLiteral="fth-x" iconSize="10" /></graphic>
+            <!-- Ligne 1 : recherche, commutateur de vue, actions -->
+            <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-toolbar">
+
+                <!-- Recherche -->
+                <HBox alignment="CENTER_LEFT" maxWidth="480" styleClass="search-box-light" HBox.hgrow="ALWAYS">
+                    <FontIcon iconLiteral="fth-search" iconSize="14" styleClass="search-icon-light" />
+                    <TextField fx:id="searchEleveField" promptText="Rechercher un élève (nom, matricule, tuteur)..." styleClass="search-field-inner" HBox.hgrow="ALWAYS" />
+                    <Button fx:id="clearSearchEleve" styleClass="btn-clear-search">
+                        <graphic><FontIcon iconLiteral="fth-x" iconSize="10" /></graphic>
+                    </Button>
+                </HBox>
+
+                <Region HBox.hgrow="ALWAYS" />
+
+                <!-- Commutateur de Vue (Kanban / Tableau) -->
+                <HBox spacing="0" styleClass="lang-selector">
+                    <ToggleButton fx:id="btnVueCartes" prefHeight="32" selected="true" styleClass="lang-btn, lang-btn-left" text="Kanban">
+                        <graphic><FontIcon iconLiteral="fth-grid" iconSize="12" /></graphic>
+                        <toggleGroup>
+                            <ToggleGroup fx:id="groupVue" />
+                        </toggleGroup>
+                    </ToggleButton>
+                    <ToggleButton fx:id="btnVueTable" prefHeight="32" styleClass="lang-btn, lang-btn-right" text="Liste" toggleGroup="$groupVue">
+                        <graphic><FontIcon iconLiteral="fth-list" iconSize="12" /></graphic>
+                    </ToggleButton>
+                </HBox>
+
+                <!-- Actions Groupées -->
+                <Button fx:id="btnActionsGroupees" styleClass="button-primary" text="Actions groupées">
+                    <graphic><FontIcon iconLiteral="fth-layers" iconSize="14" /></graphic>
+                </Button>
+
+                <!-- Action Création -->
+                <Button fx:id="btnNouveauEleve" styleClass="button-primary" text="Nouvelle Inscription">
+                    <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
                 </Button>
             </HBox>
 
-            <!-- Filtres -->
-            <ComboBox fx:id="filtreClasseCombo" prefWidth="180" promptText="Toutes les classes" styleClass="combo-box" />
-            <ComboBox fx:id="filtreStatutCombo" prefWidth="150" promptText="Tous les statuts" styleClass="special-combo" />
-
-            <Region HBox.hgrow="ALWAYS" />
-
-            <!-- Commutateur de Vue (Kanban / Tableau) -->
-            <HBox spacing="0" styleClass="lang-selector">
-                <ToggleButton fx:id="btnVueCartes" prefHeight="32" selected="true" styleClass="lang-btn, lang-btn-left" text="Kanban">
-                    <graphic><FontIcon iconLiteral="fth-grid" iconSize="12" /></graphic>
-                    <toggleGroup>
-                        <ToggleGroup fx:id="groupVue" />
-                    </toggleGroup>
-                </ToggleButton>
-                <ToggleButton fx:id="btnVueTable" prefHeight="32" styleClass="lang-btn, lang-btn-right" text="Liste" toggleGroup="$groupVue">
-                    <graphic><FontIcon iconLiteral="fth-list" iconSize="12" /></graphic>
-                </ToggleButton>
+            <!-- Ligne 2 : filtres -->
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <FontIcon iconLiteral="fth-filter" iconSize="14" styleClass="search-icon-light" />
+                <ComboBox fx:id="filtreAnneeCombo" prefWidth="150" promptText="Année scolaire" />
+                <ComboBox fx:id="filtreNiveauCombo" prefWidth="170" promptText="Tous les niveaux" />
+                <ComboBox fx:id="filtreClasseCombo" prefWidth="180" promptText="Toutes les classes" styleClass="combo-box" />
+                <ComboBox fx:id="filtreStatutCombo" prefWidth="150" promptText="Tous les statuts" />
             </HBox>
-
-            <!-- Actions Groupées -->
-            <Button fx:id="btnActionsGroupees" styleClass="button-primary" text="Actions groupées">
-                <graphic><FontIcon iconLiteral="fth-layers" iconSize="14" /></graphic>
-            </Button>
-
-            <!-- Action Création -->
-            <Button fx:id="btnNouveauEleve" styleClass="button-primary" text="Inscrire un élève">
-                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
-            </Button>
-        </HBox>
+        </VBox>
 
         <!-- ==================== BANDEAU STATISTIQUES ==================== -->
         <HBox alignment="CENTER_LEFT" spacing="12">
@@ -118,11 +123,9 @@
         </HBox>
 
         <!-- ==================== VUE CARTES KANBAN ==================== -->
-        <ScrollPane fx:id="scrollCartes" fitToWidth="true" styleClass="page-scroll" VBox.vgrow="ALWAYS">
-            <FlowPane fx:id="cartesPane" alignment="TOP_LEFT" hgap="20" prefWrapLength="2000.0" styleClass="salles-flow-pane" vgap="20">
-                <padding><Insets bottom="12" left="12" right="12" top="12" /></padding>
-            </FlowPane>
-        </ScrollPane>
+        <!-- ==================== VUE CARTES KANBAN (virtualisée) ==================== -->
+        <VBox fx:id="cartesPane" VBox.vgrow="ALWAYS" />
+
 
         <!-- ==================== VUE TABLEAU ==================== -->
         <VBox fx:id="containerTable" managed="false" spacing="8" visible="false" VBox.vgrow="ALWAYS">
@@ -142,14 +145,16 @@
                     <TableColumn fx:id="colMatricule" prefWidth="120" text="Matricule" />
                     <!-- Colonne Classe -->
                     <TableColumn fx:id="colClasse" prefWidth="140" text="Classe" />
+                    <!-- Colonne Type (Nouveau / Ancien / Redoublant) — badge -->
+                    <TableColumn fx:id="colType" prefWidth="120" sortable="true" style="-fx-alignment: CENTER_LEFT;" text="Type" />
                     <!-- Colonne Tuteur -->
                     <TableColumn fx:id="colTuteur" prefWidth="180" text="Parent / Tuteur" />
                     <!-- Colonne Contact -->
                     <TableColumn fx:id="colContact" prefWidth="160" text="Contact" />
+                    <!-- Colonne Dossier (Complet / Incomplet) — badge -->
+                    <TableColumn fx:id="colDossier" prefWidth="140" style="-fx-alignment: CENTER_LEFT;" text="Dossier" />
                     <!-- Colonne Statut -->
                     <TableColumn fx:id="colStatut" prefWidth="110" text="Statut" />
-                    <!-- Colonne Actions -->
-                    <TableColumn fx:id="colActions" prefWidth="100" sortable="false" style="-fx-alignment: CENTER;" text="Actions Rapides" />
                 </columns>
                 <placeholder>
                     <VBox alignment="CENTER" spacing="8">

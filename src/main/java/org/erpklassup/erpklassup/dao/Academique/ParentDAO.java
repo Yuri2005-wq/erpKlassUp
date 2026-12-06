@@ -227,33 +227,49 @@ public class ParentDAO {
 
     // ========== UPDATE ==========
     public boolean update(Parent p) {
+        try (Connection conn = Database.getConnexion()) {
+            return update(p, conn);
+        } catch (SQLException e) {
+            System.err.println("Erreur update parent : " + e.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * UPDATE avec connexion externe (pour les transactions multi-tables).
+     * Verrouillage optimiste : renvoie false si la version a changé ou si la ligne est supprimée.
+     */
+    public boolean update(Parent p, Connection conn) throws SQLException {
         String sql = """
             UPDATE Parent SET
-                nom = ?, prenom = ?, sexe = ?, telephone = ?, email = ?,
-                profession = ?, adresse = ?, photo = ?, estActif = ?,
-                version = version + 1
-            WHERE idParent = ? AND version = ?
+                nom = ?, prenom = ?, sexe = ?, telephone = ?, telephoneNormalise = ?, whatsapp = ?,
+                email = ?, profession = ?, adresse = ?, photo = ?, estActif = ?,
+                version = version + 1, updated_at = NOW(3)
+            WHERE idParent = ? AND idEcole = ? AND version = ? AND deleted_at IS NULL
             """;
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
             int i = 1;
             ps.setString(i++, p.getNom());
             ps.setString(i++, p.getPrenom());
             ps.setString(i++, p.getSexe());
             ps.setString(i++, p.getTelephone());
+            ps.setString(i++, p.getTelephoneNormalise());
+            ps.setString(i++, p.getWhatsapp());
             ps.setString(i++, p.getEmail());
             ps.setString(i++, p.getProfession());
             ps.setString(i++, p.getAdresse());
             ps.setString(i++, p.getPhoto());
             ps.setBoolean(i++, p.isEstActif());
-            ps.setString(i++, p.getIdParent());
-            ps.setLong(i, p.getVersion());
 
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            System.err.println("Erreur update parent : " + e.getMessage());
-            return false;
+            ps.setString(i++, p.getIdParent());
+            ps.setString(i++, p.getIdEcole());
+            Long versionLue = p.getVersion();
+            long version = versionLue != null ? versionLue : 1L;
+            ps.setLong(i, version);
+
+            boolean ok = ps.executeUpdate() > 0;
+            if (ok) p.setVersion(version + 1);
+            return ok;
         }
     }
 
@@ -293,6 +309,8 @@ public class ParentDAO {
         p.setPrenom(rs.getString("prenom"));
         p.setSexe(rs.getString("sexe"));
         p.setTelephone(rs.getString("telephone"));
+        p.setTelephoneNormalise(rs.getString("telephoneNormalise"));
+        p.setWhatsapp(rs.getString("whatsapp"));
         p.setEmail(rs.getString("email"));
         p.setProfession(rs.getString("profession"));
         p.setAdresse(rs.getString("adresse"));
@@ -315,5 +333,31 @@ public class ParentDAO {
         e.setNom(rs.getString("nom"));
         e.setPrenom(rs.getString("prenom"));
         return e;
+    }
+
+    public List<Parent> rechercher(String idEcole, String terme) {
+        String sql = """
+        SELECT * FROM Parent
+        WHERE idEcole = ? AND deleted_at IS NULL AND estActif = 1
+          AND (nom LIKE ? OR prenom LIKE ? OR telephone LIKE ? OR telephoneNormalise LIKE ?)
+        ORDER BY nom, prenom
+        LIMIT 15
+        """;
+        List<Parent> result = new ArrayList<>();
+        String motif = "%" + (terme == null ? "" : terme.trim()) + "%";
+        try (Connection conn = Database.getConnexion();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idEcole);
+            ps.setString(2, motif);
+            ps.setString(3, motif);
+            ps.setString(4, motif);
+            ps.setString(5, motif);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) result.add(mapRow(rs));
+            }
+        } catch (SQLException e) {
+            System.err.println("Erreur rechercher parents : " + e.getMessage());
+        }
+        return result;
     }
 }

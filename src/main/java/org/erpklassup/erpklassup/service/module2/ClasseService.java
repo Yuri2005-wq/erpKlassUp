@@ -4,7 +4,7 @@ import org.erpklassup.erpklassup.dao.module2.ClasseDAO;
 import org.erpklassup.erpklassup.dao.module2.SalleDAO;
 import org.erpklassup.erpklassup.dto.ResultatCreationMasse;
 import org.erpklassup.erpklassup.models.module2.Classe;
-import org.erpklassup.erpklassup.service.ServiceAsyncBase;
+import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.util.ArrayList;
 import java.util.List;

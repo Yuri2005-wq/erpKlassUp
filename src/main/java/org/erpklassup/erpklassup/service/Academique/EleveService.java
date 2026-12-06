@@ -6,7 +6,7 @@ import org.erpklassup.erpklassup.dto.*;
 import org.erpklassup.erpklassup.enums.StatutEleve;
 import org.erpklassup.erpklassup.models.module2.Classe;
 import org.erpklassup.erpklassup.models.Academique.Eleve;
-import org.erpklassup.erpklassup.service.ServiceAsyncBase;
+import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.time.LocalDate;
 import java.util.List;

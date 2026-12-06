@@ -1,8 +1,8 @@
 package org.erpklassup.erpklassup.util;
 
-import org.erpklassup.erpklassup.dao.LogsAuditDAO;
-import org.erpklassup.erpklassup.service.AppExecutor;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.dao.RBAC.LogsAuditDAO;
+import org.erpklassup.erpklassup.service.RBAC.AppExecutor;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 
 /** Écriture asynchrone, jamais bloquante, jamais fatale : une panne d'audit ne doit jamais casser l'action métier. */
 public final class AuditLogger {

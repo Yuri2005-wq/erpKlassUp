@@ -16,14 +16,14 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 
-import org.erpklassup.erpklassup.controllers.actionPage.UserProfileController;
-import org.erpklassup.erpklassup.dao.PersonnelDAO;
-import org.erpklassup.erpklassup.dao.UtilisateurRoleDAO;
+import org.erpklassup.erpklassup.controllers.actionPage.RBAC.UserProfileController;
+import org.erpklassup.erpklassup.dao.GRH.PersonnelDAO;
+import org.erpklassup.erpklassup.dao.RBAC.UtilisateurRoleDAO;
 import org.erpklassup.erpklassup.models.GRH.Personnel;
-import org.erpklassup.erpklassup.models.Role;
-import org.erpklassup.erpklassup.models.Utilisateur;
+import org.erpklassup.erpklassup.models.RBAC.Role;
+import org.erpklassup.erpklassup.models.RBAC.Utilisateur;
 import org.erpklassup.erpklassup.models.module2.AnneeScolaire;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.AnneeScolaireService;
 import org.erpklassup.erpklassup.util.*;
 
@@ -32,7 +32,6 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
-import java.util.Optional;
 import java.util.ResourceBundle;
 
 public class AppBarController implements Initializable {
@@ -72,7 +71,7 @@ public class AppBarController implements Initializable {
     private final AnneeScolaireService anneeService = new AnneeScolaireService();
 
     private static final String CHEMIN_PROFIL =
-            "/org/erpklassup/erpklassup/view/user-detail-selfpage.fxml";
+            "/org/erpklassup/erpklassup/view/RBAC/user-detail-selfpage.fxml";
 
     private final Runnable ecouteurI18n = this::rafraichirTextes;
 

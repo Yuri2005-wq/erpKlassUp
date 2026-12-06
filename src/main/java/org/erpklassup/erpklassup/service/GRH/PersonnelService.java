@@ -4,18 +4,18 @@ package org.erpklassup.erpklassup.service.GRH;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import org.erpklassup.erpklassup.dao.GRH.DepartementDAO;
-import org.erpklassup.erpklassup.dao.PersonnelDAO;
-import org.erpklassup.erpklassup.dao.RoleDAO;
-import org.erpklassup.erpklassup.dao.UtilisateurDAO;
-import org.erpklassup.erpklassup.dao.UtilisateurRoleDAO;
+import org.erpklassup.erpklassup.dao.GRH.PersonnelDAO;
+import org.erpklassup.erpklassup.dao.RBAC.RoleDAO;
+import org.erpklassup.erpklassup.dao.RBAC.UtilisateurDAO;
+import org.erpklassup.erpklassup.dao.RBAC.UtilisateurRoleDAO;
 import org.erpklassup.erpklassup.dto.FiltrePersonnel;
 import org.erpklassup.erpklassup.dto.PersonnelLigne;
 import org.erpklassup.erpklassup.dto.ResultatPagine;
 import org.erpklassup.erpklassup.models.GRH.Personnel;
-import org.erpklassup.erpklassup.service.Autorisation;
-import org.erpklassup.erpklassup.service.PasswordService;
-import org.erpklassup.erpklassup.service.RafraichisseurPermissions;
-import org.erpklassup.erpklassup.service.ServiceAsyncBase;
+import org.erpklassup.erpklassup.models.RBAC.Utilisateur;
+import org.erpklassup.erpklassup.service.RBAC.PasswordService;
+import org.erpklassup.erpklassup.service.RBAC.RafraichisseurPermissions;
+import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -212,8 +212,8 @@ public class PersonnelService extends ServiceAsyncBase {
             }
 
             // 1) Créer le compte utilisateur
-            org.erpklassup.erpklassup.models.Utilisateur u =
-                    new org.erpklassup.erpklassup.models.Utilisateur(username, p.getNom());
+            Utilisateur u =
+                    new Utilisateur(username, p.getNom());
             u.setIdEcole(idEcole);
             u.setPrenom(p.getPrenom());
             u.setEmail(p.getEmail());

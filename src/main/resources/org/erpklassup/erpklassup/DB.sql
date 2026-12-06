@@ -1845,15 +1845,14 @@ CREATE TABLE IF NOT EXISTS DocumentEleve (
 
 
 CREATE TABLE IF NOT EXISTS Inscription (
-    idInscription VARCHAR(50) NOT NULL,
+                                           idInscription VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
     idAnnee VARCHAR(50) NOT NULL,
 
-    -- Vœux (utilisés lors de la pré-inscription en ligne par le parent)
+    -- Vœux (pré-inscription en ligne)
     idNiveauDemande VARCHAR(50) NOT NULL,
     idFiliereDemandee VARCHAR(50) NULL,
-    -- Affectation définitive (NULL tant que la pré-inscription n'est pas validée par l'école)
     idClasse VARCHAR(50) NULL,
 
     -- Identification & Typologie
@@ -1862,30 +1861,39 @@ CREATE TABLE IF NOT EXISTS Inscription (
     canalInscription ENUM('PRESENTIEL', 'EN_LIGNE_PARENT') NOT NULL DEFAULT 'PRESENTIEL',
     estRedoublant TINYINT(1) NOT NULL DEFAULT 0,
 
-    -- Cycle de vie & Dossier partiel
+    -- ========================================================
+    -- NOUVEAUX CHAMPS (Ex-Inscription & Élève)
+    -- ========================================================
+    regime VARCHAR(30) DEFAULT 'EXTERNE',
+    transportScolaire TINYINT(1) DEFAULT 0,
+    cantine TINYINT(1) DEFAULT 0,
+    numeroExeat VARCHAR(50) NULL,
+    motifTransfert TEXT NULL,
+    dateDelivranceActe DATE NULL,
+
+    -- Cycle de vie
     dateInscription TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     statut ENUM(
-                   'PRE_INSCRIT',        -- Soumis en ligne par le parent, en attente de validation
-                   'DOSSIER_INCOMPLET',  -- Validé pédagogiquement mais pièces manquantes (inscription partielle)
-                   'EN_ATTENTE_PAIEMENT',-- Dossier validé, facture générée mais aucun versement effectué
-                   'INSCRIT',            -- Inscription définitive et active
-                   'REJETEE',            -- Pré-inscription refusée (capacité atteinte, dossier non conforme)
-                   'ABANDON',            -- Élève ayant quitté en cours d'année
-                   'TRANSFERE'           -- Élève transféré vers un autre établissement
-               ) NOT NULL DEFAULT 'INSCRIT',
-
-    estDossierComplet TINYINT(1) NOT NULL DEFAULT 1,
+                   'PRE_INSCRIT',
+                   'DOSSIER_INCOMPLET',
+                   'EN_ATTENTE_PAIEMENT',
+                   'INSCRIT',
+                   'REJETEE',
+                   'ABANDON',
+                   'TRANSFERE'
+               ) NOT NULL DEFAULT 'PRE_INSCRIT',
+    estDossierComplet TINYINT(1) NOT NULL DEFAULT 0,
     piecesManquantes TEXT NULL,
     motifRejetOuAnnulation VARCHAR(255) NULL,
 
-    -- Suivi financier & Validation
+    -- Suivi financier
     remiseAccordee DECIMAL(15,2) NOT NULL DEFAULT 0.00,
     motifRemise VARCHAR(255) NULL,
-    idParentDemandeur VARCHAR(50) NULL,   -- Renseigné si canal = EN_LIGNE_PARENT
-    validePar VARCHAR(50) NULL,           -- Utilisateur (secrétaire/censeur) ayant validé
+    idParentDemandeur VARCHAR(50) NULL,
+    validePar VARCHAR(50) NULL,
     dateValidation DATETIME NULL,
 
-    -- Synchronisation Offline-First
+    -- Synchronisation
     version BIGINT NOT NULL DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -1912,7 +1920,6 @@ CREATE TABLE IF NOT EXISTS Inscription (
     CONSTRAINT chk_insc_remise CHECK (remiseAccordee >= 0),
     CONSTRAINT chk_insc_classe_si_inscrit CHECK (statut NOT IN ('INSCRIT', 'DOSSIER_INCOMPLET') OR idClasse IS NOT NULL)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 -- ==============================================================
 -- 18. PÉDAGOGIE
 -- ==============================================================

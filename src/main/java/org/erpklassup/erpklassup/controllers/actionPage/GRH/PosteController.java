@@ -16,9 +16,9 @@ import org.erpklassup.erpklassup.dao.GRH.DepartementDAO;
 import org.erpklassup.erpklassup.models.GRH.Departement;
 import org.erpklassup.erpklassup.dto.FiltrePoste;
 import org.erpklassup.erpklassup.dto.PosteLigne;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.GRH.PosteService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -405,9 +405,9 @@ public class PosteController implements Initializable, VueDisposable {
 //import javafx.stage.Stage;
 //import org.erpklassup.erpklassup.dto.FiltrePoste;
 //import org.erpklassup.erpklassup.dto.PosteLigne;
-//import org.erpklassup.erpklassup.service.AuditService;
+//import org.erpklassup.erpklassup.service.RBAC.AuditService;
 //import org.erpklassup.erpklassup.service.GRH.PosteService;
-//import org.erpklassup.erpklassup.service.SessionManager;
+//import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 //import org.erpklassup.erpklassup.util.*;
 //import org.kordamp.ikonli.javafx.FontIcon;
 //

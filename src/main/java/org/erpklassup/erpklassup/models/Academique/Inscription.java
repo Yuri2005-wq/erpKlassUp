@@ -1,54 +1,52 @@
 package org.erpklassup.erpklassup.models.Academique;
 
-import org.erpklassup.erpklassup.models.BaseEntity;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/**
- * Représente une inscription d'un élève dans une classe pour une année scolaire donnée.
- *
- * Cette entité couvre les deux canaux :
- *   - PRESENTIEL : saisie par la secrétaire (canal par défaut)
- *   - EN_LIGNE_PARENT : pré-inscription soumise par le parent (à valider par l'école)
- *
- * Cycle de vie (colonne statut) :
- *   PRE_INSCRIT → DOSSIER_INCOMPLET → EN_ATTENTE_PAIEMENT → INSCRIT
- *                                  ↘ REJETEE / ABANDON / TRANSFERE
- */
 public class Inscription extends BaseEntity {
 
     private String idEcole;
     private String idEleve;
     private String idAnnee;
 
-    // --- Vœux (pré-inscription) ---
+    // --- Vœux ---
     private String idNiveauDemande;
     private String idFiliereDemandee;
-    private String idClasse; // NULL tant que la pré-inscription n'est pas validée
+    private String idClasse;
 
-    // --- Identification & typologie ---
+    // --- Identification & Typologie ---
     private String numeroInscription;
-    private String typeInscription;   // NOUVELLE, REINSCRIPTION, TRANSFERT
-    private String canalInscription;  // PRESENTIEL, EN_LIGNE_PARENT
+    private String typeInscription;
+    private String canalInscription;
     private boolean estRedoublant;
+
+    // --- NOUVEAUX CHAMPS (Ex-Inscription & Élève) ---
+    private String regime;
+    private boolean transportScolaire;
+    private boolean cantine;
+    private String numeroExeat;
+    private String motifTransfert;
+    private LocalDate dateDelivranceActe;
 
     // --- Cycle de vie ---
     private LocalDateTime dateInscription;
-    private String statut; // PRE_INSCRIT, DOSSIER_INCOMPLET, EN_ATTENTE_PAIEMENT, INSCRIT, REJETEE, ABANDON, TRANSFERE
+    private String statut;
     private boolean estDossierComplet;
     private String piecesManquantes;
     private String motifRejetOuAnnulation;
 
-    // --- Suivi financier & validation ---
+    // --- Suivi financier ---
     private BigDecimal remiseAccordee;
     private String motifRemise;
-    private String idParentDemandeur; // Renseigné si canal = EN_LIGNE_PARENT
-    private String validePar;         // Utilisateur (secrétaire/censeur) ayant validé
+    private String idParentDemandeur;
+    private String validePar;
     private LocalDateTime dateValidation;
 
     // ============================================================
-    // Getters / Setters
+    // GETTERS / SETTERS
     // ============================================================
 
     public String getIdInscription() { return getId(); }
@@ -84,6 +82,26 @@ public class Inscription extends BaseEntity {
     public boolean isEstRedoublant() { return estRedoublant; }
     public void setEstRedoublant(boolean estRedoublant) { this.estRedoublant = estRedoublant; }
 
+    // --- NOUVEAUX CHAMPS ---
+    public String getRegime() { return regime; }
+    public void setRegime(String regime) { this.regime = regime; }
+
+    public boolean isTransportScolaire() { return transportScolaire; }
+    public void setTransportScolaire(boolean transportScolaire) { this.transportScolaire = transportScolaire; }
+
+    public boolean isCantine() { return cantine; }
+    public void setCantine(boolean cantine) { this.cantine = cantine; }
+
+    public String getNumeroExeat() { return numeroExeat; }
+    public void setNumeroExeat(String numeroExeat) { this.numeroExeat = numeroExeat; }
+
+    public String getMotifTransfert() { return motifTransfert; }
+    public void setMotifTransfert(String motifTransfert) { this.motifTransfert = motifTransfert; }
+
+    public LocalDate getDateDelivranceActe() { return dateDelivranceActe; }
+    public void setDateDelivranceActe(LocalDate dateDelivranceActe) { this.dateDelivranceActe = dateDelivranceActe; }
+
+    // --- Cycle de vie ---
     public LocalDateTime getDateInscription() { return dateInscription; }
     public void setDateInscription(LocalDateTime dateInscription) { this.dateInscription = dateInscription; }
 
@@ -99,6 +117,7 @@ public class Inscription extends BaseEntity {
     public String getMotifRejetOuAnnulation() { return motifRejetOuAnnulation; }
     public void setMotifRejetOuAnnulation(String motifRejetOuAnnulation) { this.motifRejetOuAnnulation = motifRejetOuAnnulation; }
 
+    // --- Suivi financier ---
     public BigDecimal getRemiseAccordee() { return remiseAccordee; }
     public void setRemiseAccordee(BigDecimal remiseAccordee) { this.remiseAccordee = remiseAccordee; }
 
@@ -113,32 +132,4 @@ public class Inscription extends BaseEntity {
 
     public LocalDateTime getDateValidation() { return dateValidation; }
     public void setDateValidation(LocalDateTime dateValidation) { this.dateValidation = dateValidation; }
-
-    // ============================================================
-    // Helpers métier
-    // ============================================================
-
-    /** Vrai si l'inscription est validée et active. */
-    public boolean estActive() {
-        return "INSCRIT".equals(statut) || "DOSSIER_INCOMPLET".equals(statut);
-    }
-
-    /** Vrai si la pré-inscription attend la validation de l'école. */
-    public boolean estEnAttenteValidation() {
-        return "PRE_INSCRIT".equals(statut) || "EN_ATTENTE_PAIEMENT".equals(statut);
-    }
-
-    /** Vrai si le dossier est rejeté ou abandonné. */
-    public boolean estTerminee() {
-        return "REJETEE".equals(statut) || "ABANDON".equals(statut) || "TRANSFERE".equals(statut);
-    }
-
-    @Override
-    public String toString() {
-        return "Inscription{" +
-                "numero='" + numeroInscription + '\'' +
-                ", statut='" + statut + '\'' +
-                ", type='" + typeInscription + '\'' +
-                '}';
-    }
 }

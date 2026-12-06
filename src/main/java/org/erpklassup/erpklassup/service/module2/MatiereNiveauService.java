@@ -4,7 +4,7 @@ import org.erpklassup.erpklassup.dao.module2.MatiereNiveauDAO;
 import org.erpklassup.erpklassup.dto.LigneAffectationNiveau;
 import org.erpklassup.erpklassup.dto.ResultatAffectationsNiveau;
 import org.erpklassup.erpklassup.models.module2.MatiereNiveau;
-import org.erpklassup.erpklassup.service.ServiceAsyncBase;
+import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;

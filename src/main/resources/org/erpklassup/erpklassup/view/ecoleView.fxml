@@ -17,7 +17,7 @@
 <!-- ✅ RACINE : VBox qui empile ScrollPane (flexible) + barre de boutons (fixe) -->
 <VBox prefHeight="740.0" prefWidth="1120.0" styleClass="root-pane" stylesheets="@../style.css"
       xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="org.erpklassup.erpklassup.controllers.actionPage.EcoleController">
+      fx:controller="org.erpklassup.erpklassup.controllers.actionPage.RBAC.EcoleController">
 
     <!-- ============================================================
          CONTENU SCROLLABLE

@@ -4,9 +4,9 @@ import org.erpklassup.erpklassup.enums.StatutEleve;
 
 public record FiltreEleve(
         String idEcole,
-        String idDepartement,      // Conservé pour cohérence avec FiltrePersonnel
-        String idClasse,
-        String idNiveau,
+        String idAnnee,            // ✅ Nouveau : Filtre par année scolaire
+        String idNiveau,           // ✅ Filtre par niveau
+        String idClasse,           // ✅ Filtre par classe
         StatutEleve statutEleve,
         String recherche,
         int page,
@@ -22,17 +22,14 @@ public record FiltreEleve(
 
     // ========== ACCESSOIRS ALIAS (pour compatibilité avec le DAO) ==========
 
-    /** Alias de statutEleve() pour simplifier les appels dans le DAO. */
     public StatutEleve statut() {
         return statutEleve;
     }
 
-    /** Alias de recherche() pour simplifier les appels dans le DAO. */
     public String terme() {
         return recherche;
     }
 
-    /** Calcule l'offset SQL à partir de la page et de la taille de page. */
     public int offset() {
         return (page - 1) * taillePage;
     }

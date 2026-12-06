@@ -20,10 +20,9 @@ import org.erpklassup.erpklassup.dto.FiltreDepartement;
 import org.erpklassup.erpklassup.dto.ResultatPagine;
 import org.erpklassup.erpklassup.enums.StatutDepartement;
 import org.erpklassup.erpklassup.enums.TypeDepartement;
-import org.erpklassup.erpklassup.models.GRH.Departement;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.GRH.DepartementService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
 

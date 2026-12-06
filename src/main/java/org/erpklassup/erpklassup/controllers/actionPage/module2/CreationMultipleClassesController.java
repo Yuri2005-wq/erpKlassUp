@@ -16,7 +16,7 @@ import org.erpklassup.erpklassup.dto.ResultatCreationMasse;
 import org.erpklassup.erpklassup.models.module2.Classe;
 import org.erpklassup.erpklassup.models.module2.Niveau;
 import org.erpklassup.erpklassup.models.module2.Salle;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.module2.AcademiqueService;
 import org.erpklassup.erpklassup.service.module2.AnneeScolaireService;
 import org.erpklassup.erpklassup.service.module2.ClasseService;

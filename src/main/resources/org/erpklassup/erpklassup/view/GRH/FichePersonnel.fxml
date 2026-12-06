@@ -1,14 +1,390 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<StackPane prefHeight="780.0" prefWidth="1040.0" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.GRH.FichePersonnelController">
 
-</AnchorPane>
+    <VBox spacing="0" styleClass="fiche-page">
+
+        <!-- ===== EN-TÊTE DE LA PAGE ===== -->
+        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 16 24; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
+            <Button fx:id="btnRetour" style="-fx-background-color: transparent; -fx-cursor: hand;">
+                <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" styleClass="icon-orange" /></graphic>
+            </Button>
+            <VBox spacing="2">
+                <Label styleClass="page-title" text="Fiche Personnel" />
+                <Label fx:id="lblMatriculeTitre" styleClass="page-subtitle" text="Matricule : EMP-0001" />
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+         <Button mnemonicParsing="false" styleClass="btn-icon-light" text="Contrat du Personnel">
+            <graphic>
+               <FontIcon iconLiteral="fth-file-text" iconSize="16" wrappingWidth="15.400024890899658" />
+            </graphic>
+         </Button>
+            <Button fx:id="btnExporterPdf" styleClass="btn-icon-light" text="Exporter PDF">
+                <graphic><FontIcon iconLiteral="fth-download" iconSize="15" text="" /></graphic>
+            </Button>
+            <Button fx:id="btnModifier" styleClass="button-primary" text="Modifier">
+                <graphic><FontIcon iconLiteral="fth-edit-2" iconSize="15" styleClass="icon-navy" /></graphic>
+            </Button>
+        </HBox>
+
+        <!-- ===== CONTENU DÉFILABLE ===== -->
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" VBox.vgrow="ALWAYS">
+            <VBox spacing="20" style="-fx-padding: 24;">
+
+                <!-- ===== BANDEAU PROFIL ===== -->
+                <VBox spacing="0" style="-fx-background-color: #16213A; -fx-background-radius: 12; -fx-padding: 20 24;">
+                    <HBox alignment="CENTER_LEFT" spacing="20">
+
+                        <!-- Avatar -->
+                        <StackPane style="-fx-min-width: 75; -fx-min-height: 75; -fx-max-width: 75; -fx-max-height: 75; -fx-background-radius: 12; -fx-background-color: #2A3B61;">
+                            <ImageView fx:id="imgAvatar" fitHeight="75" fitWidth="75" preserveRatio="true" />
+                            <Label fx:id="lblAvatarInitials" style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;" text="AB" />
+                        </StackPane>
+
+                        <!-- Infos principales -->
+                        <VBox spacing="4" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Label fx:id="lblNomComplet" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: 800;" text="KAMGA Joël Brice" />
+                                <Label fx:id="badgeStatut" styleClass="tag-green" text="Actif" />
+                                <Label fx:id="badgeType" styleClass="tag-blue" text="Enseignant" />
+                            </HBox>
+                            <Label fx:id="lblPosteDepartement" style="-fx-text-fill: #94A3B8; -fx-font-size: 13px;" text="Enseignant de Mathématiques · Département Sciences" />
+
+                            <HBox spacing="15" style="-fx-padding: 6 0 0 0;">
+                                <HBox alignment="CENTER_LEFT" spacing="6">
+                                    <FontIcon iconLiteral="fth-calendar" iconSize="13" styleClass="icon-orange" />
+                                    <Label fx:id="lblDateEmbauche" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="Embauché(e) le 05/09/2020" />
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6">
+                                    <FontIcon iconLiteral="fth-phone" iconSize="13" styleClass="icon-orange" />
+                                    <Label fx:id="lblTelephone" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="+237 6XX XX XX XX" />
+                                </HBox>
+                                <HBox alignment="CENTER_LEFT" spacing="6">
+                                    <FontIcon iconLiteral="fth-mail" iconSize="13" styleClass="icon-orange" />
+                                    <Label fx:id="lblEmail" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="j.kamga@ecole.cm" />
+                                </HBox>
+                            </HBox>
+                        </VBox>
+
+                        <!-- Statistiques rapides -->
+                        <HBox alignment="CENTER" spacing="25">
+                            <VBox alignment="CENTER">
+                                <Label fx:id="lblAnciennete" style="-fx-text-fill: #16A34A; -fx-font-size: 24px; -fx-font-weight: 800;" text="4 ans" />
+                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Ancienneté" />
+                            </VBox>
+                            <VBox alignment="CENTER">
+                                <Label fx:id="lblQuotaHeures" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 800;" text="24h" />
+                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Quota hebdo" />
+                            </VBox>
+                            <VBox alignment="CENTER">
+                                <Label fx:id="lblEnfants" style="-fx-text-fill: #3B82F6; -fx-font-size: 24px; -fx-font-weight: 800;" text="2" />
+                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Enfants" />
+                            </VBox>
+                        </HBox>
+                    </HBox>
+                </VBox>
+
+                <!-- ===== ONGLETS ===== -->
+                <TabPane fx:id="tabPane" prefHeight="484.0" prefWidth="990.0" tabClosingPolicy="UNAVAILABLE">
+                    <tabs>
+
+                        <!-- ONGLET 1 : PROFESSIONNEL -->
+                        <Tab closable="false" text="Professionnel">
+                            <content>
+                                <VBox spacing="14">
+                                    <padding><Insets top="14" /></padding>
+                                    <HBox alignment="TOP_LEFT" spacing="14">
+
+                                        <!-- Colonne 1 : Fonction -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-briefcase" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Fonction et identifiants" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Matricule interne" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblMatriculeInterne" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Matricule Fonction Publique" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblMatriculeFp" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="Qualification" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblQualification" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="champ-libelle" text="Statut contractuel" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <Label fx:id="lblStatutContractuel" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <Label styleClass="champ-libelle" text="Type de personnel" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                <Label fx:id="lblTypePersonnel" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                    <RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+
+                                        <!-- Colonne 2 : Affectation -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-git-merge" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Affectation et Carrière" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Département" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblDepartement" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Poste" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblPoste" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="Responsable hiérarchique" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblResponsable" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="champ-libelle" text="Quota hebdomadaire" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <Label fx:id="lblQuota" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <Label styleClass="champ-libelle" text="Décharge" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                <Label fx:id="lblDecharge" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                <Label styleClass="champ-libelle" text="Date d'embauche" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                                <Label fx:id="lblDateEmbaucheDetail" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                                                <Label styleClass="champ-libelle" text="Date de départ" GridPane.columnIndex="0" GridPane.rowIndex="6" />
+                                                <Label fx:id="lblDateDepart" styleClass="champ-valeur" text="—" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                    <RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+                            </content>
+                        </Tab>
+
+                        <!-- ONGLET 2 : INFORMATIONS PRIVÉES -->
+                        <Tab closable="false" text="Informations privées">
+                            <content>
+                                <VBox spacing="14">
+                                    <padding><Insets top="14" /></padding>
+                                    <HBox spacing="14">
+
+                                        <!-- État civil -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-user" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="État civil" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Sexe" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblSexe" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Date de naissance" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblDateNaissance" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="Lieu de naissance" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblLieuNaissance" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="champ-libelle" text="Nationalité" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <Label fx:id="lblNationalite" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <Label styleClass="champ-libelle" text="Situation matrimoniale" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                <Label fx:id="lblSituationMatrimoniale" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                <Label styleClass="champ-libelle" text="Enfants à charge" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                                <Label fx:id="lblNombreEnfants" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+
+                                        <!-- Coordonnées -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-map-pin" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Coordonnées et Contact d'urgence" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Adresse" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblAdresse" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Ville" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblVille" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="Téléphone" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblTelephoneDetail" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="champ-libelle" text="Email" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <Label fx:id="lblEmailDetail" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <Label styleClass="champ-libelle" text="Contact d'urgence" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                                                <Label fx:id="lblUrgenceNom" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                                <Label styleClass="champ-libelle" text="Téléphone urgence" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                                                <Label fx:id="lblUrgenceTel" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+
+                                        <!-- Identifiants administratifs -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-shield" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Identifiants administratifs" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="N° CNI" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblCni" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="N° CNPS" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblCnps" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="NIU" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblNiu" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+                            </content>
+                        </Tab>
+
+                        <!-- ONGLET 3 : PAIE & COMPTE -->
+                        <Tab closable="false" text="Paie &amp; Compte">
+                            <content>
+                                <VBox prefHeight="379.0" prefWidth="990.0" spacing="14">
+                                    <padding><Insets top="14" /></padding>
+                                    <HBox prefHeight="220.0" prefWidth="990.0" spacing="14">
+
+                                        <!-- Rémunération -->
+                                        <VBox maxWidth="Infinity" prefHeight="238.0" prefWidth="483.0" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-credit-card" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Rémunération" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Mode de paiement" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblModePaiement" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Banque" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblBanque" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="IBAN / RIB" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblIban" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <Label styleClass="champ-libelle" text="N° Mobile Money" GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                                                <Label fx:id="lblMobileMoney" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+
+                                        <!-- Compte & Accès -->
+                                        <VBox maxWidth="Infinity" spacing="14" styleClass="fiche-card" HBox.hgrow="ALWAYS">
+                                            <HBox alignment="CENTER_LEFT" spacing="8">
+                                                <FontIcon iconLiteral="fth-user-check" iconSize="14" styleClass="icon-orange" />
+                                                <Label styleClass="carte-titre" text="Compte &amp; Accès système" />
+                                            </HBox>
+                                            <Separator />
+                                            <GridPane hgap="14" maxWidth="Infinity" vgap="12">
+                                                <columnConstraints>
+                                                    <ColumnConstraints minWidth="130" prefWidth="150" />
+                                                    <ColumnConstraints hgrow="ALWAYS" />
+                                                </columnConstraints>
+
+                                                <Label styleClass="champ-libelle" text="Statut d'emploi" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                                                <Label fx:id="lblStatutEmploi" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                                <Label styleClass="champ-libelle" text="Compte utilisateur" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                                                <Label fx:id="lblCompteUtilisateur" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                                <Label styleClass="champ-libelle" text="Dernière connexion" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                                                <Label fx:id="lblDerniereConnexion" styleClass="champ-valeur" text="-" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                                <rowConstraints>
+                                                    <RowConstraints /><RowConstraints /><RowConstraints />
+                                                </rowConstraints>
+                                            </GridPane>
+                                        </VBox>
+                                    </HBox>
+                                </VBox>
+                            </content>
+                        </Tab>
+                    </tabs>
+                    <styleClass>
+                        <String fx:value="top-tab-pane" />
+                        <String fx:value="tabs-arrondis-structure" />
+                    </styleClass>
+                </TabPane>
+            </VBox>
+        </ScrollPane>
+    </VBox>
+</StackPane>

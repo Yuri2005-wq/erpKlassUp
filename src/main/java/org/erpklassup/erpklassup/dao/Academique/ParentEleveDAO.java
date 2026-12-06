@@ -209,6 +209,19 @@ public class ParentEleveDAO {
     // ============================================================
 
     public boolean update(ParentEleve pe) {
+        try (Connection conn = Database.getConnexion()) {
+            return update(pe, conn);
+        } catch (SQLException ex) {
+            System.err.println("Erreur update parentEleve : " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * UPDATE avec connexion externe (pour les transactions multi-tables).
+     * Verrouillage optimiste : renvoie false si la version a changé ou si la ligne est supprimée.
+     */
+    public boolean update(ParentEleve pe, Connection conn) throws SQLException {
         String sql = """
             UPDATE ParentEleve SET
                 lienParente = ?,
@@ -221,8 +234,7 @@ public class ParentEleveDAO {
             WHERE idEcole = ? AND idParentEleve = ? AND version = ? AND deleted_at IS NULL
             """;
 
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             int i = 1;
             ps.setString(i++, pe.getLienParente());
@@ -239,9 +251,6 @@ public class ParentEleveDAO {
             boolean ok = ps.executeUpdate() > 0;
             if (ok) pe.setVersion((pe.getVersion() != null ? pe.getVersion() : 1L) + 1);
             return ok;
-        } catch (SQLException e) {
-            System.err.println("Erreur update parentEleve : " + e.getMessage());
-            return false;
         }
     }
 

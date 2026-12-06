@@ -10,7 +10,7 @@ import javafx.stage.Stage;
 import org.erpklassup.erpklassup.dao.GRH.DepartementDAO;
 import org.erpklassup.erpklassup.models.GRH.Departement;
 import org.erpklassup.erpklassup.models.GRH.Poste;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.GRH.PosteService;
 import org.erpklassup.erpklassup.util.ControleAcces;
 import org.erpklassup.erpklassup.util.ToastNotification;
@@ -22,7 +22,6 @@ import java.util.ResourceBundle;
 import java.util.UUID;
 
 import static org.erpklassup.erpklassup.util.ValidationUtil.forcerCasseTitre;
-import static org.erpklassup.erpklassup.util.ValidationUtil.forcerMajuscules;
 
 @SuppressWarnings({"unused", "SpellCheckingInspection"})
 public class PosteModalController implements Initializable {

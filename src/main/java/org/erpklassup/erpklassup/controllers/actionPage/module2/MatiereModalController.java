@@ -10,8 +10,8 @@ import javafx.util.StringConverter;
 
 import org.erpklassup.erpklassup.models.module2.GroupeMatiere;
 import org.erpklassup.erpklassup.models.module2.Matiere;
-import org.erpklassup.erpklassup.service.AuditService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.AcademiqueService;
 import org.erpklassup.erpklassup.service.module2.MatiereService;
 import org.erpklassup.erpklassup.util.I18nManager;

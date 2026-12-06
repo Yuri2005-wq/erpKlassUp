@@ -2,6 +2,7 @@ package org.erpklassup.erpklassup;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -153,7 +154,7 @@ public class Database {
      */
     private static String getUserId() {
         try {
-            var session = org.erpklassup.erpklassup.service.SessionManager.getInstance();
+            var session = SessionManager.getInstance();
             if (session.getUtilisateurCourant() != null
                     && session.getUtilisateurCourant().getIdUtilisateur() != null) {
                 return session.getUtilisateurCourant().getIdUtilisateur();

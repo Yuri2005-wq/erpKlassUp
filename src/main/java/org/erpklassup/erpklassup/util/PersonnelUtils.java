@@ -1,7 +1,7 @@
 package org.erpklassup.erpklassup.util;
 
-import org.erpklassup.erpklassup.dao.EcoleDAO;
-import org.erpklassup.erpklassup.models.Ecole;
+import org.erpklassup.erpklassup.dao.RBAC.EcoleDAO;
+import org.erpklassup.erpklassup.models.module2.Ecole;
 
 import java.time.Year;
 import java.util.Optional;

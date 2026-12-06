@@ -36,6 +36,7 @@ module org.erpklassup.erpklassup {
     requires com.fasterxml.jackson.databind;
     requires quartz;
     requires net.bytebuddy;
+    requires com.fasterxml.jackson.datatype.jsr310;
 
     exports org.erpklassup.erpklassup;
     exports org.erpklassup.erpklassup.util;
@@ -43,6 +44,7 @@ module org.erpklassup.erpklassup {
     opens org.erpklassup.erpklassup to javafx.fxml;
     opens org.erpklassup.erpklassup.controllers to javafx.fxml;
     opens org.erpklassup.erpklassup.controllers.actionPage to javafx.fxml;
+
     opens org.erpklassup.erpklassup.controllers.renduView to javafx.fxml;
     opens org.erpklassup.erpklassup.util to javafx.fxml;
 
@@ -55,6 +57,12 @@ module org.erpklassup.erpklassup {
     exports org.erpklassup.erpklassup.controllers.renduView.RH;
     opens org.erpklassup.erpklassup.controllers.renduView.module2 to javafx.fxml;
 
+    exports org.erpklassup.erpklassup.controllers.renduView.RBAC;
+    opens org.erpklassup.erpklassup.controllers.renduView.RBAC to javafx.fxml;
+
+    opens org.erpklassup.erpklassup.controllers.renduView.Academique to javafx.fxml;
+
+
     opens org.erpklassup.erpklassup.controllers.renduView.RH to javafx.fxml;
 
 
@@ -64,7 +72,12 @@ module org.erpklassup.erpklassup {
     opens  org.erpklassup.erpklassup.controllers.actionPage.Academique to javafx.fxml;
     exports org.erpklassup.erpklassup.controllers.actionPage.Academique;
 
+    opens  org.erpklassup.erpklassup.controllers.actionPage.RBAC to javafx.fxml;
+    exports org.erpklassup.erpklassup.controllers.actionPage.RBAC;
+
 
     exports org.erpklassup.erpklassup.util.grh;
     opens org.erpklassup.erpklassup.util.grh to javafx.fxml;
+    opens org.erpklassup.erpklassup.dto to com.fasterxml.jackson.databind;
+
 }

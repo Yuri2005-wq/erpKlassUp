@@ -14,15 +14,14 @@ import javafx.scene.layout.*;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
-import org.erpklassup.erpklassup.enums.LieuNaissance;
 import org.erpklassup.erpklassup.enums.Sexe;
 import org.erpklassup.erpklassup.enums.StatutEmploi;
 import org.erpklassup.erpklassup.models.GRH.Departement;
 import org.erpklassup.erpklassup.models.GRH.Personnel;
-import org.erpklassup.erpklassup.models.Utilisateur;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.models.RBAC.Utilisateur;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.GRH.PersonnelService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 
 import java.io.File;

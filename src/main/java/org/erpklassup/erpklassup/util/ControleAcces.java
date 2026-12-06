@@ -1,7 +1,7 @@
 package org.erpklassup.erpklassup.util;
 
 import javafx.scene.Node;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 
 public final class ControleAcces {
     private ControleAcces() {}

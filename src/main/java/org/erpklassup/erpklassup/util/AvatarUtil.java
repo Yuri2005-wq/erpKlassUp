@@ -14,6 +14,8 @@ import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
 import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.text.Normalizer;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -313,16 +315,20 @@ public final class AvatarUtil {
     private static Image chargerImage(String cheminPhoto) {
         if (cheminPhoto == null || cheminPhoto.isBlank()) return null;
 
-        File fichier = new File(cheminPhoto);
-        if (!fichier.exists() || !fichier.isFile()) return null;
+        // Résolution du chemin déléguée à PhotoStorage (racine = ~/ERPKlassUp)
+        Path abs = PhotoStorage.resoudre(cheminPhoto);
+        if (abs == null || !Files.isRegularFile(abs)) return null;
 
-        // La clé inclut la date de modification : une photo remplacée est rechargée
-        String cle = cheminPhoto + "|" + fichier.lastModified();
+        // Clé de cache : chemin + date de modif → invalide si la photo est remplacée
+        long lastMod = abs.toFile().lastModified();
+        String cle = cheminPhoto + "|" + lastMod;
+
         Image cache = CACHE_IMAGES.get(cle);
         if (cache != null && !cache.isError()) return cache;
 
-        Image image = new Image(fichier.toURI().toString(),
-                TAILLE_CHARGEMENT, TAILLE_CHARGEMENT, true, true, true);
+        Image image = PhotoStorage.charger(cheminPhoto);
+        if (image == null || image.isError()) return null;
+
         CACHE_IMAGES.put(cle, image);
         return image;
     }

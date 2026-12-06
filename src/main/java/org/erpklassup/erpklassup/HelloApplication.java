@@ -6,19 +6,17 @@ import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Pane;
 
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-import org.erpklassup.erpklassup.dao.SessionUtilisateurDAO;
-import org.erpklassup.erpklassup.service.AuditService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.dao.RBAC.SessionUtilisateurDAO;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.sync.SyncBootstrap;
 import org.erpklassup.erpklassup.util.AlertUtil;
 import java.io.IOException;
-import java.util.Optional;
 
 public class HelloApplication extends Application {
 
@@ -33,12 +31,11 @@ public class HelloApplication extends Application {
                     new Alert(Alert.AlertType.ERROR, "Erreur inattendue : " + exception.getMessage()).showAndWait());
         });
 
-
         stage.initStyle(StageStyle.DECORATED);
 
         Application.setUserAgentStylesheet(new PrimerLight().getUserAgentStylesheet());
 
-        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("view/login-view.fxml"));
+        FXMLLoader fxmlLoader = new FXMLLoader(HelloApplication.class.getResource("view/RBAC/login-view.fxml"));
         Pane fxmlContent = fxmlLoader.load();
 
 

@@ -48,9 +48,9 @@ public class SettingsTabControllers implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         this.viewRegistry = new ViewRegistry(tabContentContainer, 3);
 
-        tabViewsMap.put(btnTabUtilisateur, "/org/erpklassup/erpklassup/view/UtilisateursTab.fxml");
-        tabViewsMap.put(btnTabRolePermissions, "/org/erpklassup/erpklassup/view/RolesPermissionsTab.fxml");
-        tabViewsMap.put(btnTabAudits, "/org/erpklassup/erpklassup/view/JournalAuditTab.fxml");
+        tabViewsMap.put(btnTabUtilisateur, "/org/erpklassup/erpklassup/view/RBAC/UtilisateursTab.fxml");
+        tabViewsMap.put(btnTabRolePermissions, "/org/erpklassup/erpklassup/view/RBAC/RolesPermissionsTab.fxml");
+        tabViewsMap.put(btnTabAudits, "/org/erpklassup/erpklassup/view/RBAC/JournalAuditTab.fxml");
 
         if (btnTabUtilisateur != null) {
             mettreEnValeurBouton(btnTabUtilisateur);

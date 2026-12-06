@@ -222,6 +222,19 @@ public class EleveDAO {
 
     // ========== UPDATE ==========
     public boolean update(Eleve e) {
+        try (Connection conn = Database.getConnexion()) {
+            return update(e, conn);
+        } catch (SQLException ex) {
+            System.err.println("Erreur update eleve : " + ex.getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * UPDATE avec connexion externe (pour les transactions multi-tables).
+     * Verrouillage optimiste : renvoie false si la version a changé ou si la ligne est supprimée.
+     */
+    public boolean update(Eleve e, Connection conn) throws SQLException {
         String sql = """
             UPDATE Eleve SET
                 matricule = ?, nom = ?, prenom = ?, sexe = ?, dateNaissance = ?,
@@ -235,8 +248,7 @@ public class EleveDAO {
             WHERE idEleve = ? AND idEcole = ? AND version = ? AND deleted_at IS NULL
             """;
 
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             int i = 1;
             ps.setString(i++, e.getMatricule());
@@ -277,9 +289,6 @@ public class EleveDAO {
             boolean misAJour = ps.executeUpdate() > 0;
             if (misAJour) e.setVersion((e.getVersion() != null ? e.getVersion() : 1L) + 1);
             return misAJour;
-        } catch (SQLException ex) {
-            System.err.println("Erreur update eleve : " + ex.getMessage());
-            return false;
         }
     }
 
@@ -324,25 +333,40 @@ public class EleveDAO {
     // ========== RECHERCHE PAGINÉE ==========
     public ResultatPagine<EleveLigne> rechercherPagine(FiltreEleve filtre) {
         StringBuilder clause = new StringBuilder("""
-             FROM Eleve e
-             LEFT JOIN Inscription i ON i.idEleve = e.idEleve AND i.deleted_at IS NULL
-             WHERE e.deleted_at IS NULL
-             AND e.idEcole = ?
-            """);
+         FROM Eleve e
+         LEFT JOIN Inscription i ON i.idEleve = e.idEleve AND i.deleted_at IS NULL
+         WHERE e.deleted_at IS NULL
+         AND e.idEcole = ?
+        """);
 
         List<Object> parametres = new ArrayList<>();
         parametres.add(filtre.idEcole());
 
+        // ✅ Filtre par Année (jointure sur Inscription)
+        if (filtre.idAnnee() != null && !filtre.idAnnee().isBlank()) {
+            clause.append(" AND i.idAnnee = ? ");
+            parametres.add(filtre.idAnnee());
+        }
+
+        // ✅ Filtre par Niveau (via l'inscription ou la classe)
+        if (filtre.idNiveau() != null && !filtre.idNiveau().isBlank()) {
+            clause.append(" AND i.idNiveauDemande = ? ");
+            parametres.add(filtre.idNiveau());
+        }
+
+        // ✅ Filtre par Classe
         if (filtre.idClasse() != null && !filtre.idClasse().isBlank()) {
             clause.append(" AND i.idClasse = ? ");
             parametres.add(filtre.idClasse());
         }
 
+        // Filtre par Statut
         if (filtre.statut() != null) {
             clause.append(" AND e.statusEleve = ? ");
             parametres.add(filtre.statut().getLibelle());
         }
 
+        // Filtre par Recherche (Nom, Prénom, Matricule)
         if (filtre.terme() != null && !filtre.terme().isBlank()) {
             clause.append(" AND (e.nom LIKE ? OR e.prenom LIKE ? OR e.matricule LIKE ?) ");
             String motif = "%" + filtre.terme().trim() + "%";
@@ -351,30 +375,31 @@ public class EleveDAO {
 
         long total = compterEleves(clause.toString(), parametres);
 
+        // La requête sélectionne les infos de l'élève + les infos de l'inscription filtrée
         String sqlPage = """
-            SELECT e.idEleve, e.matricule, e.nom, e.prenom, e.sexe, e.dateNaissance,
-                   e.photoPath, e.statusEleve,
-                   (SELECT c.nomClasse
-                    FROM Inscription i2
-                    JOIN Classe c ON c.idClasse = i2.idClasse
-                    WHERE i2.idEleve = e.idEleve AND i2.deleted_at IS NULL
-                    ORDER BY i2.dateInscription DESC
-                    LIMIT 1) AS nomClasse,
-                   (SELECT p.nom
-                    FROM ParentEleve pe
-                    JOIN Parent p ON p.idParent = pe.idParent
-                    WHERE pe.idEleve = e.idEleve
-                      AND pe.deleted_at IS NULL
-                      AND pe.estContactPrincipal = 1
-                    LIMIT 1) AS nomTuteur,
-                   (SELECT p.telephone
-                    FROM ParentEleve pe
-                    JOIN Parent p ON p.idParent = pe.idParent
-                    WHERE pe.idEleve = e.idEleve
-                      AND pe.deleted_at IS NULL
-                      AND pe.estContactPrincipal = 1
-                    LIMIT 1) AS telephoneTuteur
-            """ + clause + " ORDER BY e.nom ASC, e.prenom ASC LIMIT ? OFFSET ?";
+        SELECT e.idEleve, e.matricule, e.nom, e.prenom, e.sexe, e.dateNaissance,
+               e.photoPath, e.statusEleve,
+               (SELECT c.nomClasse
+                FROM Inscription i2
+                JOIN Classe c ON c.idClasse = i2.idClasse
+                WHERE i2.idEleve = e.idEleve AND i2.deleted_at IS NULL
+                ORDER BY i2.dateInscription DESC
+                LIMIT 1) AS nomClasse,
+               (SELECT p.nom
+                FROM ParentEleve pe
+                JOIN Parent p ON p.idParent = pe.idParent
+                WHERE pe.idEleve = e.idEleve
+                  AND pe.deleted_at IS NULL
+                  AND pe.estContactPrincipal = 1
+                LIMIT 1) AS nomTuteur,
+               (SELECT p.telephone
+                FROM ParentEleve pe
+                JOIN Parent p ON p.idParent = pe.idParent
+                WHERE pe.idEleve = e.idEleve
+                  AND pe.deleted_at IS NULL
+                  AND pe.estContactPrincipal = 1
+                LIMIT 1) AS telephoneTuteur
+        """ + clause + " GROUP BY e.idEleve ORDER BY e.nom ASC, e.prenom ASC LIMIT ? OFFSET ?";
 
         List<EleveLigne> lignes = new ArrayList<>();
 
@@ -395,6 +420,81 @@ public class EleveDAO {
 
         return new ResultatPagine<>(lignes, total, filtre.page(), filtre.taillePage());
     }
+
+    // ========== RECHERCHE PAGINÉE ==========
+//    public ResultatPagine<EleveLigne> rechercherPagine(FiltreEleve filtre) {
+//        StringBuilder clause = new StringBuilder("""
+//             FROM Eleve e
+//             LEFT JOIN Inscription i ON i.idEleve = e.idEleve AND i.deleted_at IS NULL
+//             WHERE e.deleted_at IS NULL
+//             AND e.idEcole = ?
+//            """);
+//
+//        List<Object> parametres = new ArrayList<>();
+//        parametres.add(filtre.idEcole());
+//
+//        if (filtre.idClasse() != null && !filtre.idClasse().isBlank()) {
+//            clause.append(" AND i.idClasse = ? ");
+//            parametres.add(filtre.idClasse());
+//        }
+//
+//        if (filtre.statut() != null) {
+//            clause.append(" AND e.statusEleve = ? ");
+//            parametres.add(filtre.statut().getLibelle());
+//        }
+//
+//        if (filtre.terme() != null && !filtre.terme().isBlank()) {
+//            clause.append(" AND (e.nom LIKE ? OR e.prenom LIKE ? OR e.matricule LIKE ?) ");
+//            String motif = "%" + filtre.terme().trim() + "%";
+//            for (int i = 0; i < 3; i++) parametres.add(motif);
+//        }
+//
+//        long total = compterEleves(clause.toString(), parametres);
+//
+//        String sqlPage = """
+//            SELECT e.idEleve, e.matricule, e.nom, e.prenom, e.sexe, e.dateNaissance,
+//                   e.photoPath, e.statusEleve,
+//                   (SELECT c.nomClasse
+//                    FROM Inscription i2
+//                    JOIN Classe c ON c.idClasse = i2.idClasse
+//                    WHERE i2.idEleve = e.idEleve AND i2.deleted_at IS NULL
+//                    ORDER BY i2.dateInscription DESC
+//                    LIMIT 1) AS nomClasse,
+//                   (SELECT p.nom
+//                    FROM ParentEleve pe
+//                    JOIN Parent p ON p.idParent = pe.idParent
+//                    WHERE pe.idEleve = e.idEleve
+//                      AND pe.deleted_at IS NULL
+//                      AND pe.estContactPrincipal = 1
+//                    LIMIT 1) AS nomTuteur,
+//                   (SELECT p.telephone
+//                    FROM ParentEleve pe
+//                    JOIN Parent p ON p.idParent = pe.idParent
+//                    WHERE pe.idEleve = e.idEleve
+//                      AND pe.deleted_at IS NULL
+//                      AND pe.estContactPrincipal = 1
+//                    LIMIT 1) AS telephoneTuteur
+//            """ + clause + " ORDER BY e.nom ASC, e.prenom ASC LIMIT ? OFFSET ?";
+//
+//        List<EleveLigne> lignes = new ArrayList<>();
+//
+//        try (Connection conn = Database.getConnexion();
+//             PreparedStatement ps = conn.prepareStatement(sqlPage)) {
+//
+//            int index = 1;
+//            for (Object param : parametres) ps.setObject(index++, param);
+//            ps.setInt(index++, filtre.taillePage());
+//            ps.setInt(index, filtre.offset());
+//
+//            try (ResultSet rs = ps.executeQuery()) {
+//                while (rs.next()) lignes.add(mapToLigne(rs));
+//            }
+//        } catch (SQLException e) {
+//            System.err.println("Erreur rechercherPagine eleves : " + e.getMessage());
+//        }
+//
+//        return new ResultatPagine<>(lignes, total, filtre.page(), filtre.taillePage());
+//    }
 
     private long compterEleves(String clauseWhere, List<Object> parametres) {
         String sql = "SELECT COUNT(DISTINCT e.idEleve) AS total " + clauseWhere;

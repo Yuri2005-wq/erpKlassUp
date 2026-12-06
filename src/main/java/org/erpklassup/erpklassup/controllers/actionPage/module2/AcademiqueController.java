@@ -18,7 +18,7 @@ import javafx.util.Duration;
 import org.erpklassup.erpklassup.models.module2.Filiere;
 import org.erpklassup.erpklassup.models.module2.GroupeMatiere;
 import org.erpklassup.erpklassup.models.module2.Niveau;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.AcademiqueService;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;

@@ -1,5 +1,5 @@
 package org.erpklassup.erpklassup.models.GRH;
-import org.erpklassup.erpklassup.models.BaseEntity;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
 import java.math.BigDecimal;
 

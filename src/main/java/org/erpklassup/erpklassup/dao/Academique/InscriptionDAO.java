@@ -25,9 +25,6 @@ public class InscriptionDAO {
         }
     }
 
-    /**
-     * CREATE avec connexion externe (pour les transactions multi-tables).
-     */
     public boolean create(Inscription ins, Connection conn) throws SQLException {
         if (ins.getIdInscription() == null || ins.getIdInscription().isBlank()) {
             ins.setIdInscription(UUID.randomUUID().toString());
@@ -44,9 +41,10 @@ public class InscriptionDAO {
                 (idInscription, idEcole, idEleve, idAnnee,
                  idNiveauDemande, idFiliereDemandee, idClasse,
                  numeroInscription, typeInscription, canalInscription, estRedoublant,
+                 regime, transportScolaire, cantine, numeroExeat, motifTransfert, dateDelivranceActe,
                  dateInscription, statut, estDossierComplet, piecesManquantes, motifRejetOuAnnulation,
                  remiseAccordee, motifRemise, idParentDemandeur, validePar, dateValidation)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -64,6 +62,18 @@ public class InscriptionDAO {
             ps.setString(i++, ins.getTypeInscription() != null ? ins.getTypeInscription() : "NOUVELLE");
             ps.setString(i++, ins.getCanalInscription() != null ? ins.getCanalInscription() : "PRESENTIEL");
             ps.setBoolean(i++, ins.isEstRedoublant());
+
+            // --- NOUVELLES COLONNES ---
+            ps.setString(i++, ins.getRegime() != null ? ins.getRegime() : "EXTERNE");
+            ps.setBoolean(i++, ins.isTransportScolaire());
+            ps.setBoolean(i++, ins.isCantine());
+            ps.setString(i++, ins.getNumeroExeat());
+            ps.setString(i++, ins.getMotifTransfert());
+            if (ins.getDateDelivranceActe() != null) {
+                ps.setDate(i++, Date.valueOf(ins.getDateDelivranceActe()));
+            } else {
+                ps.setNull(i++, Types.DATE);
+            }
 
             ps.setTimestamp(i++, ins.getDateInscription() != null
                     ? Timestamp.valueOf(ins.getDateInscription())
@@ -233,18 +243,27 @@ public class InscriptionDAO {
     // UPDATE
     // ============================================================
     public boolean update(Inscription ins) {
+        try (Connection conn = Database.getConnexion()) {
+            return update(ins, conn);
+        } catch (SQLException ex) {
+            System.err.println("Erreur update inscription : " + ex.getMessage());
+            return false;
+        }
+    }
+
+    public boolean update(Inscription ins, Connection conn) throws SQLException {
         String sql = """
             UPDATE Inscription SET
                 idNiveauDemande = ?, idFiliereDemandee = ?, idClasse = ?,
                 numeroInscription = ?, typeInscription = ?, canalInscription = ?, estRedoublant = ?,
+                regime = ?, transportScolaire = ?, cantine = ?, numeroExeat = ?, motifTransfert = ?, dateDelivranceActe = ?,
                 statut = ?, estDossierComplet = ?, piecesManquantes = ?, motifRejetOuAnnulation = ?,
                 remiseAccordee = ?, motifRemise = ?, idParentDemandeur = ?, validePar = ?, dateValidation = ?,
                 version = version + 1, updated_at = NOW(3)
             WHERE idInscription = ? AND idEcole = ? AND version = ? AND deleted_at IS NULL
             """;
 
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
 
             int i = 1;
             ps.setString(i++, ins.getIdNiveauDemande());
@@ -255,6 +274,18 @@ public class InscriptionDAO {
             ps.setString(i++, ins.getTypeInscription());
             ps.setString(i++, ins.getCanalInscription());
             ps.setBoolean(i++, ins.isEstRedoublant());
+
+            // --- NOUVELLES COLONNES ---
+            ps.setString(i++, ins.getRegime());
+            ps.setBoolean(i++, ins.isTransportScolaire());
+            ps.setBoolean(i++, ins.isCantine());
+            ps.setString(i++, ins.getNumeroExeat());
+            ps.setString(i++, ins.getMotifTransfert());
+            if (ins.getDateDelivranceActe() != null) {
+                ps.setDate(i++, Date.valueOf(ins.getDateDelivranceActe()));
+            } else {
+                ps.setNull(i++, Types.DATE);
+            }
 
             ps.setString(i++, ins.getStatut());
             ps.setBoolean(i++, ins.isEstDossierComplet());
@@ -279,16 +310,9 @@ public class InscriptionDAO {
             boolean ok = ps.executeUpdate() > 0;
             if (ok) ins.setVersion((ins.getVersion() != null ? ins.getVersion() : 1L) + 1);
             return ok;
-        } catch (SQLException e) {
-            System.err.println("Erreur update inscription : " + e.getMessage());
-            return false;
         }
     }
 
-    /**
-     * Valide une pré-inscription (statut → INSCRIT) et affecte la classe.
-     * Renseigne validePar + dateValidation.
-     */
     public boolean valider(String idEcole, String idInscription, String idClasse,
                            String idUtilisateurValidateur) {
         String sql = """
@@ -315,9 +339,6 @@ public class InscriptionDAO {
         }
     }
 
-    /**
-     * Change le statut d'une inscription (REJETEE, ABANDON, TRANSFERE, etc.).
-     */
     public boolean changerStatut(String idEcole, String idInscription, String nouveauStatut,
                                  String motif) {
         String sql = """
@@ -379,6 +400,15 @@ public class InscriptionDAO {
         i.setTypeInscription(rs.getString("typeInscription"));
         i.setCanalInscription(rs.getString("canalInscription"));
         i.setEstRedoublant(rs.getBoolean("estRedoublant"));
+
+        // --- NOUVELLES COLONNES ---
+        i.setRegime(rs.getString("regime"));
+        i.setTransportScolaire(rs.getBoolean("transportScolaire"));
+        i.setCantine(rs.getBoolean("cantine"));
+        i.setNumeroExeat(rs.getString("numeroExeat"));
+        i.setMotifTransfert(rs.getString("motifTransfert"));
+        Date dActe = rs.getDate("dateDelivranceActe");
+        i.setDateDelivranceActe(dActe != null ? dActe.toLocalDate() : null);
 
         Timestamp dInsc = rs.getTimestamp("dateInscription");
         i.setDateInscription(dInsc != null ? dInsc.toLocalDateTime() : null);

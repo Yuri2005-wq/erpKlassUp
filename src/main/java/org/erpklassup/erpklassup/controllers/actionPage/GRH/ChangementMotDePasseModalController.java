@@ -6,9 +6,9 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.*;
 import javafx.stage.Stage;
-import org.erpklassup.erpklassup.dao.UtilisateurDAO;
-import org.erpklassup.erpklassup.models.Utilisateur;
-import org.erpklassup.erpklassup.service.PasswordService;
+import org.erpklassup.erpklassup.dao.RBAC.UtilisateurDAO;
+import org.erpklassup.erpklassup.models.RBAC.Utilisateur;
+import org.erpklassup.erpklassup.service.RBAC.PasswordService;
 import org.erpklassup.erpklassup.util.ToastNotification;
 import org.kordamp.ikonli.javafx.FontIcon;
 

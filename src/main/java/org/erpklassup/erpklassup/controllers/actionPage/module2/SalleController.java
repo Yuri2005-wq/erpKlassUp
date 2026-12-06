@@ -12,12 +12,10 @@ import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
-import org.erpklassup.erpklassup.controllers.actionPage.UserDetailController;
-import org.erpklassup.erpklassup.dto.UtilisateurLigne;
 import org.erpklassup.erpklassup.models.module2.Salle;
 import org.erpklassup.erpklassup.models.module2.Salle.TypeSalle;
-import org.erpklassup.erpklassup.service.AuditService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.SalleService;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
@@ -25,7 +23,6 @@ import org.kordamp.ikonli.javafx.FontIcon;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.UUID;
 
 /**
  * Controller de l'onglet « Salles ».

@@ -41,7 +41,7 @@ public final class NavigationUtil {
     public static void retournerAuLogin(Stage currentStage) throws IOException {
 
         FXMLLoader loader = new FXMLLoader(
-                NavigationUtil.class.getResource("/org/erpklassup/erpklassup/view/login-view.fxml"));
+                NavigationUtil.class.getResource("/org/erpklassup/erpklassup/view/RBAC/login-view.fxml"));
         Parent loginRoot = loader.load();
 
         Scene loginScene = new Scene(loginRoot, 1000, 640);
@@ -224,5 +224,22 @@ public final class NavigationUtil {
         });
     }
 
+    /**
+     * Navigue vers une vue de détail de manière programmatique (ex: menu contextuel ou bouton),
+     * avec un chargement asynchrone et une transition wizard vers l'avant.
+     *
+     * @param rootStack       Le StackPane racine
+     * @param vuePrincipale   Le conteneur VBox principal de la vue actuelle
+     * @param fxmlPath        Le chemin vers le fichier FXML de destination
+     * @param dataInitializer Le callback pour initialiser le contrôleur cible et gérer le retour
+     */
+    public static void naviguerVersFiche(
+            StackPane rootStack,
+            VBox vuePrincipale,
+            String fxmlPath,
+            BiConsumer<FXMLLoader, Runnable> dataInitializer
+    ) {
+        lancerNavigationFluide(rootStack, vuePrincipale, fxmlPath, dataInitializer);
+    }
 
 }

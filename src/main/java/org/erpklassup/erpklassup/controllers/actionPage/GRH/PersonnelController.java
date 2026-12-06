@@ -15,20 +15,21 @@ import javafx.geometry.Side;
 import javafx.scene.Node;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.CheckBoxTableCell;
-import javafx.scene.input.MouseButton;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
+import org.erpklassup.erpklassup.controllers.actionPage.Academique.FicheEleveController;
+import org.erpklassup.erpklassup.dto.EleveLigne;
 import org.erpklassup.erpklassup.dto.FiltrePersonnel;
 import org.erpklassup.erpklassup.dto.PersonnelLigne;
 import org.erpklassup.erpklassup.enums.StatutEmploi;
 import org.erpklassup.erpklassup.models.GRH.Departement;
-import org.erpklassup.erpklassup.service.AuditService;
+import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.GRH.DepartementService;
 import org.erpklassup.erpklassup.service.GRH.PersonnelService;
-import org.erpklassup.erpklassup.service.SessionManager;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
 
@@ -81,7 +82,7 @@ public class PersonnelController implements Initializable, VueDisposable {
     @FXML private TableColumn<PersonnelLigne, PersonnelLigne> colActions;
     @FXML private Label footerInfoPersonnel;
     @FXML private Pagination pagination;
-
+    @FXML private VBox mainContent;
     /* ============================================================
        SERVICES & ÉTAT
        ============================================================ */
@@ -154,6 +155,21 @@ public class PersonnelController implements Initializable, VueDisposable {
         tablePersonnel.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
         tablePersonnel.setEditable(true);
 
+        NavigationUtil.configurerDoubleClicNavigation(
+                tablePersonnel,
+                rootStack,
+                mainContent,
+                "/org/erpklassup/erpklassup/view/GRH/FichePersonnel.fxml",
+                (loader, actionRetour) -> {
+                    FicheEleveController ctrl = loader.getController();
+                    PersonnelLigne personnelSelectionne = tablePersonnel.getSelectionModel().getSelectedItem();
+
+                    if (ctrl != null && personnelSelectionne != null) {
+                        ctrl.initData(personnelSelectionne.idPersonnel(), actionRetour);
+                    }
+                }
+        );
+
         // ---------- Colonne SELECT (NOUVEAU) ----------
         // ---------- Colonne SELECT (NOUVEAU) ----------
         colSelect.setCellValueFactory(data -> {
@@ -177,41 +193,7 @@ public class PersonnelController implements Initializable, VueDisposable {
             return prop;
         });
         colSelect.setCellFactory(CheckBoxTableCell.forTableColumn(colSelect));
-        // ---------- Colonne SELECT (Personnalisée) ----------
-//        colSelect.setCellFactory(column -> new CheckBoxTableCell<PersonnelLigne, Boolean>() {
-//            private final CheckBox checkBox = new CheckBox();
-//
-//            {
-//                // ✅ C'EST ICI QU'ON APPLIQUE LA CLASSE CSS
-//                checkBox.getStyleClass().add("remember-checkbox");
-//                checkBox.setAlignment(Pos.CENTER);
-//            }
-//
-//            @Override
-//            public void updateItem(Boolean item, boolean empty) {
-//                super.updateItem(item, empty);
-//                if (empty) {
-//                    setGraphic(null);
-//                } else {
-//                    // On lie l'état de la checkbox à la propriété de la ligne
-//                    checkBox.setSelected(item != null && item);
-//
-//                    // On écoute les changements de la checkbox pour mettre à jour le Set
-//                    checkBox.setOnAction(e -> {
-//                        PersonnelLigne ligne = getTableView().getItems().get(getIndex());
-//                        if (checkBox.isSelected()) {
-//                            selectionnes.add(ligne.idPersonnel());
-//                        } else {
-//                            selectionnes.remove(ligne.idPersonnel());
-//                            if (checkAllPersonnel.isSelected()) {
-//                                checkAllPersonnel.setSelected(false);
-//                            }
-//                        }
-//                    });
-//                    setGraphic(checkBox);
-//                }
-//            }
-//        });
+
         colSelect.setEditable(true);
 
         checkAllPersonnel.setOnAction(e -> {
@@ -287,57 +269,6 @@ public class PersonnelController implements Initializable, VueDisposable {
                     default -> "tag-red";
                 });
                 setGraphic(badge);
-            }
-        });
-
-        colActions.setCellValueFactory(d -> new SimpleObjectProperty<>(d.getValue()));
-        colActions.setCellFactory(col -> new TableCell<>() {
-            private final Button btnVoir = new Button();
-            private final Button btnEdit = new Button();
-            private final Button btnDel = new Button();
-            private final HBox box = new HBox(8, btnVoir, btnEdit, btnDel);
-
-            {
-                box.setAlignment(Pos.CENTER);
-
-                FontIcon iconView = new FontIcon("fth-eye");
-                iconView.setIconSize(14);
-                iconView.setIconColor(Color.web("#0284C7"));
-                btnVoir.setGraphic(iconView);
-                btnVoir.getStyleClass().add("btn-icon-light");
-                btnVoir.setTooltip(new Tooltip("Voir les détails"));
-                btnVoir.setOnAction(e -> {
-                    PersonnelLigne p = getItem();
-                    if (p != null) ouvrirModalEdition(p);
-                });
-
-                FontIcon iconEdit = new FontIcon("fth-edit-2");
-                iconEdit.setIconSize(14);
-                iconEdit.setIconColor(Color.web("#D97706"));
-                btnEdit.setGraphic(iconEdit);
-                btnEdit.getStyleClass().add("btn-icon-light");
-                btnEdit.setTooltip(new Tooltip("Modifier"));
-                btnEdit.setOnAction(e -> {
-                    PersonnelLigne p = getItem();
-                    if (p != null) ouvrirModalEdition(p);
-                });
-
-                FontIcon iconDel = new FontIcon("fth-trash-2");
-                iconDel.setIconSize(14);
-                iconDel.getStyleClass().add("icon-red");
-                btnDel.setGraphic(iconDel);
-                btnDel.getStyleClass().add("btn-icon-light");
-                btnDel.setTooltip(new Tooltip("Supprimer"));
-                btnDel.setOnAction(e -> {
-                    PersonnelLigne p = getItem();
-                    if (p != null) supprimerPersonnel(p);
-                });
-            }
-
-            @Override
-            protected void updateItem(PersonnelLigne p, boolean empty) {
-                super.updateItem(p, empty);
-                setGraphic((empty || p == null) ? null : box);
             }
         });
     }
