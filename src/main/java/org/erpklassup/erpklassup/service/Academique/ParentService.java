@@ -5,6 +5,7 @@ import org.erpklassup.erpklassup.models.Academique.Parent;
 import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class ParentService extends ServiceAsyncBase {
@@ -33,5 +34,15 @@ public class ParentService extends ServiceAsyncBase {
                 erreur -> {
                     if (estRequeteActuelle(jeton)) onErreur.accept(erreur);
                 });
+    }
+    public Optional<Parent> charger(String idParent) {
+        if (idParent == null || idParent.isBlank()) return Optional.empty();
+        return parentDAO.findById(idParent);
+    }
+
+    public void chargerAsync(String idParent,
+                             Consumer<Optional<Parent>> onSucces,
+                             Consumer<Throwable> onErreur) {
+        executer(() -> charger(idParent), onSucces, onErreur);
     }
 }

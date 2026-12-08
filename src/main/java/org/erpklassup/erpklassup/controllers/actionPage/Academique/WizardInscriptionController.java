@@ -566,14 +566,38 @@ public class WizardInscriptionController implements Initializable {
                         masquerResultatsParents();
                         return;
                     }
+                    // ✅ Mise à jour de l'affichage pour montrer le nom ET le téléphone
+                    listResultatsParents.setCellFactory(lv -> new ListCell<>() {
+                        @Override
+                        protected void updateItem(Parent p, boolean empty) {
+                            super.updateItem(p, empty);
+                            if (empty || p == null) {
+                                setText(null); setGraphic(null);
+                            } else {
+                                HBox row = new HBox(10);
+                                row.setAlignment(Pos.CENTER_LEFT);
+                                FontIcon icon = new FontIcon("fth-user");
+                                icon.setIconSize(18);
+                                icon.getStyleClass().add("icon-orange");
+
+                                VBox v = new VBox(2);
+                                Label nom = new Label(p.getNomComplet());
+                                nom.setStyle("-fx-font-weight: bold; -fx-text-fill: #16213A;");
+                                Label tel = new Label(p.getTelephone() != null ? p.getTelephone() : "—");
+                                tel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 12px;");
+
+                                v.getChildren().addAll(nom, tel);
+                                row.getChildren().addAll(icon, v);
+                                setGraphic(row);
+                            }
+                        }
+                    });
                     listResultatsParents.setItems(FXCollections.observableArrayList(resultats));
                     listResultatsParents.setVisible(true);
                     listResultatsParents.setManaged(true);
                 }),
                 err -> Platform.runLater(() -> {
-                    System.err.println("Erreur recherche parent : " + err.getMessage());
-                    listResultatsParents.setVisible(false);
-                    listResultatsParents.setManaged(false);
+                    masquerResultatsParents();
                 })
         );
     }

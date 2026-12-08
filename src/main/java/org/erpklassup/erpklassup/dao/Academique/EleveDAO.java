@@ -398,7 +398,14 @@ public class EleveDAO {
                 WHERE pe.idEleve = e.idEleve
                   AND pe.deleted_at IS NULL
                   AND pe.estContactPrincipal = 1
-                LIMIT 1) AS telephoneTuteur
+                LIMIT 1) AS telephoneTuteur,
+               (SELECT p.adresse
+                FROM ParentEleve pe
+                JOIN Parent p ON p.idParent = pe.idParent
+                WHERE pe.idEleve = e.idEleve
+                  AND pe.deleted_at IS NULL
+                  AND pe.estContactPrincipal = 1
+                LIMIT 1) AS adresseParent
         """ + clause + " GROUP BY e.idEleve ORDER BY e.nom ASC, e.prenom ASC LIMIT ? OFFSET ?";
 
         List<EleveLigne> lignes = new ArrayList<>();
@@ -588,8 +595,8 @@ public class EleveDAO {
                 rs.getString("nomClasse"),
                 rs.getString("nomTuteur"),
                 rs.getString("telephoneTuteur"),
-                null, // telephoneEleve : vide pour le moment (à charger via une autre source)
-                null, // email : idem (à charger via Parent)
+                rs.getString("telephoneTuteur"), // ✅ Utilisé comme "Contact" principal
+                rs.getString("adresseParent"),   // ✅ Utilisé comme "Adresse" sous le nom
                 statusEleve,
                 estActif,
                 rs.getString("nomClasse") != null

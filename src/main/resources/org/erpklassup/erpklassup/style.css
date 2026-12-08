@@ -2591,3 +2591,7 @@
     -fx-focus-color: transparent;
     -fx-faint-focus-color: transparent;
 }
+/* Icône WhatsApp (couleur officielle) */
+.icon-whatsapp {
+    -fx-icon-color: #25D366;
+}

@@ -11,6 +11,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
@@ -26,6 +27,9 @@ import org.erpklassup.erpklassup.service.RBAC.AuditService;
 import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.util.*;
 import org.kordamp.ikonli.javafx.FontIcon;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 
 import java.io.IOException;
 import java.net.URL;
@@ -121,6 +125,7 @@ public class HelloController implements Initializable {
         I18nManager.getInstance().ecouterChangement(ecouteurI18n);
 
         loadPage(cheminPageCourante, btnPersonnel);
+        Platform.runLater(this::configurerRaccourcisGlobaux);
     }
 
     /* ============================================================
@@ -562,4 +567,138 @@ public class HelloController implements Initializable {
         }
     }
 
+    /* ============================================================
+   RACCOURCIS CLAVIER GLOBAUX
+   ============================================================ */
+    private void configurerRaccourcisGlobaux() {
+        if (contentArea == null || contentArea.getScene() == null) {
+            System.err.println("⚠️ [HelloController] Scène non prête pour les raccourcis");
+            return;
+        }
+
+        Scene scene = contentArea.getScene();
+
+        // --- Inscription rapide ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+N"),
+                this::ouvrirModalNouvelleInscription
+        );
+
+        // --- Dashboard ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+D"),
+                () -> loadPage("/org/erpklassup/erpklassup/view/Dashboard.fxml", btnDashboard)
+        );
+
+        // --- Liste des élèves ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+Shift+E"),
+                () -> loadPage("/org/erpklassup/erpklassup/view/Academique/TabAcademique.fxml", btnStudents)
+        );
+
+        // --- Personnel ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+Shift+P"),
+                () -> loadPage("/org/erpklassup/erpklassup/view/GRH/TabRH.fxml", btnPersonnel)
+        );
+
+        // --- Paramètres ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+,"),
+                () -> loadPage("/org/erpklassup/erpklassup/view/module2/parametreAcademique.fxml",
+                        btnSettings, "Paramètres")
+        );
+
+        // --- Rafraîchir la page courante ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+R"),
+                () -> {
+                    if (viewRegistry != null && cheminPageCourante != null) {
+                        viewRegistry.invaliderCache(cheminPageCourante);
+                        viewRegistry.afficherVue(cheminPageCourante);
+                    }
+                }
+        );
+
+        // --- Logout ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("Shortcut+Shift+Q"),
+                () -> {
+                    try {
+                        handleLogout(null);
+                    } catch (IOException e) {
+                        System.err.println("Erreur déconnexion : " + e.getMessage());
+                    }
+                }
+        );
+
+        // --- Aide / liste des raccourcis ---
+        scene.getAccelerators().put(
+                KeyCombination.keyCombination("F1"),
+                this::ouvrirAideRaccourcis
+        );
+
+        System.out.println("✅ [HelloController] Raccourcis globaux configurés");
+    }
+
+    /* ============================================================
+   ACTIONS DES RACCOURCIS
+   ============================================================ */
+    private void ouvrirModalNouvelleInscription() {
+        try {
+            ModalUtil.ouvrirModal(
+                    HelloController.class,
+                    "/org/erpklassup/erpklassup/view/Academique/WizardInscription.fxml",
+                    "Nouvelle inscription",
+                    contentArea.getScene().getWindow(),
+                    1040,
+                    720
+            );
+        } catch (Exception e) {
+            System.err.println("❌ Erreur ouverture inscription : " + e.getMessage());
+            ToastNotification.erreur(
+                    (Stage) contentArea.getScene().getWindow(),
+                    "Impossible d'ouvrir le formulaire d'inscription."
+            );
+        }
+    }
+
+    private void ouvrirAideRaccourcis() {
+        String contenu = """
+            NAVIGATION
+            ──────────────────────────────────────────
+            Ctrl + N          Nouvelle inscription
+            Ctrl + D          Tableau de bord
+            Ctrl + Shift + E  Liste des élèves
+            Ctrl + Shift + P  Personnel
+            Ctrl + ,          Paramètres
+
+            ACTIONS
+            ──────────────────────────────────────────
+            Ctrl + R          Rafraîchir la page
+            Ctrl + Shift + Q  Déconnexion
+            F1                Afficher cette aide
+
+            LISTES ET TABLEAUX
+            ──────────────────────────────────────────
+            Ctrl + F          Rechercher
+            Ctrl + K          Vue Kanban
+            Ctrl + L          Vue Liste
+            Suppr             Supprimer la ligne sélectionnée
+
+            FORMULAIRES ET MODALES
+            ──────────────────────────────────────────
+            Échap             Fermer la modale
+            Ctrl + S          Enregistrer le brouillon
+            Ctrl + Entrée     Valider
+            Ctrl + →          Étape suivante
+            Ctrl + ←          Étape précédente
+            """;
+
+        AlertUtil.afficherInformation(
+                "Raccourcis clavier",
+                contenu,
+                contentArea.getScene().getWindow()
+        );
+    }
 }

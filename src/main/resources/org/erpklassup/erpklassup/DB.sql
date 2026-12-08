@@ -24,7 +24,7 @@ CREATE TABLE IF NOT EXISTS GroupeEcole (
 -- ==============================================================
 
 CREATE TABLE IF NOT EXISTS Ecole (
-                                     idEcole VARCHAR(50) NOT NULL,
+    idEcole VARCHAR(50) NOT NULL,
     idGroupe VARCHAR(50) NULL,
     codeEcole VARCHAR(20) NOT NULL,
     nomEcole VARCHAR(150) NOT NULL,
@@ -63,7 +63,7 @@ CREATE TABLE IF NOT EXISTS Ecole (
 -- ==============================================================
 
 CREATE TABLE IF NOT EXISTS Permission (
-                                          idPermission VARCHAR(50) NOT NULL,
+    idPermission VARCHAR(50) NOT NULL,
     codePermission VARCHAR(50) NOT NULL,
     libelle VARCHAR(100) NOT NULL,
     categorie VARCHAR(50),
@@ -1617,7 +1617,6 @@ CREATE TABLE IF NOT EXISTS Eleve (
 
 -- Famille
     situationFamiliale VARCHAR(30) NULL,        -- DEUX_PARENTS, PERE_SEUL, MERE_SEULE, ORPHELIN_PERE, ORPHELIN_MERE, ORPHELIN_DOUBLE, TUTEUR
-
 -- Provenance
     ancienneEcole             VARCHAR(150)  NULL,
     noteBulletinAncienneEcole DECIMAL(5,2)  NULL DEFAULT NULL,

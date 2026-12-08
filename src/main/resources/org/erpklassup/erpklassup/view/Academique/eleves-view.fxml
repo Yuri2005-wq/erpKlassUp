@@ -6,13 +6,11 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Pagination?>
-<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
-<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -163,14 +161,15 @@
                     </VBox>
                 </placeholder>
             </TableView>
-
-            <!-- Pied de page -->
-            <HBox alignment="CENTER_LEFT" spacing="8" styleClass="table-footer">
-                <Label fx:id="footerInfoEleves" styleClass="footer-info" text="0 élève" />
-                <Region HBox.hgrow="ALWAYS" />
-                <Pagination fx:id="pagination" maxPageIndicatorCount="5" pageCount="1" styleClass="custom-pagination" />
-            </HBox>
         </VBox>
+        <HBox alignment="CENTER_RIGHT" spacing="12">
+            <Label fx:id="footerInfoGlobal" styleClass="footer-info" text="0 élève" />
+            <Region HBox.hgrow="ALWAYS" />
+            <Pagination fx:id="pagination" maxPageIndicatorCount="5" pageCount="1" styleClass="custom-pagination" />
+         <padding>
+            <Insets bottom="-10.0" top="-10.0" />
+         </padding>
+        </HBox>
     </VBox>
 
 </StackPane>

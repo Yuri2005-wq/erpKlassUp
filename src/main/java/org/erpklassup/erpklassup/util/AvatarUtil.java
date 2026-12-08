@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class AvatarUtil {
+    private static final double TAILLE_FICHE = 90;
 
     /* ============================================================
        ÉTATS DU PERSONNEL (couleur du contour + de la pastille)
@@ -376,7 +377,37 @@ public final class AvatarUtil {
         }
         return null;
     }
+
+    public static StackPane creerGrandAvatar(String cheminPhoto,
+                                             String nom,
+                                             String prenom,
+                                             String idPourCouleur,
+                                             String statut) {
+        return creer(cheminPhoto, nom, prenom, idPourCouleur, AvatarUtil.TAILLE_FICHE, statut);
+    }
+
+    /** Variante explicite pour imposer une taille personnalisée à un grand avatar. */
+    public static StackPane creerGrandAvatar(String cheminPhoto,
+                                             String nom,
+                                             String prenom,
+                                             String idPourCouleur,
+                                             String statut,
+                                             double taille) {
+        return creer(cheminPhoto, nom, prenom, idPourCouleur, taille, statut);
+    }
+
 }
+
+
+    /* ============================================================
+       GRAND AVATAR (fiche élève, fiche personnel, aperçu dossier)
+       ============================================================ */
+
+
+
+
+
+
 //package org.erpklassup.erpklassup.util;
 //
 //import javafx.scene.image.Image;

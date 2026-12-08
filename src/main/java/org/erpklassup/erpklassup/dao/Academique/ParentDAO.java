@@ -133,6 +133,18 @@ public class ParentDAO {
         return Optional.empty();
     }
 
+    public Optional<Parent> findById(String idParent, Connection conn) throws SQLException {
+        if (idParent == null) return Optional.empty();
+        String sql = "SELECT * FROM Parent WHERE idParent = ? AND deleted_at IS NULL";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idParent);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
+    }
+
     public Optional<Parent> findByUtilisateurId(String idUtilisateur) {
         String sql = "SELECT * FROM Parent WHERE idUtilisateur = ? AND deleted_at IS NULL";
         try (Connection conn = Database.getConnexion();
@@ -339,19 +351,30 @@ public class ParentDAO {
         String sql = """
         SELECT * FROM Parent
         WHERE idEcole = ? AND deleted_at IS NULL AND estActif = 1
-          AND (nom LIKE ? OR prenom LIKE ? OR telephone LIKE ? OR telephoneNormalise LIKE ?)
+          AND (
+              nom LIKE ? OR 
+              prenom LIKE ? OR 
+              telephone LIKE ? OR 
+              telephoneNormalise LIKE ? OR
+              CONCAT(prenom, ' ', nom) LIKE ? OR
+              CONCAT(nom, ' ', prenom) LIKE ?
+          )
         ORDER BY nom, prenom
         LIMIT 15
         """;
         List<Parent> result = new ArrayList<>();
         String motif = "%" + (terme == null ? "" : terme.trim()) + "%";
+
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, idEcole);
-            ps.setString(2, motif);
-            ps.setString(3, motif);
-            ps.setString(4, motif);
-            ps.setString(5, motif);
+            ps.setString(2, motif); // nom
+            ps.setString(3, motif); // prenom
+            ps.setString(4, motif); // telephone
+            ps.setString(5, motif); // telephoneNormalise
+            ps.setString(6, motif); // prenom nom
+            ps.setString(7, motif); // nom prenom
+
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) result.add(mapRow(rs));
             }
@@ -359,5 +382,45 @@ public class ParentDAO {
             System.err.println("Erreur rechercher parents : " + e.getMessage());
         }
         return result;
+    }
+
+    /** Recherche un parent par son numéro de téléphone normalisé. */
+    /** Recherche un parent par son numéro de téléphone normalisé. */
+    /** Recherche un parent par son numéro de téléphone normalisé (avec connexion externe). */
+    public Optional<Parent> findByTelephoneNormalise(String idEcole, String telephoneNormalise,
+                                                     Connection conn) throws SQLException {
+        if (idEcole == null || telephoneNormalise == null) return Optional.empty();
+        String sql = """
+            SELECT * FROM Parent
+            WHERE idEcole = ? AND telephoneNormalise = ? AND deleted_at IS NULL
+            LIMIT 1
+            """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idEcole);
+            ps.setString(2, telephoneNormalise);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
+    }
+    /** Recherche un parent par son nom et prénom exacts (insensible à la casse). */
+    public Optional<Parent> findByNomComplet(String idEcole, String nom, String prenom, Connection conn) throws SQLException {
+        if (idEcole == null || nom == null || prenom == null) return Optional.empty();
+        String sql = """
+            SELECT * FROM Parent
+            WHERE idEcole = ? AND LOWER(nom) = LOWER(?) AND LOWER(prenom) = LOWER(?) 
+              AND deleted_at IS NULL
+            LIMIT 1
+            """;
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idEcole);
+            ps.setString(2, nom.trim());
+            ps.setString(3, prenom.trim());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return Optional.of(mapRow(rs));
+            }
+        }
+        return Optional.empty();
     }
 }

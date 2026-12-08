@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
@@ -17,12 +18,13 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
+<?import javafx.scene.shape.Circle?>
 <StackPane prefHeight="750.0" prefWidth="1020.0" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.FicheEleveController">
 
     <VBox spacing="0" styleClass="fiche-page">
 
         <!-- ===== EN-TÊTE DE LA PAGE (BARRE SUPÉRIEURE) ===== -->
-        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 16 24; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
+        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
             <Button fx:id="btnRetour" style="-fx-background-color: transparent; -fx-cursor: hand;">
                 <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" styleClass="icon-orange" /></graphic>
             </Button>
@@ -46,6 +48,9 @@
                </graphic>
             </Button>
             </HBox>
+         <padding>
+            <Insets bottom="5.0" top="5.0" />
+         </padding>
         </HBox>
 
         <!-- ===== CONTENU DÉFILABLE ===== -->
@@ -57,11 +62,7 @@
                     <HBox alignment="CENTER_LEFT" spacing="20">
 
                         <!-- Avatar / Photo -->
-                        <StackPane style="-fx-min-width: 75; -fx-min-height: 75; -fx-max-width: 75; -fx-max-height: 75; -fx-background-radius: 12; -fx-background-color: #2A3B61;" styleClass="avatar-photo-clip">
-                            <ImageView fx:id="imgAvatar" fitHeight="75" fitWidth="75" preserveRatio="true" style="-fx-background-radius: 12;" />
-                            <!-- Fallback initiales si pas de photo -->
-                            <Label fx:id="lblAvatarInitials" style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;" text="AB" />
-                        </StackPane>
+                        <StackPane fx:id="avatarContainer" style="-fx-min-width: 90; -fx-min-height: 90; -fx-max-width: 90; -fx-max-height: 90;" />
 
                         <!-- Nom et Infos principales -->
                         <VBox spacing="4" HBox.hgrow="ALWAYS">
@@ -114,7 +115,7 @@
                     </columnConstraints>
 
                     <!-- COLONNE GAUCHE : Informations personnelles + Contacts parents -->
-                    <VBox spacing="20" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                    <VBox prefHeight="398.0" prefWidth="365.0" spacing="20" GridPane.columnIndex="0" GridPane.rowIndex="0">
 
                         <!-- Carte Informations personnelles -->
                         <VBox spacing="14" styleClass="input-container">
@@ -148,7 +149,8 @@
                         </VBox>
 
                         <!-- Carte Contacts parents -->
-                        <VBox spacing="14" styleClass="input-container">
+                        <!-- Carte Contacts parents -->
+                        <VBox prefHeight="179.0" prefWidth="378.0" spacing="14" styleClass="input-container">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <FontIcon iconLiteral="fth-users" iconSize="16" styleClass="icon-orange" />
                                 <Label styleClass="card-title" text="Contacts parents" />
@@ -158,9 +160,17 @@
                                 <Label fx:id="lblParentNom" styleClass="card-title" text="Benali Karim" />
                                 <Label fx:id="lblParentLien" styleClass="stat-label" text="Père · Ingénieur" />
                                 <HBox spacing="10" style="-fx-padding: 4 0 0 0;">
+                                    <!-- Appel téléphonique -->
                                     <Button fx:id="btnAppelerParent" styleClass="btn-icon-light" text="06 12 34 56 78">
                                         <graphic><FontIcon iconLiteral="fth-phone" iconSize="13" styleClass="icon-gray" /></graphic>
                                     </Button>
+
+                                    <!-- WhatsApp -->
+                                    <Button fx:id="btnWhatsappParent" styleClass="btn-icon-light" text="6 99 99 99 99">
+                                        <graphic><FontIcon iconLiteral="fab-whatsapp" iconSize="13" styleClass="icon-whatsapp" /></graphic>
+                                    </Button>
+
+                                    <!-- Email -->
                                     <Button fx:id="btnEmailParent" styleClass="btn-icon-light" text="Email">
                                         <graphic><FontIcon iconLiteral="fth-mail" iconSize="13" styleClass="icon-gray" /></graphic>
                                     </Button>

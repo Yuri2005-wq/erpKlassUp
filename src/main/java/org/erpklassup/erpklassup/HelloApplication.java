@@ -24,7 +24,7 @@ public class HelloApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-        Database.initializeDatabase();
+//        Database.initializeDatabase();
         Thread.setDefaultUncaughtExceptionHandler((thread, exception) -> {
             exception.printStackTrace();
             Platform.runLater(() ->

@@ -21,16 +21,9 @@ import java.util.logging.Logger;
 /**
  * Enregistrement transactionnel d'un dossier d'inscription : élève, santé, responsables,
  * liens élève-parent et inscription, en une seule transaction (tout ou rien).
- * <p>
- * Contrat sur les identifiants : un identifiant n'est jamais posé par l'appelant pour une nouvelle
- * entité. Il est {@code null} tant que l'entité n'existe pas en base ; le service l'attribue au
- * premier enregistrement. Les DAO incrémentent eux-mêmes la version lors d'un UPDATE : le service
- * ne la modifie pas. Si la transaction échoue, les identifiants posés sont restaurés pour que
- * l'assistant puisse réessayer sans état corrompu.
  */
 public class InscriptionTransactionService extends ServiceAsyncBase {
 
-    /** Valeur de l'ENUM Inscription.statut utilisée pour un dossier enregistré en brouillon. */
     public static final String STATUT_BROUILLON = "PRE_INSCRIT";
     public static final String STATUT_INSCRIT = "INSCRIT";
     public static final String STATUT_DOSSIER_INCOMPLET = "DOSSIER_INCOMPLET";
@@ -38,14 +31,6 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
     private static final Logger LOG = Logger.getLogger(InscriptionTransactionService.class.getName());
     private static final String MSG_CONFLIT = "le dossier a été modifié ou supprimé par un autre utilisateur.";
 
-    /**
-     * Situation d'un responsable vis-à-vis de la base.
-     * <ul>
-     *   <li>{@code LIEN_INCHANGE} : parent et lien déjà en base, rien à écrire ;</li>
-     *   <li>{@code PARENT_EXISTANT} : parent trouvé en base et non modifié ; seul le lien est écrit ;</li>
-     *   <li>{@code PARENT_SAISI} : parent créé ou modifié dans l'assistant ; il est écrit avec son lien.</li>
-     * </ul>
-     */
     public enum OrigineResponsable { LIEN_INCHANGE, PARENT_EXISTANT, PARENT_SAISI }
 
     public record Responsable(OrigineResponsable origine, Parent parent, ParentEleve lien) {
@@ -69,12 +54,14 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         }
 
         public DemandeInscription(Eleve eleve, boolean mettreAJourEleve,
-                                  List<Responsable> responsables, Inscription inscription, SanteEleve santeEleve) {
+                                  List<Responsable> responsables, Inscription inscription,
+                                  SanteEleve santeEleve) {
             this(eleve, mettreAJourEleve, responsables, inscription, false, List.of(), santeEleve);
         }
     }
 
-    public record ResultatInscription(String idEleve, String idInscription, String statut, List<String> avertissements) {}
+    public record ResultatInscription(String idEleve, String idInscription, String statut,
+                                      List<String> avertissements) {}
 
     @FunctionalInterface
     private interface TravailSql { void executer(Connection conn) throws SQLException; }
@@ -86,11 +73,13 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
     private final SanteEleveDAO santeEleveDAO;
 
     public InscriptionTransactionService() {
-        this(new EleveDAO(), new ParentDAO(), new ParentEleveDAO(), new InscriptionDAO(), new SanteEleveDAO());
+        this(new EleveDAO(), new ParentDAO(), new ParentEleveDAO(),
+                new InscriptionDAO(), new SanteEleveDAO());
     }
 
     public InscriptionTransactionService(EleveDAO eleveDAO, ParentDAO parentDAO,
-                                         ParentEleveDAO parentEleveDAO, InscriptionDAO inscriptionDAO,
+                                         ParentEleveDAO parentEleveDAO,
+                                         InscriptionDAO inscriptionDAO,
                                          SanteEleveDAO santeEleveDAO) {
         this.eleveDAO = eleveDAO;
         this.parentDAO = parentDAO;
@@ -103,11 +92,13 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
     // API PUBLIQUE
     // ============================================================
 
-    /** À appeler depuis un thread d'arrière-plan. */
-    public ResultatInscription sauvegarderBrouillon(DemandeInscription demande) { return traiter(demande, true); }
+    public ResultatInscription sauvegarderBrouillon(DemandeInscription demande) {
+        return traiter(demande, true);
+    }
 
-    /** À appeler depuis un thread d'arrière-plan. */
-    public ResultatInscription confirmer(DemandeInscription demande) { return traiter(demande, false); }
+    public ResultatInscription confirmer(DemandeInscription demande) {
+        return traiter(demande, false);
+    }
 
     public void sauvegarderBrouillonAsync(DemandeInscription demande,
                                           Consumer<ResultatInscription> onSucces,
@@ -133,15 +124,21 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         normaliser(demande);
 
         List<String> avertissements = new ArrayList<>();
-        if (brouillon) validerBrouillon(demande);
-        else validerConfirmation(demande, avertissements);
+        if (brouillon) {
+            validerBrouillon(demande);
+        } else {
+            validerConfirmation(demande, avertissements);
+        }
 
         controlerUnicites(demande);
 
         final Eleve eleve = demande.eleve();
-        final Inscription inscription = inscriptionPersistable(demande.inscription()) ? demande.inscription() : null;
+        final Inscription inscription = inscriptionPersistable(demande.inscription())
+                ? demande.inscription() : null;
         final boolean dossierComplet = !brouillon && avertissements.isEmpty();
-        final String statut = brouillon ? STATUT_BROUILLON : (dossierComplet ? STATUT_INSCRIT : STATUT_DOSSIER_INCOMPLET);
+        final String statut = brouillon
+                ? STATUT_BROUILLON
+                : (dossierComplet ? STATUT_INSCRIT : STATUT_DOSSIER_INCOMPLET);
 
         if (inscription != null) {
             inscription.setPiecesManquantes(demande.piecesManquantes().isEmpty()
@@ -178,7 +175,7 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         try (Connection conn = Database.getConnexion()) {
             boolean autoCommitInitial = conn.getAutoCommit();
             conn.setAutoCommit(false);
-            boolean terminee = false; // commit ou rollback réussi
+            boolean terminee = false;
             try {
                 travail.executer(conn);
                 conn.commit();
@@ -187,14 +184,11 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
                 terminee = annuler(conn, e);
                 throw e;
             } finally {
-                // Ne jamais repasser en auto-commit avant commit/rollback : cela validerait
-                // silencieusement une transaction en cours (spécification JDBC).
                 if (terminee) reinitialiserAutoCommit(conn, autoCommitInitial);
             }
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new IllegalStateException(
-                    "Enregistrement refusé par la base : " + e.getMessage()
-                            + " (matricule, numéro d'inscription, lien en double ou contrainte non respectée).", e);
+                    "Enregistrement refusé par la base : " + e.getMessage(), e);
         } catch (SQLException e) {
             throw new IllegalStateException("Impossible d'enregistrer le dossier : " + e.getMessage(), e);
         }
@@ -220,10 +214,11 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
     }
 
     // ============================================================
-    // PERSISTANCE (appelée dans la transaction)
+    // PERSISTANCE
     // ============================================================
 
-    private void persisterEleve(DemandeInscription demande, Connection conn, Restaurations restaurations) throws SQLException {
+    private void persisterEleve(DemandeInscription demande, Connection conn,
+                                Restaurations restaurations) throws SQLException {
         final Eleve e = demande.eleve();
         if (estVide(e.getIdEleve())) {
             e.setIdEleve(UUID.randomUUID().toString());
@@ -233,12 +228,12 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         } else if (demande.mettreAJourEleve()) {
             final Long avant = e.getVersion();
             if (avant != null) restaurations.ajouter(() -> e.setVersion(avant));
-            // EleveDAO.update incrémente déjà la version de l'objet.
             exiger(eleveDAO.update(e, conn), "Échec de la mise à jour de l'élève : " + MSG_CONFLIT);
         }
     }
 
-    private void persisterSante(DemandeInscription demande, Connection conn, Restaurations restaurations) throws SQLException {
+    private void persisterSante(DemandeInscription demande, Connection conn,
+                                Restaurations restaurations) throws SQLException {
         final SanteEleve sante = demande.santeEleve();
         if (sante == null) return;
 
@@ -248,7 +243,6 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         sante.setUrgenceNom(nettoyer(sante.getUrgenceNom()));
         sante.setUrgenceTelephone(nettoyer(sante.getUrgenceTelephone()));
 
-        // Formulaire vide : on n'écrit rien (et on n'écrase pas un dossier santé existant).
         if (estVide(sante.getGroupeSanguin()) && estVide(sante.getAllergies())
                 && estVide(sante.getMaladiesChroniques()) && estVide(sante.getUrgenceNom())
                 && estVide(sante.getUrgenceTelephone())) {
@@ -259,7 +253,8 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         sante.setIdEcole(eleve.getIdEcole());
         sante.setIdEleve(eleve.getIdEleve());
 
-        Optional<SanteEleve> existante = santeEleveDAO.findByEleve(eleve.getIdEcole(), eleve.getIdEleve(), conn);
+        Optional<SanteEleve> existante = santeEleveDAO.findByEleve(
+                eleve.getIdEcole(), eleve.getIdEleve(), conn);
         final String idAvant = sante.getIdSante();
         restaurations.ajouter(() -> sante.setIdSante(idAvant));
         if (existante.isPresent()) {
@@ -272,19 +267,19 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         }
     }
 
-    private void persisterResponsables(DemandeInscription demande, Connection conn, Restaurations restaurations) throws SQLException {
+    private void persisterResponsables(DemandeInscription demande, Connection conn,
+                                       Restaurations restaurations) throws SQLException {
         final Eleve eleve = demande.eleve();
-
-        // Les liens qui retirent un rôle (principal, payeur) passent avant ceux qui le prennent :
-        // les index d'unicité (un seul principal / payeur actif par élève) restent respectés.
         List<Responsable> ordre = new ArrayList<>(demande.responsables());
-        ordre.sort(Comparator.comparing(r -> r.lien().isEstContactPrincipal() || r.lien().isEstResponsableFinancier()));
+        ordre.sort(Comparator.comparing(r -> r.lien().isEstContactPrincipal()
+                || r.lien().isEstResponsableFinancier()));
 
         for (Responsable r : ordre) {
             if (r.origine() == OrigineResponsable.LIEN_INCHANGE) continue;
 
-            final Parent parent = r.parent();
+            Parent parent = r.parent();
             if (r.origine() == OrigineResponsable.PARENT_SAISI) {
+                parent = resoudreParent(parent, conn);
                 persisterParent(parent, conn, restaurations);
             } else if (estVide(parent.getIdParent())) {
                 throw new IllegalArgumentException("Un parent existant doit avoir un identifiant.");
@@ -298,32 +293,82 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
             if (estVide(lien.getIdParentEleve())) {
                 lien.setIdParentEleve(UUID.randomUUID().toString());
                 restaurations.ajouter(() -> lien.setIdParentEleve(null));
-                exiger(parentEleveDAO.create(lien, conn), "Échec de la création du lien parent-élève.");
+                exiger(parentEleveDAO.create(lien, conn),
+                        "Échec de la création du lien parent-élève.");
                 lien.setVersion(1L);
             } else {
                 final Long avant = lien.getVersion();
                 if (avant != null) restaurations.ajouter(() -> lien.setVersion(avant));
-                exiger(parentEleveDAO.update(lien, conn), "Échec de la mise à jour du lien parent-élève : " + MSG_CONFLIT);
+                exiger(parentEleveDAO.update(lien, conn),
+                        "Échec de la mise à jour du lien parent-élève : " + MSG_CONFLIT);
             }
         }
     }
 
-    private void persisterParent(Parent parent, Connection conn, Restaurations restaurations) throws SQLException {
+    private Parent resoudreParent(Parent parent, Connection conn) throws SQLException {
+        if (!estVide(parent.getIdParent())) {
+            return parent;
+        }
+        if (!estVide(parent.getTelephoneNormalise())) {
+            Optional<Parent> existantTel = parentDAO.findByTelephoneNormalise(
+                    parent.getIdEcole(), parent.getTelephoneNormalise(), conn);
+            if (existantTel.isPresent()) {
+                return fusionnerParent(existantTel.get(), parent);
+            }
+        }
+        if (!estVide(parent.getNom()) && !estVide(parent.getPrenom())) {
+            Optional<Parent> existantNom = parentDAO.findByNomComplet(
+                    parent.getIdEcole(), parent.getNom(), parent.getPrenom(), conn);
+            if (existantNom.isPresent()) {
+                return fusionnerParent(existantNom.get(), parent);
+            }
+        }
+        if (estVide(parent.getTelephone())) {
+            throw new IllegalArgumentException(
+                    "Le téléphone du responsable " + parent.getNom()
+                            + " est obligatoire pour un nouveau parent.");
+        }
+        parent.setIdParent(UUID.randomUUID().toString());
+        return parent;
+    }
+
+    private Parent fusionnerParent(Parent existant, Parent saisi) {
+        existant.setNom(saisi.getNom());
+        existant.setPrenom(saisi.getPrenom());
+        if (!estVide(saisi.getWhatsapp())) existant.setWhatsapp(saisi.getWhatsapp());
+        if (!estVide(saisi.getProfession())) existant.setProfession(saisi.getProfession());
+        if (!estVide(saisi.getEmail())) existant.setEmail(saisi.getEmail());
+        if (!estVide(saisi.getAdresse())) existant.setAdresse(saisi.getAdresse());
+        if (!estVide(saisi.getTelephone())) existant.setTelephone(saisi.getTelephone());
+        if (!estVide(saisi.getTelephoneNormalise())) existant.setTelephoneNormalise(saisi.getTelephoneNormalise());
+        return existant;
+    }
+
+    private void persisterParent(Parent parent, Connection conn,
+                                 Restaurations restaurations) throws SQLException {
         if (estVide(parent.getIdParent())) {
             parent.setIdParent(UUID.randomUUID().toString());
+            restaurations.ajouter(() -> parent.setIdParent(null));
+            exiger(parentDAO.create(parent, conn), "Échec de la création du parent.");
+            parent.setVersion(1L);
+            return;
+        }
+        Optional<Parent> existant = parentDAO.findById(parent.getIdParent(), conn);
+        if (existant.isEmpty()) {
             restaurations.ajouter(() -> parent.setIdParent(null));
             exiger(parentDAO.create(parent, conn), "Échec de la création du parent.");
             parent.setVersion(1L);
         } else {
             final Long avant = parent.getVersion();
             if (avant != null) restaurations.ajouter(() -> parent.setVersion(avant));
-            // ParentDAO.update incrémente déjà la version de l'objet.
-            exiger(parentDAO.update(parent, conn), "Échec de la mise à jour du parent : " + MSG_CONFLIT);
+            exiger(parentDAO.update(parent, conn),
+                    "Échec de la mise à jour du parent : " + MSG_CONFLIT);
         }
     }
 
-    private void persisterInscription(Inscription ins, Eleve eleve, String statut, boolean dossierComplet,
-                                      Connection conn, Restaurations restaurations) throws SQLException {
+    private void persisterInscription(Inscription ins, Eleve eleve, String statut,
+                                      boolean dossierComplet, Connection conn,
+                                      Restaurations restaurations) throws SQLException {
         ins.setIdEleve(eleve.getIdEleve());
         ins.setIdEcole(eleve.getIdEcole());
         ins.setStatut(statut);
@@ -337,8 +382,8 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         } else {
             final Long avant = ins.getVersion();
             if (avant != null) restaurations.ajouter(() -> ins.setVersion(avant));
-            // InscriptionDAO.update incrémente déjà la version de l'objet.
-            exiger(inscriptionDAO.update(ins, conn), "Échec de la mise à jour de l'inscription : " + MSG_CONFLIT);
+            exiger(inscriptionDAO.update(ins, conn),
+                    "Échec de la mise à jour de l'inscription : " + MSG_CONFLIT);
         }
     }
 
@@ -367,20 +412,12 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
             if (estVide(p.getIdParent())) p.setEstActif(true);
         }
 
-        // Nouvel élève sans contact principal : le premier responsable le devient, sinon la liste
-        // des élèves (qui lit le contact principal) n'afficherait aucun tuteur.
         if (estVide(e.getIdEleve()) && !demande.responsables().isEmpty()
                 && demande.responsables().stream().noneMatch(r -> r.lien().isEstContactPrincipal())) {
             demande.responsables().get(0).lien().setEstContactPrincipal(true);
         }
     }
 
-    /**
-     * Normalise un numéro au format +237XXXXXXXXX (9 chiffres, préfixe 6 ou 2).
-     * Les numéros internationaux hors Cameroun (8 à 15 chiffres) sont conservés avec leur indicatif.
-     *
-     * @return le numéro normalisé, ou {@code null} s'il est vide ou invalide
-     */
     public static String normaliserTelephone(String brut) {
         if (brut == null) return null;
         String s = brut.replaceAll("[\\s.\\-()]", "");
@@ -402,7 +439,6 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
     // VALIDATION
     // ============================================================
 
-    /** Minimum pour enregistrer un brouillon : de quoi identifier le dossier (Eleve.sexe est NOT NULL en base). */
     private void validerBrouillon(DemandeInscription demande) {
         Eleve e = demande.eleve();
         exigerTexte(e.getIdEcole(), "L'école est obligatoire.");
@@ -415,16 +451,12 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
             if (r.origine() == OrigineResponsable.PARENT_SAISI) {
                 exigerTexte(r.parent().getNom(), "Le nom du responsable est obligatoire.");
             }
-            exigerTexte(r.lien().getLienParente(), "Le lien de parenté est obligatoire pour chaque responsable.");
+            exigerTexte(r.lien().getLienParente(),
+                    "Le lien de parenté est obligatoire pour chaque responsable.");
         }
         verifierRolesUniques(demande.responsables());
     }
 
-    /**
-     * Confirmation : identité complète, classe renseignée (contrainte chk_insc_classe_si_inscrit),
-     * au moins un responsable joignable. L'absence de responsable légal ou de contact d'urgence ne
-     * bloque pas : elle produit un avertissement et le statut {@value #STATUT_DOSSIER_INCOMPLET}.
-     */
     private void validerConfirmation(DemandeInscription demande, List<String> avertissements) {
         validerBrouillon(demande);
 
@@ -447,19 +479,16 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         boolean joignable = false;
         boolean legal = false;
         boolean urgence = false;
+
         for (Responsable r : demande.responsables()) {
             Parent p = r.parent();
             if (r.origine() == OrigineResponsable.PARENT_SAISI) {
-                // Le prénom n'est exigé que pour un nouveau parent (il est facultatif en base).
                 if (estVide(p.getIdParent())) {
                     exigerTexte(p.getPrenom(), "Le prénom du responsable est obligatoire.");
                 }
-                exigerTexte(p.getTelephone(), "Le téléphone du responsable est obligatoire.");
-                if (p.getTelephoneNormalise() == null) {
-                    throw new IllegalArgumentException(
-                            "Le téléphone de " + p.getNom() + " est invalide (format attendu : 6XXXXXXXX).");
+                if (!estVide(p.getTelephone())) {
+                    joignable = true;
                 }
-                joignable = true;
             } else if (!estVide(p.getTelephone())) {
                 joignable = true;
             }
@@ -483,7 +512,6 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         if (payeurs > 1) throw new IllegalArgumentException("Un seul payeur principal est autorisé par élève.");
     }
 
-    /** Contrôles de lecture exécutés avant la transaction ; les index uniques de la base restent le filet final. */
     private void controlerUnicites(DemandeInscription demande) {
         Eleve e = demande.eleve();
         String idExclu = estVide(e.getIdEleve()) ? null : e.getIdEleve();
@@ -542,21 +570,12 @@ public class InscriptionTransactionService extends ServiceAsyncBase {
         return s.isEmpty() ? null : s;
     }
 
-    /** Annule, en ordre inverse, les identifiants et versions posés pendant une transaction échouée. */
     private static final class Restaurations {
         private final Deque<Runnable> actions = new ArrayDeque<>();
-
-        void ajouter(Runnable action) {
-            actions.push(action);
-        }
-
+        void ajouter(Runnable action) { actions.push(action); }
         void restaurer() {
             while (!actions.isEmpty()) {
-                try {
-                    actions.pop().run();
-                } catch (RuntimeException ignore) {
-                    // la restauration ne doit jamais masquer l'erreur d'origine
-                }
+                try { actions.pop().run(); } catch (RuntimeException ignore) {}
             }
         }
     }

@@ -79,9 +79,8 @@ public class ElevesController implements Initializable, VueDisposable {
     @FXML private TableColumn<EleveLigne, EleveLigne> colContact;
     @FXML private TableColumn<EleveLigne, String> colDossier;
     @FXML private TableColumn<EleveLigne, EleveLigne> colStatut;
-    @FXML private Label footerInfoEleves;
-    @FXML private Pagination pagination;
-
+    @FXML private Label footerInfoGlobal; // ✅ Nouveau champ global
+    @FXML private Pagination pagination;  // ✅ Pagination globale
     /* ============================================================
        SERVICES & ÉTAT
        ============================================================ */
@@ -110,36 +109,45 @@ public class ElevesController implements Initializable, VueDisposable {
         tableEleves.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
         idEcoleCourante = SessionManager.getInstance().getIdEcoleCourante();
 
-        // 1. Initialisation du contrôleur de pagination
+        // 1. ✅ INITIALISATION DU PAGINATION CONTROLLER EN PREMIER
         paginationController = new PaginationController<>(
                 TAILLE_PAGE,
                 this::chargerPageEleves,
                 EleveLigne::idEleve,
                 err -> Platform.runLater(() -> {
-                    err.printStackTrace(); // Affiche l'erreur dans la console
+                    err.printStackTrace();
                     ToastNotification.erreur(getStage(), "Erreur chargement : " + err.getMessage());
                     tableEleves.setPlaceholder(new Label("Erreur : " + err.getMessage()));
                 }),
                 (page, estRefresh) -> Platform.runLater(() -> {
                     tableEleves.setPlaceholder(new Label("Aucun élève trouvé."));
-                    footerInfoEleves.setText(page.total() + " élève(s) — page " + page.page() + "/" + Math.max(1, paginationController.getTotalPages()));
+
+                    // Mise à jour du texte dans les DEUX vues
+                    String info = page.total() + " élève(s)-page " + page.page() + "/" + Math.max(1, paginationController.getTotalPages());
+                    if (footerInfoGlobal != null) {
+                        footerInfoGlobal.setText(info);
+                    }
+
                     mettreAJourStatistiques(page);
                     if (pagination != null) pagination.setPageCount(Math.max(1, paginationController.getTotalPages()));
                 })
         );
 
-        // 2. Initialisation du Kanban (grille fluide)
+        // 2. ✅ LIER LA TABLE À LA LISTE PAGINÉE (PaginationController est maintenant créé)
+        tableEleves.setItems(paginationController.getElementsPage());
+
+        // 3. Initialisation du Kanban
         kanban = new KanbanFlowPane<>(this::creerCarteEleveMaquette);
         kanban.setItems(paginationController.getElementsPage());
         cartesPane.getChildren().setAll(kanban);
         VBox.setVgrow(kanban, Priority.ALWAYS);
 
-        // 3. Pagination UI
+        // 4. Pagination UI
         if (pagination != null) {
             pagination.currentPageIndexProperty().addListener((obs, o, n) -> paginationController.allerPage(n.intValue() + 1));
         }
 
-        // 4. Configuration des composants
+        // 5. Configuration des composants
         configurerFiltres();
         configurerTable();
         configurerRecherche();
@@ -159,9 +167,9 @@ public class ElevesController implements Initializable, VueDisposable {
 
         RechercheUtil.configurer(searchEleveField, clearSearchEleve, paginationController::reset);
 
-        // 5. Chargement initial des données
-        chargerFiltresReferentiels(); // Charge les ComboBox
-        paginationController.allerPage(1); // Charge la table
+        // 6. Chargement initial des données
+        chargerFiltresReferentiels();
+        paginationController.allerPage(1);
         demarrerRafraichissementAuto();
     }
 
@@ -182,7 +190,7 @@ public class ElevesController implements Initializable, VueDisposable {
         anneeService.listerAnneesAsync(idEcoleCourante, annees -> Platform.runLater(() -> {
             try {
                 ObservableList<AnneeScolaire> items = FXCollections.observableArrayList();
-                items.add(null); // Option "Toutes les années"
+                items.add(null);
                 if (annees != null) items.addAll(annees);
 
                 filtreAnneeCombo.setItems(items);
@@ -193,22 +201,13 @@ public class ElevesController implements Initializable, VueDisposable {
                     }
                 });
                 filtreAnneeCombo.setButtonCell(filtreAnneeCombo.getCellFactory().call(null));
-
-                // Optionnel : Sélectionner l'année courante par défaut
-                // Décommenter si tu veux filtrer par défaut sur l'année courante
-                /*
-                anneeService.chargerCouranteAsync(idEcoleCourante, opt -> Platform.runLater(() -> {
-                    opt.ifPresent(annee -> filtreAnneeCombo.getSelectionModel().select(annee));
-                }), err -> {});
-                */
-
             } catch (Exception e) {
                 System.err.println("Erreur initialisation années : " + e.getMessage());
                 e.printStackTrace();
             }
         }), err -> System.err.println("Erreur années : " + err.getMessage()));
 
-        // --- 2. Niveaux (CORRECTION DU NOM DE LA MÉTHODE) ---
+        // --- 2. Niveaux ---
         academiqueService.listerNiveauxParEcoleAsync(idEcoleCourante, niveaux -> Platform.runLater(() -> {
             try {
                 ObservableList<Niveau> items = FXCollections.observableArrayList();
@@ -242,11 +241,10 @@ public class ElevesController implements Initializable, VueDisposable {
                 classes -> Platform.runLater(() -> {
                     try {
                         ObservableList<Classe> items = FXCollections.observableArrayList();
-                        items.add(null); // "Toutes les classes"
+                        items.add(null);
 
                         if (classes != null) {
                             if (idAnnee != null) {
-                                // Ne garder que les classes de l'année sélectionnée
                                 classes.stream()
                                         .filter(c -> idAnnee.equals(c.getIdAnnee()))
                                         .forEach(items::add);
@@ -277,7 +275,6 @@ public class ElevesController implements Initializable, VueDisposable {
        CONFIGURATION DES FILTRES
        ============================================================ */
     private void configurerFiltres() {
-        // Statuts
         ObservableList<StatutEleve> statuts = FXCollections.observableArrayList();
         statuts.add(null);
         statuts.addAll(StatutEleve.values());
@@ -305,7 +302,6 @@ public class ElevesController implements Initializable, VueDisposable {
        LOADER DE PAGE (Connecté aux Filtres)
        ============================================================ */
     private PaginationController.Page<EleveLigne> chargerPageEleves(int page, int taille) {
-        // Sécurité : on récupère les valeurs avec précaution
         AnneeScolaire annee = filtreAnneeCombo != null ? filtreAnneeCombo.getSelectionModel().getSelectedItem() : null;
         Niveau niveau = filtreNiveauCombo != null ? filtreNiveauCombo.getSelectionModel().getSelectedItem() : null;
         Classe classe = filtreClasseCombo != null ? filtreClasseCombo.getSelectionModel().getSelectedItem() : null;
@@ -331,7 +327,7 @@ public class ElevesController implements Initializable, VueDisposable {
         } catch (Exception e) {
             System.err.println("Erreur SQL lors de la recherche : " + e.getMessage());
             e.printStackTrace();
-            throw e; // Remonte l'erreur pour qu'elle s'affiche dans l'UI
+            throw e;
         }
     }
 
@@ -376,21 +372,33 @@ public class ElevesController implements Initializable, VueDisposable {
             @Override protected void updateItem(EleveLigne e, boolean empty) {
                 super.updateItem(e, empty);
                 if (empty || e == null) { setGraphic(null); return; }
+
                 HBox box = new HBox(10);
                 box.setAlignment(Pos.CENTER_LEFT);
                 Node avatar = AvatarUtil.creer(e.photoPath(), e.nom(), e.prenom(), e.idEleve(), e.statusEleve());
+
                 VBox texte = new VBox(2);
                 Label lblNom = new Label(e.nomCompletAffiche());
                 lblNom.setStyle("-fx-font-weight: bold; -fx-text-fill: #1E293B;");
-                Label lblEmail = new Label(e.email() != null ? e.email() : "—");
-                lblEmail.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
-                texte.getChildren().addAll(lblNom, lblEmail);
+
+                // ✅ Calcul de l'âge
+                String ageTexte = "Âge inconnu";
+                if (e.dateNaissance() != null) {
+                    int age = java.time.Period.between(e.dateNaissance(), java.time.LocalDate.now()).getYears();
+                    ageTexte = age + " ans";
+                }
+
+                // ✅ On affiche l'âge et l'adresse du parent
+                Label lblAge = new Label(ageTexte + (e.email() != null && !e.email().isBlank() ? " · " + e.email() : ""));
+                lblAge.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
+
+                texte.getChildren().addAll(lblNom, lblAge);
                 box.getChildren().addAll(avatar, texte);
                 setGraphic(box);
             }
         });
 
-        colMatricule.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().matricule() != null ? d.getValue().matricule() : "—"));
+        colMatricule.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().matricule() != null ? d.getValue().matricule() : "-"));
         colClasse.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().nomClasse() != null ? d.getValue().nomClasse() : "Non inscrit"));
         colType.setCellValueFactory(d -> new SimpleStringProperty("Normal"));
         colDossier.setCellValueFactory(d -> new SimpleStringProperty("Complet"));
@@ -401,7 +409,7 @@ public class ElevesController implements Initializable, VueDisposable {
                 super.updateItem(e, empty);
                 if (empty || e == null) { setGraphic(null); return; }
                 VBox v = new VBox(2);
-                Label nom = new Label(e.nomTuteur() != null ? e.nomTuteur() : "—");
+                Label nom = new Label(e.nomTuteur() != null ? e.nomTuteur() : "-");
                 nom.setStyle("-fx-text-fill: #1E293B; -fx-font-weight: bold; -fx-font-size: 12px;");
                 Label tel = new Label(e.telephoneTuteur() != null ? e.telephoneTuteur() : "");
                 tel.setStyle("-fx-text-fill: #64748B; -fx-font-size: 11px;");
@@ -415,7 +423,9 @@ public class ElevesController implements Initializable, VueDisposable {
             @Override protected void updateItem(EleveLigne e, boolean empty) {
                 super.updateItem(e, empty);
                 if (empty || e == null) { setGraphic(null); return; }
-                setGraphic(new Label(e.telephoneEleve() != null ? e.telephoneEleve() : "—"));
+                // ✅ On affiche le contact du parent
+                String contact = e.telephoneEleve() != null ? e.telephoneEleve() : "-";
+                setGraphic(new Label(contact));
             }
         });
 
@@ -639,14 +649,14 @@ public class ElevesController implements Initializable, VueDisposable {
         VBox tuteurBox = new VBox(1);
         Label lblTuteurTitle = new Label("Tuteur");
         lblTuteurTitle.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;");
-        Label lblTuteurVal = new Label(e.nomTuteur() != null ? e.nomTuteur() : "—");
+        Label lblTuteurVal = new Label(e.nomTuteur() != null ? e.nomTuteur() : "-");
         lblTuteurVal.setStyle("-fx-text-fill: #334155; -fx-font-size: 11.5px; -fx-font-weight: bold;");
         tuteurBox.getChildren().addAll(lblTuteurTitle, lblTuteurVal);
 
         VBox dateBox = new VBox(1);
         Label lblDateTitle = new Label("Naissance");
         lblDateTitle.setStyle("-fx-text-fill: #94A3B8; -fx-font-size: 10px;");
-        Label lblDateVal = new Label(e.dateNaissance() != null ? e.dateNaissance().toString() : "—");
+        Label lblDateVal = new Label(e.dateNaissance() != null ? e.dateNaissance().toString() : "-");
         lblDateVal.setStyle("-fx-text-fill: #334155; -fx-font-size: 11.5px; -fx-font-weight: bold;");
         dateBox.getChildren().addAll(lblDateTitle, lblDateVal);
 
@@ -657,7 +667,7 @@ public class ElevesController implements Initializable, VueDisposable {
         footer.setAlignment(Pos.CENTER_LEFT);
         footer.setStyle("-fx-padding: 6 0 0 0;");
 
-        Label matriculeBadge = new Label(e.matricule() != null ? e.matricule() : "—");
+        Label matriculeBadge = new Label(e.matricule() != null ? e.matricule() : "-");
         matriculeBadge.setStyle("-fx-background-color: #F1F5F9; -fx-text-fill: #475569; -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-padding: 2 6; -fx-background-radius: 4;");
 
         Region spacer = new Region();
