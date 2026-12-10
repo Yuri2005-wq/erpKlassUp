@@ -11,6 +11,7 @@ import javafx.scene.Cursor;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
@@ -70,6 +71,30 @@ public class HelloController implements Initializable {
     @FXML private FontIcon chevronNotes;
     @FXML private FontIcon chevronPaiement;
     @FXML private FontIcon chevronSettings;
+    // ===== 4. FINANCES ET CAISSE =====
+    @FXML private Button btnGuichet;
+    @FXML private Button btnDashboardFinance;
+
+    @FXML private Button btnFacturation;
+    @FXML private Button btnCaisse;
+    @FXML private Button btnRecouvrement;
+    @FXML private Button btnParamFinance;
+    @FXML private Button btnEtatsFinance;
+
+    @FXML private VBox sousMenuFacturation;
+    @FXML private VBox sousMenuCaisse;
+    @FXML private VBox sousMenuRecouvrement;
+    @FXML private VBox sousMenuParamFinance;
+    @FXML private VBox sousMenuEtatsFinance;
+
+    @FXML private FontIcon chevronFacturation;
+    @FXML private FontIcon chevronCaisse;
+    @FXML private FontIcon chevronRecouvrement;
+    @FXML private FontIcon chevronParamFinance;
+    @FXML private FontIcon chevronEtatsFinance;
+
+    @FXML private Region dotCaisseOuverte;
+    @FXML private Label badgeImpayes;
 
     /* ============================================================
        SERVICES
@@ -277,11 +302,15 @@ public class HelloController implements Initializable {
         FontIcon chevron = null;
 
         switch (buttonId) {
-            case "btnStudents"  -> { sousMenu = sousMenuStudents;  chevron = chevronStudents; }
-            case "btnPresences" -> { sousMenu = sousMenuPresences; chevron = chevronPresences; }
-            case "btnNotes"     -> { sousMenu = sousMenuNotes;     chevron = chevronNotes; }
-            case "btnPaiement"  -> { sousMenu = sousMenuPaiement;  chevron = chevronPaiement; }
-            case "btnSettings"  -> { sousMenu = sousMenuSettings;  chevron = chevronSettings; }
+            case "btnStudents"       -> { sousMenu = sousMenuStudents;      chevron = chevronStudents; }
+            case "btnPresences"      -> { sousMenu = sousMenuPresences;     chevron = chevronPresences; }
+            case "btnNotes"          -> { sousMenu = sousMenuNotes;         chevron = chevronNotes; }
+            case "btnFacturation"    -> { sousMenu = sousMenuFacturation;   chevron = chevronFacturation; }
+            case "btnCaisse"         -> { sousMenu = sousMenuCaisse;        chevron = chevronCaisse; }
+            case "btnRecouvrement"   -> { sousMenu = sousMenuRecouvrement;  chevron = chevronRecouvrement; }
+            case "btnParamFinance"   -> { sousMenu = sousMenuParamFinance;  chevron = chevronParamFinance; }
+            case "btnEtatsFinance"   -> { sousMenu = sousMenuEtatsFinance;  chevron = chevronEtatsFinance; }
+            case "btnSettings"       -> { sousMenu = sousMenuSettings;      chevron = chevronSettings; }
         }
 
         if (sousMenu != null && chevron != null) {
@@ -349,51 +378,51 @@ public class HelloController implements Initializable {
         timeline.play();
     }
 
+    private static final String[] SOUS_MENU_IDS = {
+            "btnStudents", "btnPresences", "btnNotes",
+            "btnFacturation", "btnCaisse", "btnRecouvrement",
+            "btnParamFinance", "btnEtatsFinance", "btnSettings"
+    };
+
     private void saveSousMenusState() {
-        prefs.putBoolean("sousMenuStudents",  sousMenusState.getOrDefault("btnStudents",  false));
-        prefs.putBoolean("sousMenuPresences", sousMenusState.getOrDefault("btnPresences", false));
-        prefs.putBoolean("sousMenuNotes",     sousMenusState.getOrDefault("btnNotes",     false));
-        prefs.putBoolean("sousMenuPaiement",  sousMenusState.getOrDefault("btnPaiement",  false));
-        prefs.putBoolean("sousMenuSettings",  sousMenusState.getOrDefault("btnSettings",  false));
+        for (String id : SOUS_MENU_IDS) {
+            prefs.putBoolean("sousMenu_" + id, sousMenusState.getOrDefault(id, false));
+        }
     }
 
     private void loadSousMenusState() {
-        boolean studentsOpen  = prefs.getBoolean("sousMenuStudents",  false);
-        boolean presencesOpen = prefs.getBoolean("sousMenuPresences", false);
-        boolean notesOpen     = prefs.getBoolean("sousMenuNotes",     false);
-        boolean paiementOpen  = prefs.getBoolean("sousMenuPaiement",  false);
-        boolean settingsOpen  = prefs.getBoolean("sousMenuSettings",  false);   // ✅ Corrigé
+        Map<String, VBox>      menus    = Map.of(
+                "btnStudents",     sousMenuStudents,
+                "btnPresences",    sousMenuPresences,
+                "btnNotes",        sousMenuNotes,
+                "btnFacturation",  sousMenuFacturation,
+                "btnCaisse",       sousMenuCaisse,
+                "btnRecouvrement", sousMenuRecouvrement,
+                "btnParamFinance", sousMenuParamFinance,
+                "btnEtatsFinance", sousMenuEtatsFinance,
+                "btnSettings",     sousMenuSettings
+        );
+        Map<String, FontIcon>  chevrons = Map.of(
+                "btnStudents",     chevronStudents,
+                "btnPresences",    chevronPresences,
+                "btnNotes",        chevronNotes,
+                "btnFacturation",  chevronFacturation,
+                "btnCaisse",       chevronCaisse,
+                "btnRecouvrement", chevronRecouvrement,
+                "btnParamFinance", chevronParamFinance,
+                "btnEtatsFinance", chevronEtatsFinance,
+                "btnSettings",     chevronSettings
+        );
 
-        sousMenusState.put("btnStudents",  studentsOpen);
-        sousMenusState.put("btnPresences", presencesOpen);
-        sousMenusState.put("btnNotes",     notesOpen);
-        sousMenusState.put("btnPaiement",  paiementOpen);
-        sousMenusState.put("btnSettings",  settingsOpen);
-
-        if (studentsOpen) {
-            sousMenuStudents.setVisible(true);
-            sousMenuStudents.setManaged(true);
-            chevronStudents.setRotate(180);
-        }
-        if (presencesOpen) {
-            sousMenuPresences.setVisible(true);
-            sousMenuPresences.setManaged(true);
-            chevronPresences.setRotate(180);
-        }
-        if (notesOpen) {
-            sousMenuNotes.setVisible(true);
-            sousMenuNotes.setManaged(true);
-            chevronNotes.setRotate(180);
-        }
-        if (paiementOpen) {
-            sousMenuPaiement.setVisible(true);
-            sousMenuPaiement.setManaged(true);
-            chevronPaiement.setRotate(180);
-        }
-        if (settingsOpen) {
-            sousMenuSettings.setVisible(true);
-            sousMenuSettings.setManaged(true);
-            chevronSettings.setRotate(180);   // ✅ Corrigé : chevron, pas VBox
+        for (String id : SOUS_MENU_IDS) {
+            boolean open = prefs.getBoolean("sousMenu_" + id, false);
+            sousMenusState.put(id, open);
+            if (open) {
+                VBox v = menus.get(id);
+                FontIcon c = chevrons.get(id);
+                if (v != null) { v.setVisible(true); v.setManaged(true); }
+                if (c != null) { c.setRotate(180); }
+            }
         }
     }
 
@@ -412,15 +441,49 @@ public class HelloController implements Initializable {
     @FXML void handleSaisieNotes(ActionEvent e)         { loadPage("/org/erpklassup/erpklassup/view/saisie-notes.fxml",        btnNotes); }
     @FXML void handleBulletins(ActionEvent e)           { loadPage("/org/erpklassup/erpklassup/view/bulletins.fxml",           btnNotes); }
     @FXML void handleExamens(ActionEvent e)             { loadPage("/org/erpklassup/erpklassup/view/examens.fxml",             btnNotes); }
-    @FXML void handleGuichet(ActionEvent e)             { loadPage("/org/erpklassup/erpklassup/view/guichet-paiements.fxml",    btnPaiement); }
-    @FXML void handleFraisInscription(ActionEvent e)    { loadPage("/org/erpklassup/erpklassup/view/frais-inscription.fxml",   btnPaiement); }
-    @FXML void handleRecouvrement(ActionEvent e)        { loadPage("/org/erpklassup/erpklassup/view/recouvrements.fxml",       btnPaiement); }
-    @FXML void handleFactures(ActionEvent e)            { loadPage("/org/erpklassup/erpklassup/view/factures.fxml",            btnPaiement); }
-    @FXML void handleComptabilite(ActionEvent e)        { loadPage("/org/erpklassup/erpklassup/view/comptabilite.fxml",        btnComptabilite); }
     @FXML void handlePersonnel(ActionEvent e)           { loadPage("/org/erpklassup/erpklassup/view/GRH/TabRH.fxml",           btnPersonnel, "Ressources Humaines"); }
     @FXML void handlePaie(ActionEvent e)                { loadPage("/org/erpklassup/erpklassup/view/paie.fxml",                btnPaie, "Ressources Humaines"); }
     @FXML void handleMessages(ActionEvent e)            { loadPage("/org/erpklassup/erpklassup/view/GRH/tt.fxml",    btnMessages); }
     @FXML void handleDocuments(ActionEvent e)           { loadPage("/org/erpklassup/erpklassup/view/documents-officiels.fxml", btnDocuments); }
+
+    /* ===== 4. FINANCES ET CAISSE ===== */
+
+    // Accès directs
+    @FXML void handleGuichet(ActionEvent e)             { loadPage("/org/erpklassup/erpklassup/view/Finance/guichet-paiement.fxml",     btnGuichet,          "Finances"); }
+    @FXML void handleDashboardFinance(ActionEvent e)    { loadPage("/org/erpklassup/erpklassup/view/Finance/dashboard-finance.fxml",    btnDashboardFinance, "Finances"); }
+
+    // Facturation
+    @FXML void handleFactures(ActionEvent e)            { loadPage("/org/erpklassup/erpklassup/view/Finance/factures.fxml",             btnFacturation, "Facturation"); }
+    @FXML void handleGenererFactures(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/generer-factures.fxml",     btnFacturation, "Facturation"); }
+    @FXML void handleFacturePonctuelle(ActionEvent e)   { loadPage("/org/erpklassup/erpklassup/view/Finance/facture-ponctuelle.fxml",   btnFacturation, "Facturation"); }
+    @FXML void handleAvoirs(ActionEvent e)              { loadPage("/org/erpklassup/erpklassup/view/Finance/avoirs.fxml",               btnFacturation, "Facturation"); }
+
+    // Caisse
+    @FXML void handleJournalCaisse(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Finance/journal-caisse.fxml",       btnCaisse, "Caisse"); }
+    @FXML void handleRecus(ActionEvent e)               { loadPage("/org/erpklassup/erpklassup/view/Finance/recus.fxml",                btnCaisse, "Caisse"); }
+    @FXML void handleDepensesCaisse(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/Finance/depenses-caisse.fxml",      btnCaisse, "Caisse"); }
+    @FXML void handleOuvertureCloture(ActionEvent e)    { loadPage("/org/erpklassup/erpklassup/view/Finance/ouverture-cloture.fxml",    btnCaisse, "Caisse"); }
+    @FXML void handleRemiseEnBanque(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/Finance/remise-banque.fxml",        btnCaisse, "Caisse"); }
+
+    // Recouvrement
+    @FXML void handleImpayes(ActionEvent e)             { loadPage("/org/erpklassup/erpklassup/view/Finance/impayes.fxml",              btnRecouvrement, "Recouvrement"); }
+    @FXML void handleRelances(ActionEvent e)            { loadPage("/org/erpklassup/erpklassup/view/Finance/relances.fxml",             btnRecouvrement, "Recouvrement"); }
+    @FXML void handlePlansPaiement(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Finance/plans-paiement.fxml",       btnRecouvrement, "Recouvrement"); }
+
+    // Paramètres financiers
+    @FXML void handleTypesFrais(ActionEvent e)          { loadPage("/org/erpklassup/erpklassup/view/Finance/types-frais.fxml",          btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleGrilleTarifaire(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/grille-tarifaire.fxml",     btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleEcheanciers(ActionEvent e)         { loadPage("/org/erpklassup/erpklassup/view/Finance/echeanciers.fxml",          btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleBoursesRemises(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/Finance/bourses-remises.fxml",      btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleModesPaiement(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Finance/modes-paiement.fxml",       btnParamFinance, "Paramètres financiers"); }
+
+    // États et rapports
+    @FXML void handleGenerateurEtats(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/generateur-etats.fxml",     btnEtatsFinance, "États financiers"); }
+    @FXML void handleCompteFinancierEleve(ActionEvent e){ loadPage("/org/erpklassup/erpklassup/view/Finance/compte-eleve.fxml",         btnEtatsFinance, "États financiers"); }
+    @FXML void handleRapprochementMoMo(ActionEvent e)   { loadPage("/org/erpklassup/erpklassup/view/Finance/rapprochement-momo.fxml",   btnEtatsFinance, "États financiers"); }
+    @FXML void handleExportComptable(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/export-comptable.fxml",     btnEtatsFinance, "États financiers"); }
+
+
 
     @FXML void handleSettings(ActionEvent e) {
         loadPage("/org/erpklassup/erpklassup/view/module2/parametreAcademique.fxml",
@@ -700,5 +763,23 @@ public class HelloController implements Initializable {
                 contenu,
                 contentArea.getScene().getWindow()
         );
+    }
+
+
+    public void majBadgeImpayes(int nbImpayesPlus30j) {
+        if (badgeImpayes == null) return;
+        boolean visible = nbImpayesPlus30j > 0;
+        badgeImpayes.setText(nbImpayesPlus30j > 99 ? "99+" : String.valueOf(nbImpayesPlus30j));
+        badgeImpayes.setVisible(visible);
+        badgeImpayes.setManaged(visible);
+    }
+
+    public void majEtatCaisse(boolean sessionOuverte, boolean sessionAutreCaissier) {
+        if (dotCaisseOuverte == null) return;
+        boolean visible = sessionOuverte || sessionAutreCaissier;
+        dotCaisseOuverte.getStyleClass().remove("alerte");
+        if (sessionAutreCaissier) dotCaisseOuverte.getStyleClass().add("alerte");
+        dotCaisseOuverte.setVisible(visible);
+        dotCaisseOuverte.setManaged(visible);
     }
 }

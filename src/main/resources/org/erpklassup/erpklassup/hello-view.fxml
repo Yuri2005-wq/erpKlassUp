@@ -145,40 +145,158 @@
                                         </VBox>
                                     </VBox>
 
-                                    <!-- ===== 4. FINANCES ===== -->
+                                    <!-- ===== 4. FINANCES ET CAISSE ===== -->
                                     <Label styleClass="nav-section-label" text="%sidebar.finances" />
 
-                                    <!-- Menu Paiements avec sous-menu -->
+                                    <!-- Accès direct : Guichet de paiement (accentué) -->
+                                    <Button fx:id="btnGuichet" onAction="#handleGuichet" prefWidth="Infinity" styleClass="nav-item, nav-item-accent" text="%sidebar.finance.guichet">
+                                        <graphic><FontIcon iconLiteral="fth-credit-card" iconSize="16" /></graphic>
+                                    </Button>
+
+                                    <!-- Accès direct : Tableau de bord financier -->
+                                    <Button fx:id="btnDashboardFinance" onAction="#handleDashboardFinance" prefWidth="Infinity" styleClass="nav-item" text="%sidebar.finance.dashboard">
+                                        <graphic><FontIcon iconLiteral="fth-pie-chart" iconSize="16" /></graphic>
+                                    </Button>
+
+                                    <!-- Groupe Facturation -->
                                     <VBox spacing="1.0">
-                                        <Button fx:id="btnPaiement" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
+                                        <Button fx:id="btnFacturation" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
                                             <graphic>
                                                 <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
-                                                    <FontIcon iconLiteral="fth-dollar-sign" iconSize="16" />
-                                                    <Label text="%sidebar.payments" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
-                                                    <FontIcon fx:id="chevronPaiement" iconLiteral="fth-chevron-down" iconSize="12" />
+                                                    <FontIcon iconLiteral="fth-file-text" iconSize="16" />
+                                                    <Label text="%sidebar.finance.facturation" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
+                                                    <FontIcon fx:id="chevronFacturation" iconLiteral="fth-chevron-down" iconSize="12" />
                                                 </HBox>
                                             </graphic>
                                         </Button>
-                                        <VBox fx:id="sousMenuPaiement" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
-                                            <Button onAction="#handleGuichet" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%submenu.cash_desk">
-                                                <graphic><FontIcon iconLiteral="fth-credit-card" iconSize="14" /></graphic>
+                                        <VBox fx:id="sousMenuFacturation" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
+                                            <Button onAction="#handleFactures" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.factures">
+                                                <graphic><FontIcon iconLiteral="fth-file" iconSize="14" /></graphic>
                                             </Button>
-                                            <Button onAction="#handleFraisInscription" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%submenu.registration_fees">
-                                                <graphic><FontIcon iconLiteral="fth-file-plus" iconSize="14" /></graphic>
+                                            <Button onAction="#handleGenererFactures" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.generer_factures">
+                                                <graphic><FontIcon iconLiteral="fth-zap" iconSize="14" /></graphic>
                                             </Button>
-                                            <Button onAction="#handleRecouvrement" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%submenu.recovery">
-                                                <graphic><FontIcon iconLiteral="fth-pie-chart" iconSize="14" /></graphic>
+                                            <Button onAction="#handleFacturePonctuelle" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.facture_ponctuelle">
+                                                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
                                             </Button>
-                                            <Button onAction="#handleFactures" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%submenu.invoices">
-                                                <graphic><FontIcon iconLiteral="fth-printer" iconSize="14" /></graphic>
+                                            <Button onAction="#handleAvoirs" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.avoirs">
+                                                <graphic><FontIcon iconLiteral="fth-rotate-ccw" iconSize="14" /></graphic>
                                             </Button>
                                         </VBox>
                                     </VBox>
 
-                                    <!-- Menu Comptabilité -->
-                                    <Button fx:id="btnComptabilite" onAction="#handleComptabilite" prefWidth="Infinity" styleClass="nav-item" text="%sidebar.accounting">
-                                        <graphic><FontIcon iconLiteral="fth-book" iconSize="16" /></graphic>
-                                    </Button>
+                                    <!-- Groupe Caisse -->
+                                    <VBox spacing="1.0">
+                                        <Button fx:id="btnCaisse" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
+                                            <graphic>
+                                                <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                                    <FontIcon iconLiteral="fth-archive" iconSize="16" />
+                                                    <Label text="%sidebar.finance.caisse" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
+                                                    <Region fx:id="dotCaisseOuverte" styleClass="nav-dot-live" visible="false" managed="false" />
+                                                    <FontIcon fx:id="chevronCaisse" iconLiteral="fth-chevron-down" iconSize="12" />
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                        <VBox fx:id="sousMenuCaisse" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
+                                            <Button onAction="#handleJournalCaisse" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.journal_caisse">
+                                                <graphic><FontIcon iconLiteral="fth-list" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleRecus" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.recus">
+                                                <graphic><FontIcon iconLiteral="fth-printer" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleDepensesCaisse" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.depenses">
+                                                <graphic><FontIcon iconLiteral="fth-minus-circle" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleOuvertureCloture" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.ouverture_cloture">
+                                                <graphic><FontIcon iconLiteral="fth-lock" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleRemiseEnBanque" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.remise_banque">
+                                                <graphic><FontIcon iconLiteral="fth-upload" iconSize="14" /></graphic>
+                                            </Button>
+                                        </VBox>
+                                    </VBox>
+
+                                    <!-- Groupe Recouvrement -->
+                                    <VBox spacing="1.0">
+                                        <Button fx:id="btnRecouvrement" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
+                                            <graphic>
+                                                <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                                    <FontIcon iconLiteral="fth-alert-circle" iconSize="16" />
+                                                    <Label text="%sidebar.finance.recouvrement" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
+                                                    <Label fx:id="badgeImpayes" styleClass="nav-badge" text="0" visible="false" managed="false" />
+                                                    <FontIcon fx:id="chevronRecouvrement" iconLiteral="fth-chevron-down" iconSize="12" />
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                        <VBox fx:id="sousMenuRecouvrement" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
+                                            <Button onAction="#handleImpayes" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.impayes">
+                                                <graphic><FontIcon iconLiteral="fth-alert-triangle" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleRelances" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.relances">
+                                                <graphic><FontIcon iconLiteral="fth-send" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handlePlansPaiement" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.plans_paiement">
+                                                <graphic><FontIcon iconLiteral="fth-calendar" iconSize="14" /></graphic>
+                                            </Button>
+                                        </VBox>
+                                    </VBox>
+
+                                    <!-- Groupe Paramètres financiers -->
+                                    <VBox spacing="1.0">
+                                        <Button fx:id="btnParamFinance" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
+                                            <graphic>
+                                                <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                                    <FontIcon iconLiteral="fth-sliders" iconSize="16" />
+                                                    <Label text="%sidebar.finance.parametres" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
+                                                    <FontIcon fx:id="chevronParamFinance" iconLiteral="fth-chevron-down" iconSize="12" />
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                        <VBox fx:id="sousMenuParamFinance" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
+                                            <Button onAction="#handleTypesFrais" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.types_frais">
+                                                <graphic><FontIcon iconLiteral="fth-tag" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleGrilleTarifaire" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.grille_tarifaire">
+                                                <graphic><FontIcon iconLiteral="fth-grid" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleEcheanciers" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.echeanciers">
+                                                <graphic><FontIcon iconLiteral="fth-clock" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleBoursesRemises" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.bourses_remises">
+                                                <graphic><FontIcon iconLiteral="fth-gift" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleModesPaiement" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.modes_paiement">
+                                                <graphic><FontIcon iconLiteral="fth-credit-card" iconSize="14" /></graphic>
+                                            </Button>
+                                        </VBox>
+                                    </VBox>
+
+                                    <!-- Groupe États et rapports -->
+                                    <VBox spacing="1.0">
+                                        <Button fx:id="btnEtatsFinance" onAction="#toggleSousMenu" prefWidth="Infinity" styleClass="nav-item">
+                                            <graphic>
+                                                <HBox alignment="CENTER_LEFT" spacing="12.0" HBox.hgrow="ALWAYS">
+                                                    <FontIcon iconLiteral="fth-bar-chart-2" iconSize="16" />
+                                                    <Label text="%sidebar.finance.etats" HBox.hgrow="ALWAYS" style="-fx-text-fill: inherit;" />
+                                                    <FontIcon fx:id="chevronEtatsFinance" iconLiteral="fth-chevron-down" iconSize="12" />
+                                                </HBox>
+                                            </graphic>
+                                        </Button>
+                                        <VBox fx:id="sousMenuEtatsFinance" spacing="1.0" managed="false" visible="false" styleClass="sous-menu">
+                                            <Button onAction="#handleGenerateurEtats" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.generateur_etats">
+                                                <graphic><FontIcon iconLiteral="fth-file-text" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleCompteFinancierEleve" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.compte_eleve">
+                                                <graphic><FontIcon iconLiteral="fth-user" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleRapprochementMoMo" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.rapprochement">
+                                                <graphic><FontIcon iconLiteral="fth-check-circle" iconSize="14" /></graphic>
+                                            </Button>
+                                            <Button onAction="#handleExportComptable" prefWidth="Infinity" styleClass="nav-item, sous-item" text="%sidebar.finance.export_comptable">
+                                                <graphic><FontIcon iconLiteral="fth-download" iconSize="14" /></graphic>
+                                            </Button>
+                                        </VBox>
+                                    </VBox>
 
                                     <!-- ===== 5. RESSOURCES HUMAINES ===== -->
                                     <Label styleClass="nav-section-label" text="%sidebar.rh" />

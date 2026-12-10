@@ -7,107 +7,97 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Pos;
 import javafx.scene.control.*;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import org.erpklassup.erpklassup.models.Academique.*;
-import org.erpklassup.erpklassup.service.Academique.*;
-import org.erpklassup.erpklassup.util.AvatarUtil;
-import org.erpklassup.erpklassup.util.PhotoStorage;
-import org.erpklassup.erpklassup.service.RBAC.SessionManager;
-import org.erpklassup.erpklassup.util.ToastNotification;
 import org.erpklassup.erpklassup.models.module2.Classe;
+import org.erpklassup.erpklassup.service.Academique.*;
+import org.erpklassup.erpklassup.service.RBAC.SessionManager;
 import org.erpklassup.erpklassup.service.module2.ClasseService;
-import java.net.URL;
-import java.time.Period;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import org.erpklassup.erpklassup.util.AvatarUtil;
+import org.erpklassup.erpklassup.util.ToastNotification;
+import org.kordamp.ikonli.javafx.FontIcon;
 
+import java.net.URL;
+import java.time.LocalDate;
+import java.time.Period;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+import java.util.ResourceBundle;
 
 @SuppressWarnings({"unused", "SpellCheckingInspection"})
 public class FicheEleveController implements Initializable {
 
-    /* ============================================================
-       HEADER
-       ============================================================ */
-    @FXML private Button btnRetour, btnExporterPdf, btnModifier, btnVoirDossier;
-    @FXML private Label lblMatriculeTitre;
-    @FXML private ComboBox<String> comboAnneeReference;
+    private static final DateTimeFormatter DATE_FR = DateTimeFormatter.ofPattern("dd/MM/yyyy");
+
+    /* ===================== BARRE SUPÉRIEURE ===================== */
+    @FXML private Button btnRetour, btnExporterPdf, btnModifier, btnOuvrirDossier;
+    @FXML private Label  lblMatriculeTitre;
+
+    /* ===================== BANDEAU PROFIL ======================= */
     @FXML private StackPane avatarContainer;
-    /* ============================================================
-       BANDEAU PROFIL
-       ============================================================ */
-    @FXML private ImageView imgAvatar;
-    @FXML private Label lblAvatarInitials;
-    @FXML private Label lblNomComplet;
-    @FXML private Label badgeStatut;
-    @FXML private Label lblClasseSexe;
-    @FXML private Label lblDateNaissance;
-    @FXML private Label lblLieuNaissance;
-    @FXML private Label lblNationalite;
-    @FXML private Label lblMoyenneGenerale;
-    @FXML private Label lblTotalAbsences;
-    @FXML private Label lblRangClasse;
+    @FXML private Label lblNomComplet, badgeStatutEleve, badgeStatutInscription;
+    @FXML private Label lblClasseSexeAge, lblDateNaissance, lblLieuNaissance, lblNationalite, lblDateEntree;
+    @FXML private Label lblMoyenne, lblMoyenneLibelle, lblRang, lblAbsencesHeures, lblSoldeDu;
 
-    /* ============================================================
-       INFOS PERSONNELLES
-       ============================================================ */
-    @FXML private Label lblAdresse;
-    @FXML private Label lblGroupeSanguin;
-    @FXML private Label lblDateInscription;
-    @FXML private Label lblMatricule;
+    /* ===================== ALERTES ============================== */
+    @FXML private HBox boxAlertes;
 
-    /* ============================================================
-       CONTACTS PARENTS
-       ============================================================ */
-    @FXML private Label lblParentNom;
-    @FXML private Label lblParentLien;
-    @FXML private Button btnAppelerParent;
-    @FXML private Button btnWhatsappParent;
-    @FXML private Button btnEmailParent;
+    /* ===================== SCOLARITÉ ============================ */
+    @FXML private Label lblAnneeScolaire, lblClasse, lblNiveauFiliere, lblProfPrincipal;
+    @FXML private Label lblTypeInscription, lblRegimeOptions, lblNumeroInscription, lblAncienneEcole, lblAdresse;
 
-    /* ============================================================
-       RELEVÉ DE NOTES
-       ============================================================ */
-    @FXML private Label lblTitreReleve;
-    @FXML private ComboBox<String> comboPeriodeReleve;
+    /* ===================== FINANCES ============================= */
+    @FXML private Label badgeStatutFacture, lblMontantNet, lblRemise, lblMontantPaye, lblReste;
+    @FXML private Label lblPourcentPaye, lblDernierPaiement;
+    @FXML private ProgressBar progressPaiement;
+    @FXML private Button btnEncaisser, btnVoirFactures;
+
+    /* ===================== CONTACTS ============================= */
+    @FXML private Label lblNbParents, lblUrgence;
+    @FXML private VBox  boxParents;
+
+    /* ===================== NOTES ================================ */
+    @FXML private ComboBox<String> comboPeriode;
     @FXML private TableView<NoteLigneDto> tableNotes;
-    @FXML private TableColumn<NoteLigneDto, String> colMatiere;
-    @FXML private TableColumn<NoteLigneDto, Double> colNote;
+    @FXML private TableColumn<NoteLigneDto, String>  colMatiere, colAppreciation;
+    @FXML private TableColumn<NoteLigneDto, Double>  colNote;
     @FXML private TableColumn<NoteLigneDto, Integer> colCoef;
-    @FXML private TableColumn<NoteLigneDto, String> colAppreciation;
+    @FXML private Label lblNbMatieres, lblMoyennePeriode, lblRangPeriode;
 
-    /* ============================================================
-       SERVICES & ÉTAT
-       ============================================================ */
-    private final EleveService eleveService = new EleveService();
-    private final SanteEleveService santeService = new SanteEleveService();
+    /* ===================== ASSIDUITÉ / SANTÉ ==================== */
+    @FXML private Button btnVoirAbsences;
+    @FXML private Label lblAbsTotal, lblAbsNonJustifiees, lblGroupeSanguin, lblAllergies;
+    @FXML private VBox  boxDernieresAbsences;
+
+    /* ===================== SERVICES & ÉTAT ====================== */
+    private final EleveService       eleveService       = new EleveService();
+    private final SanteEleveService  santeService       = new SanteEleveService();
     private final ParentEleveService parentEleveService = new ParentEleveService();
-    private final ParentService parentService = new ParentService();
+    private final ParentService      parentService      = new ParentService();
     private final InscriptionService inscriptionService = new InscriptionService();
-    private final ClasseService classeService = new ClasseService();   // ← AJOUT
-
+    private final ClasseService      classeService      = new ClasseService();
 
     private String idEcoleCourante;
     private String idEleveCourant;
     private Runnable onRetourAction;
 
-    // Données conservées pour les boutons d'action
     private Eleve eleveActuel;
     private SanteEleve santeActuelle;
-    private ParentEleve lienParentPrincipal;
-    private Parent parentPrincipal;
     private Inscription inscriptionActive;
+    private Parent parentPrincipal;
 
     /* ============================================================
-       INITIALISATION
+       INITIALISATION  (peut tourner hors du thread FX : rien de lourd ici)
        ============================================================ */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         idEcoleCourante = SessionManager.getInstance().getIdEcoleCourante();
-
         configurerTableNotes();
         configurerPeriode();
         configurerBoutons();
@@ -115,77 +105,61 @@ public class FicheEleveController implements Initializable {
     }
 
     private void configurerPeriode() {
-        if (comboPeriodeReleve != null) {
-            comboPeriodeReleve.setItems(FXCollections.observableArrayList(
+        if (comboPeriode != null) {
+            comboPeriode.setItems(FXCollections.observableArrayList(
                     "Séquence 1", "Séquence 2", "Trimestre 1",
                     "Séquence 3", "Séquence 4", "Trimestre 2",
                     "Séquence 5", "Séquence 6", "Trimestre 3"));
-            comboPeriodeReleve.getSelectionModel().selectFirst();
-        }
-        if (comboAnneeReference != null) {
-            comboAnneeReference.setItems(FXCollections.observableArrayList("En cours"));
-            comboAnneeReference.getSelectionModel().selectFirst();
+            comboPeriode.getSelectionModel().selectFirst();
+            comboPeriode.valueProperty().addListener((o, a, n) -> chargerNotesEtStats());
         }
     }
 
     private void configurerBoutons() {
-        if (btnRetour != null) {
-            btnRetour.setOnAction(e -> { if (onRetourAction != null) onRetourAction.run(); });
-        }
-        if (btnAppelerParent != null)  btnAppelerParent.setOnAction(e -> appelerParent());
-        if (btnWhatsappParent != null) btnWhatsappParent.setOnAction(e -> ouvrirWhatsapp());
-        if (btnEmailParent != null)    btnEmailParent.setOnAction(e -> envoyerEmail());
-        if (btnExporterPdf != null)
-            btnExporterPdf.setOnAction(e -> ToastNotification.info(null, "Export PDF à venir."));
-        if (btnModifier != null)
-            btnModifier.setOnAction(e -> ToastNotification.info(null, "Modification à venir."));
-        if (btnVoirDossier != null)
-            btnVoirDossier.setOnAction(e -> ToastNotification.info(null, "Dossier à venir."));
+        action(btnRetour,        () -> { if (onRetourAction != null) onRetourAction.run(); });
+        action(btnExporterPdf,   () -> ToastNotification.info(null, "Export PDF à venir."));
+        action(btnModifier,      () -> ToastNotification.info(null, "Modification à venir."));
+        action(btnOuvrirDossier, () -> ToastNotification.info(null, "Dossier élève à venir."));
+        action(btnEncaisser,     () -> ToastNotification.info(null, "Encaissement à venir."));
+        action(btnVoirFactures,  () -> ToastNotification.info(null, "Factures à venir."));
+        action(btnVoirAbsences,  () -> ToastNotification.info(null, "Absences à venir."));
     }
 
-    /* ============================================================
-       TABLE DES NOTES
-       ============================================================ */
     private void configurerTableNotes() {
         if (colMatiere != null)
             colMatiere.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getMatiere()));
+        if (colCoef != null)
+            colCoef.setCellValueFactory(cd -> new SimpleIntegerProperty(cd.getValue().getCoef()).asObject());
+        if (colAppreciation != null)
+            colAppreciation.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getAppreciation()));
         if (colNote != null) {
             colNote.setCellValueFactory(cd -> new SimpleDoubleProperty(cd.getValue().getNote()).asObject());
             colNote.setCellFactory(col -> new TableCell<>() {
                 @Override protected void updateItem(Double item, boolean empty) {
                     super.updateItem(item, empty);
-                    if (empty || item == null) { setText(null); setStyle(""); return; }
+                    getStyleClass().removeAll("stat-success", "stat-danger");
+                    if (empty || item == null) { setText(null); return; }
                     setText(String.format("%.2f", item));
-                    if (item >= 14)      setStyle("-fx-text-fill: #16A34A; -fx-font-weight: bold;");
-                    else if (item >= 10) setStyle("-fx-text-fill: #1E293B;");
-                    else                 setStyle("-fx-text-fill: #EF4444; -fx-font-weight: bold;");
+                    getStyleClass().add(item >= 14 ? "stat-success" : item < 10 ? "stat-danger" : "");
                 }
             });
         }
-        if (colCoef != null)
-            colCoef.setCellValueFactory(cd -> new SimpleIntegerProperty(cd.getValue().getCoef()).asObject());
-        if (colAppreciation != null)
-            colAppreciation.setCellValueFactory(cd -> new SimpleStringProperty(cd.getValue().getAppreciation()));
     }
 
     /* ============================================================
-       POINT D'ENTRÉE (appelé par le contrôleur parent)
+       POINT D'ENTRÉE
        ============================================================ */
     public void initData(String idEleve, Runnable onRetourAction) {
         this.idEleveCourant = idEleve;
         this.onRetourAction = onRetourAction;
-
         if (idEcoleCourante == null || idEleve == null) {
-            ToastNotification.erreur(null, "Identifiants manquants.");
+            Platform.runLater(() -> ToastNotification.erreur(null, "Identifiants manquants."));
             afficherValeursVides();
             return;
         }
         chargerEleve();
     }
 
-    /* ============================================================
-       CHARGEMENT DE L'ÉLÈVE (et déclenche les chargements annexes)
-       ============================================================ */
     private void chargerEleve() {
         eleveService.chargerAsync(idEcoleCourante, idEleveCourant,
                 opt -> Platform.runLater(() -> {
@@ -193,7 +167,7 @@ public class FicheEleveController implements Initializable {
                         eleveActuel = opt.get();
                         remplirEleve(eleveActuel);
                         chargerSante();
-                        chargerParent();
+                        chargerParents();
                         chargerInscriptionActive();
                     } else {
                         ToastNotification.erreur(null, "Élève introuvable.");
@@ -203,67 +177,59 @@ public class FicheEleveController implements Initializable {
                 err -> Platform.runLater(() -> {
                     ToastNotification.erreur(null, "Erreur : " + err.getMessage());
                     afficherValeursVides();
-                })
-        );
+                }));
     }
 
     /* ============================================================
-       REMPLISSAGE ÉLÈVE
+       BANDEAU
        ============================================================ */
     private void remplirEleve(Eleve e) {
-        String matricule = val(e.getMatricule(), "-");
-        lblMatriculeTitre.setText("Matricule : " + matricule);
-        lblMatricule.setText(matricule);
-
         String prenom = val(e.getPrenom(), "");
-        String nom = val(e.getNom(), "");
-        String nomComplet = (prenom + " " + nom).trim();
-        lblNomComplet.setText(nomComplet.isEmpty() ? "-" : nomComplet);
+        String nom    = val(e.getNom(), "");
 
-//        lblAvatarInitials.setText(initiales(prenom, nom));
+        txt(lblMatriculeTitre, val(e.getMatricule(), "-"));
+        String complet = (prenom + " " + nom.toUpperCase()).trim();
+        txt(lblNomComplet, complet.isEmpty() ? "-" : complet);
 
-        // Statut
         String statut = val(e.getStatusEleve(), "Inconnu");
-        badgeStatut.setText(statut);
-        badgeStatut.getStyleClass().removeAll("tag-green", "tag-orange", "tag-red", "tag-blue");
-        badgeStatut.getStyleClass().add(switch (statut.toLowerCase()) {
-            case "actif", "inscrit" -> "tag-green";
-            case "suspendu", "inactif" -> "tag-orange";
+        badge(badgeStatutEleve, statut, switch (statut.toLowerCase()) {
+            case "actif", "inscrit"        -> "tag-green";
+            case "suspendu", "inactif"     -> "tag-orange";
             case "sorti", "exclu", "abandon" -> "tag-red";
             default -> "tag-blue";
         });
 
-        // Âge / Sexe
-        String sexe = val(e.getSexe(), "-");
-        lblClasseSexe.setText("- · " + sexe); // classe injectée après inscription
+        txt(lblDateNaissance, e.getDateNaissance() != null ? e.getDateNaissance().format(DATE_FR) : "-");
+        txt(lblLieuNaissance, val(e.getLieuNaissance(), "-"));
+        txt(lblNationalite,   val(e.getNationalite(), "-"));
+        txt(lblDateEntree,    e.getDateInscription() != null
+                ? "Entré(e) le " + e.getDateInscription().format(DATE_FR) : "Date d'entrée inconnue");
 
-        // Date de naissance
-        if (e.getDateNaissance() != null) {
-            int age = Period.between(e.getDateNaissance(), java.time.LocalDate.now()).getYears();
-            lblDateNaissance.setText("Né(e) le " + e.getDateNaissance() + " (" + age + " ans)");
-        } else {
-            lblDateNaissance.setText("Date de naissance inconnue");
+        txt(lblAdresse,       val(e.getAdresse(), "Non renseignée"));
+        String ancienne = val(e.getAncienneEcole(), "");
+        txt(lblAncienneEcole, ancienne.isEmpty() ? "-"
+                : (e.getNoteBulletinAncienneEcole() != null
+                   ? ancienne + " (" + e.getNoteBulletinAncienneEcole() + "/20)" : ancienne));
+
+        appliquerClasseSexeAge(null);
+        afficherAvatar(e.getPhotoPath(), nom, prenom, e.getIdEleve(), e.getStatusEleve());
+    }
+
+    private void appliquerClasseSexeAge(String nomClasse) {
+        if (lblClasseSexeAge == null) return;
+        String classe = (nomClasse == null || nomClasse.isBlank()) ? "Non inscrit" : nomClasse;
+        String sexe   = eleveActuel != null ? val(eleveActuel.getSexe(), "-") : "-";
+        String age    = "-";
+        if (eleveActuel != null && eleveActuel.getDateNaissance() != null) {
+            age = Period.between(eleveActuel.getDateNaissance(), LocalDate.now()).getYears() + " ans";
         }
+        lblClasseSexeAge.setText(classe + " · " + sexe + " · " + age);
+    }
 
-        lblLieuNaissance.setText(val(e.getLieuNaissance(), "Lieu inconnu"));
-        lblNationalite.setText(val(e.getNationalite(), "Nationalité inconnue"));
-
-        // Infos personnelles
-        lblAdresse.setText("Chargement...");
-        lblDateInscription.setText(e.getDateInscription() != null ? e.getDateInscription().toString() : "-");
-        lblGroupeSanguin.setText("-");
-
-        // Photo
-        afficherAvatar(e.getPhotoPath(), nom, prenom, e.getIdEleve(), e.getStatusEleve());    }
-
-    private void afficherAvatar(String photoPath, String nom, String prenom,
-                                String idEleve, String statut) {
+    private void afficherAvatar(String photoPath, String nom, String prenom, String id, String statut) {
         if (avatarContainer == null) return;
-        StackPane avatar = AvatarUtil.creerGrandAvatar(photoPath, nom, prenom, idEleve, statut);
-        avatarContainer.getChildren().setAll(avatar.getChildrenUnmodifiable());
-        avatarContainer.setPrefSize(avatar.getPrefWidth(), avatar.getPrefHeight());
-        avatarContainer.setMaxSize(avatar.getMaxWidth(), avatar.getMaxHeight());
-        avatarContainer.setMinSize(avatar.getMinWidth(), avatar.getMinHeight());
+        StackPane avatar = AvatarUtil.creerGrandAvatar(photoPath, nom, prenom, id, statut);
+        avatarContainer.getChildren().setAll(avatar);   // ← on insère le StackPane entier
     }
 
     /* ============================================================
@@ -273,237 +239,273 @@ public class FicheEleveController implements Initializable {
         santeService.chargerAsync(idEcoleCourante, idEleveCourant,
                 opt -> Platform.runLater(() -> {
                     santeActuelle = opt.orElse(null);
-                    if (santeActuelle != null) {
-                        lblGroupeSanguin.setText(val(santeActuelle.getGroupeSanguin(), "-"));
+                    txt(lblGroupeSanguin, santeActuelle != null ? val(santeActuelle.getGroupeSanguin(), "-") : "-");
+                    txt(lblAllergies,     santeActuelle != null ? val(santeActuelle.getAllergies(), "Aucune") : "Aucune");
+                    if (santeActuelle != null && !val(santeActuelle.getUrgenceNom(), "").isBlank()) {
+                        txt(lblUrgence, santeActuelle.getUrgenceNom() + " · "
+                                + val(santeActuelle.getUrgenceTelephone(), "-"));
                     } else {
-                        lblGroupeSanguin.setText("-");
+                        txt(lblUrgence, "Non renseigné");
                     }
                 }),
-                err -> Platform.runLater(() -> lblGroupeSanguin.setText("-"))
-        );
+                err -> Platform.runLater(() -> { txt(lblGroupeSanguin, "-"); txt(lblAllergies, "-"); }));
     }
 
     /* ============================================================
-       PARENT PRINCIPAL
+       CONTACTS : toutes les lignes ParentEleve
        ============================================================ */
-    private void chargerParent() {
-        // 1. On récupère la liste des liens (parent-élève)
+    private void chargerParents() {
         parentEleveService.listerParEleveAsync(idEcoleCourante, idEleveCourant,
                 liens -> Platform.runLater(() -> {
-                    if (liens == null || liens.isEmpty()) {
-                        afficherContactsVides();
-                        return;
+                    if (boxParents == null) return;
+                    boxParents.getChildren().clear();
+                    if (liens == null || liens.isEmpty()) { afficherContactsVides(); return; }
+
+                    liens.sort((a, b) -> Boolean.compare(b.isEstContactPrincipal(), a.isEstContactPrincipal()));
+                    txt(lblNbParents, liens.size() + (liens.size() > 1 ? " responsables" : " responsable"));
+
+                    for (ParentEleve lien : liens) {
+                        parentService.chargerAsync(lien.getIdParent(),
+                                opt -> Platform.runLater(() -> opt.ifPresent(p -> {
+                                    if (parentPrincipal == null && lien.isEstContactPrincipal()) parentPrincipal = p;
+                                    boxParents.getChildren().add(creerLigneParent(p, lien));
+                                })),
+                                err -> {});
                     }
-
-                    // 2. On cherche en priorité le contact principal, sinon on prend le premier
-                    ParentEleve lienChoisi = liens.stream()
-                            .filter(ParentEleve::isEstContactPrincipal)
-                            .findFirst()
-                            .orElse(liens.get(0));
-
-                    lienParentPrincipal = lienChoisi;
-
-                    // 3. On charge le parent par son ID
-                    parentService.chargerAsync(lienChoisi.getIdParent(),
-                            optParent -> Platform.runLater(() -> {
-                                if (optParent.isPresent()) {
-                                    parentPrincipal = optParent.get();
-                                    remplirContacts(parentPrincipal, lienParentPrincipal);
-
-                                    // ✅ Mise à jour de l'adresse dans la fiche avec celle du parent
-                                    if (lblAdresse != null) {
-                                        String adresse = parentPrincipal.getAdresse();
-                                        lblAdresse.setText((adresse == null || adresse.isBlank()) ? "Non renseignée" : adresse);
-                                    }
-                                } else {
-                                    afficherContactsVides();
-                                    if (lblAdresse != null) lblAdresse.setText("-");
-                                }
-                            }),
-                            err -> Platform.runLater(() -> {
-                                afficherContactsVides();
-                                if (lblAdresse != null) lblAdresse.setText("-");
-                            })
-                    );
                 }),
-                err -> Platform.runLater(() -> {
-                    afficherContactsVides();
-                    if (lblAdresse != null) lblAdresse.setText("-");
-                })
-        );
+                err -> Platform.runLater(this::afficherContactsVides));
     }
 
-    private void remplirContacts(Parent p, ParentEleve lien) {
-        String n = (val(p.getPrenom(), "") + " " + val(p.getNom(), "")).trim();
-        lblParentNom.setText(n.isEmpty() ? "Non renseigné" : n);
+    private VBox creerLigneParent(Parent p, ParentEleve lien) {
+        Label nom = new Label((val(p.getPrenom(), "") + " " + val(p.getNom(), "")).trim());
+        nom.getStyleClass().add("card-title");
 
-        String lienP = val(lien.getLienParente(), "Responsable");
-        String prof = val(p.getProfession(), "");
-        lblParentLien.setText(prof.isEmpty() ? lienP : lienP + " · " + prof);
+        Label meta = new Label(val(lien.getLienParente(), "Responsable")
+                + (val(p.getProfession(), "").isBlank() ? "" : " · " + p.getProfession()));
+        meta.getStyleClass().add("stat-label");
 
-        btnAppelerParent.setText(val(p.getTelephone(), "-"));
-        String wa = val(p.getWhatsapp(), "");
-        if (wa.isBlank()) wa = val(p.getTelephone(), "-");
-        btnWhatsappParent.setText(wa);
+        HBox entete = new HBox(8, nom, meta, grandir());
+        entete.setAlignment(Pos.CENTER_LEFT);
+        if (lien.isEstContactPrincipal())     entete.getChildren().add(pastille("Principal", "tag-orange"));
+        if (lien.isEstResponsableFinancier()) entete.getChildren().add(pastille("Payeur", "tag-green"));
+        if (lien.isEstResponsableLegal())     entete.getChildren().add(pastille("Légal", "tag-blue"));
+        if (lien.isEstContactUrgence())       entete.getChildren().add(pastille("Urgence", "tag-red"));
 
-        String mail = val(p.getEmail(), "");
-        btnEmailParent.setText(mail.isBlank() ? "Email" : mail);
+        HBox actions = new HBox(8);
+        if (!val(p.getTelephone(), "").isBlank())
+            actions.getChildren().add(boutonContact(p.getTelephone(), "fth-phone", "icon-gray",
+                    () -> copier(p.getTelephone())));
+        String wa = val(p.getWhatsapp(), val(p.getTelephone(), ""));
+        if (!wa.isBlank())
+            actions.getChildren().add(boutonContact("WhatsApp", "fab-whatsapp", "icon-whatsapp",
+                    () -> ouvrir("https://wa.me/237" + normaliser(wa))));
+        if (!val(p.getEmail(), "").isBlank())
+            actions.getChildren().add(boutonContact(p.getEmail(), "fth-mail", "icon-gray",
+                    () -> ouvrir("mailto:" + p.getEmail())));
+
+        VBox ligne = new VBox(6, entete, actions);
+        ligne.getStyleClass().add("parent-row");
+        return ligne;
     }
 
     private void afficherContactsVides() {
-        lblParentNom.setText("Aucun responsable");
-        lblParentLien.setText("-");
-        btnAppelerParent.setText("-");
-        btnWhatsappParent.setText("-");
-        btnEmailParent.setText("Email");
+        if (boxParents != null) {
+            boxParents.getChildren().clear();
+            Label vide = new Label("Aucun responsable enregistré");
+            vide.getStyleClass().add("stat-label");
+            boxParents.getChildren().add(vide);
+        }
+        txt(lblNbParents, "0 responsable");
     }
 
     /* ============================================================
-       INSCRIPTION ACTIVE (classe)
-       ============================================================ */
-        /* ============================================================
-       INSCRIPTION ACTIVE (classe)
+       INSCRIPTION ACTIVE
        ============================================================ */
     private void chargerInscriptionActive() {
         inscriptionService.listerParEleveAsync(idEcoleCourante, idEleveCourant,
                 list -> Platform.runLater(() -> {
-                    // On prend l'inscription la plus récente
-                    inscriptionActive = (list == null || list.isEmpty())
-                            ? null
-                            : list.get(list.size() - 1);
-
-                    if (inscriptionActive == null
-                            || inscriptionActive.getIdClasse() == null
-                            || inscriptionActive.getIdClasse().isBlank()) {
-                        appliquerClasseEtSexe("Non inscrit");
+                    inscriptionActive = (list == null || list.isEmpty()) ? null : list.get(list.size() - 1);
+                    if (inscriptionActive == null) {
+                        appliquerClasseSexeAge(null);
+                        badge(badgeStatutInscription, "Non inscrit", "tag-red");
                         chargerNotesEtStats();
                         return;
                     }
-
-                    // Charge la classe via ClasseService.chargerParIdAsync
+                    remplirScolarite(inscriptionActive);
+                    if (inscriptionActive.getIdClasse() == null || inscriptionActive.getIdClasse().isBlank()) {
+                        appliquerClasseSexeAge(null);
+                        chargerNotesEtStats();
+                        return;
+                    }
                     classeService.chargerParIdAsync(inscriptionActive.getIdClasse(),
                             classe -> Platform.runLater(() -> {
-                                String nomClasse = (classe != null)
-                                        ? val(classe.getNomClasse(), "Non inscrit")
-                                        : "Non inscrit";
-                                appliquerClasseEtSexe(nomClasse);
+                                String nomClasse = classe != null ? val(classe.getNomClasse(), null) : null;
+                                appliquerClasseSexeAge(nomClasse);
+                                txt(lblClasse, nomClasse != null ? nomClasse : "-");
                                 chargerNotesEtStats();
                             }),
-                            err -> Platform.runLater(() -> {
-                                appliquerClasseEtSexe("Non inscrit");
-                                chargerNotesEtStats();
-                            })
-                    );
+                            err -> Platform.runLater(() -> { appliquerClasseSexeAge(null); chargerNotesEtStats(); }));
                 }),
-                err -> Platform.runLater(() -> {
-                    appliquerClasseEtSexe("Non inscrit");
-                    chargerNotesEtStats();
-                })
-        );
+                err -> Platform.runLater(() -> { appliquerClasseSexeAge(null); chargerNotesEtStats(); }));
     }
 
-    /** Petit helper pour mettre à jour le label sans répéter le code. */
-    private void appliquerClasseEtSexe(String nomClasse) {
-        String sexe = (eleveActuel != null) ? val(eleveActuel.getSexe(), "-") : "-";
-        lblClasseSexe.setText(nomClasse + " · " + sexe);
+    private void remplirScolarite(Inscription i) {
+        String st = val(i.getStatut(), "-");
+        badge(badgeStatutInscription, lisible(st), switch (st.toUpperCase()) {
+            case "INSCRIT", "VALIDEE"                              -> "tag-green";
+            case "EN_ATTENTE_PAIEMENT", "DOSSIER_INCOMPLET", "PRE_INSCRIT" -> "tag-orange";
+            case "REJETEE", "ABANDON", "TRANSFERE"                 -> "tag-red";
+            default -> "tag-blue";
+        });
+        txt(lblNumeroInscription, val(i.getNumeroInscription(), "-"));
+        txt(lblTypeInscription,   lisible(val(i.getTypeInscription(), "-"))
+                + (i.isEstRedoublant() ? " · Redoublant" : " · Non redoublant"));
+        StringBuilder opt = new StringBuilder(lisible(val(i.getRegime(), "-")));
+        if (i.isCantine())          opt.append(" · Cantine");
+        if (i.isTransportScolaire()) opt.append(" · Transport");
+        txt(lblRegimeOptions, opt.toString());
     }
 
     /* ============================================================
-       NOTES ET STATISTIQUES
+       NOTES / STATS (à brancher sur NoteService et AssiduiteService)
        ============================================================ */
     private void chargerNotesEtStats() {
-        // À brancher quand tu auras NoteService / AssiduiteService
-        lblMoyenneGenerale.setText("-");
-        lblTotalAbsences.setText("-");
-        lblRangClasse.setText("-");
+        txt(lblMoyenne, "-");
+        txt(lblRang, "-");
+        txt(lblAbsencesHeures, "-");
+        txt(lblSoldeDu, "-");
+        txt(lblMoyennePeriode, "-");
+        txt(lblRangPeriode, "-");
+        if (comboPeriode != null && comboPeriode.getValue() != null)
+            txt(lblMoyenneLibelle, "MOYENNE " + comboPeriode.getValue().toUpperCase());
 
-        List<NoteLigneDto> notes = List.of(); // remplacé par le service de notes
-        tableNotes.setItems(FXCollections.observableArrayList(notes));
-        tableNotes.setPlaceholder(new Label("Aucune note disponible pour cette période."));
+        List<NoteLigneDto> notes = List.of();
+        if (tableNotes != null) {
+            tableNotes.setItems(FXCollections.observableArrayList(notes));
+            tableNotes.setPlaceholder(new Label("Aucune note disponible pour cette période."));
+        }
+        txt(lblNbMatieres, notes.size() + " matière" + (notes.size() > 1 ? "s" : ""));
     }
 
     /* ============================================================
-       ACTIONS BOUTONS PARENT
-       ============================================================ */
-    private void appelerParent() {
-        if (parentPrincipal == null || val(parentPrincipal.getTelephone(), "").isBlank()) {
-            ToastNotification.info(null, "Aucun numéro renseigné.");
-            return;
-        }
-        String tel = parentPrincipal.getTelephone().replaceAll("[^0-9+]", "");
-        try { java.awt.Desktop.getDesktop().browse(new java.net.URI("tel:" + tel)); }
-        catch (Exception ex) { ToastNotification.info(null, "Numéro : " + tel); }
-    }
-
-    private void ouvrirWhatsapp() {
-        if (parentPrincipal == null) { ToastNotification.info(null, "Aucun contact."); return; }
-        String num = val(parentPrincipal.getWhatsapp(), val(parentPrincipal.getTelephone(), ""));
-        if (num.isBlank()) { ToastNotification.info(null, "Aucun WhatsApp."); return; }
-        String digits = num.replaceAll("[^0-9]", "");
-        if (digits.startsWith("237")) digits = digits.substring(3);
-        String url = "https://wa.me/237" + digits;
-        try { java.awt.Desktop.getDesktop().browse(new java.net.URI(url)); }
-        catch (Exception ex) { ToastNotification.info(null, "Lien : " + url); }
-    }
-
-    private void envoyerEmail() {
-        if (parentPrincipal == null || val(parentPrincipal.getEmail(), "").isBlank()) {
-            ToastNotification.info(null, "Aucun email renseigné.");
-            return;
-        }
-        try { java.awt.Desktop.getDesktop().browse(new java.net.URI("mailto:" + parentPrincipal.getEmail())); }
-        catch (Exception ex) { ToastNotification.info(null, "Email : " + parentPrincipal.getEmail()); }
-    }
-
-    /* ============================================================
-       VALEURS VIDES / HELPERS
+       ÉTAT VIDE — 100 % null-safe
        ============================================================ */
     private void afficherValeursVides() {
-        lblMatriculeTitre.setText("Matricule : -");
-        lblMatricule.setText("-");
-        lblNomComplet.setText("Chargement...");
-        badgeStatut.setText("-");
-        lblClasseSexe.setText("- · -");
-        lblDateNaissance.setText("-");
-        lblLieuNaissance.setText("-");
-        lblNationalite.setText("-");
-        lblMoyenneGenerale.setText("-");
-        lblTotalAbsences.setText("-");
-        lblRangClasse.setText("-");
-        lblAdresse.setText("-");
-        lblGroupeSanguin.setText("-");
-        lblDateInscription.setText("-");
-        if (avatarContainer != null) {
-            StackPane placeholder = AvatarUtil.creerGrandAvatar(null, null, null, null, null);
-            avatarContainer.getChildren().setAll(placeholder.getChildrenUnmodifiable());
-        }        afficherContactsVides();
+        txt(lblMatriculeTitre, "-");
+        txt(lblNomComplet, "Chargement...");
+        txt(badgeStatutEleve, "-");
+        txt(badgeStatutInscription, "-");
+        txt(lblClasseSexeAge, "- · - · -");
+        txt(lblDateNaissance, "-");
+        txt(lblLieuNaissance, "-");
+        txt(lblNationalite, "-");
+        txt(lblDateEntree, "-");
+        txt(lblMoyenne, "-");
+        txt(lblRang, "-");
+        txt(lblAbsencesHeures, "-");
+        txt(lblSoldeDu, "-");
+        txt(lblAnneeScolaire, "-");
+        txt(lblClasse, "-");
+        txt(lblNiveauFiliere, "-");
+        txt(lblProfPrincipal, "-");
+        txt(lblTypeInscription, "-");
+        txt(lblRegimeOptions, "-");
+        txt(lblNumeroInscription, "-");
+        txt(lblAncienneEcole, "-");
+        txt(lblAdresse, "-");
+        txt(badgeStatutFacture, "-");
+        txt(lblMontantNet, "-");
+        txt(lblRemise, "-");
+        txt(lblMontantPaye, "-");
+        txt(lblReste, "-");
+        txt(lblPourcentPaye, "-");
+        txt(lblDernierPaiement, "-");
+        txt(lblGroupeSanguin, "-");
+        txt(lblAllergies, "-");
+        txt(lblAbsTotal, "-");
+        txt(lblAbsNonJustifiees, "-");
+        txt(lblUrgence, "-");
+        txt(lblNbMatieres, "-");
+        txt(lblMoyennePeriode, "-");
+        txt(lblRangPeriode, "-");
+        if (progressPaiement != null) progressPaiement.setProgress(0);
+        if (boxAlertes != null) { boxAlertes.setVisible(false); boxAlertes.setManaged(false); }
+        if (boxDernieresAbsences != null) boxDernieresAbsences.getChildren().clear();
+        afficherContactsVides();
+    }
+
+    /* ============================================================
+       HELPERS
+       ============================================================ */
+    private static void txt(Label l, String v) { if (l != null) l.setText(v); }
+
+    private static void action(Button b, Runnable r) { if (b != null) b.setOnAction(e -> r.run()); }
+
+    private static void badge(Label l, String texte, String classe) {
+        if (l == null) return;
+        l.setText(texte);
+        l.getStyleClass().removeAll("tag-green", "tag-orange", "tag-red", "tag-blue", "tag-neutral");
+        l.getStyleClass().add(classe);
+    }
+
+    private static Label pastille(String texte, String classe) {
+        Label l = new Label(texte);
+        l.getStyleClass().addAll("event-tag", classe);
+        return l;
+    }
+
+    private static Region grandir() {
+        Region r = new Region();
+        HBox.setHgrow(r, Priority.ALWAYS);
+        return r;
+    }
+
+    private static Button boutonContact(String texte, String icone, String classeIcone, Runnable action) {
+        Button b = new Button(texte);
+        b.getStyleClass().add("btn-icon-light");
+        FontIcon fi = new FontIcon(icone);
+        fi.setIconSize(13);
+        fi.getStyleClass().add(classeIcone);
+        b.setGraphic(fi);
+        b.setOnAction(e -> action.run());
+        return b;
+    }
+
+    private static void ouvrir(String url) {
+        try { java.awt.Desktop.getDesktop().browse(new java.net.URI(url)); }
+        catch (Exception ex) { ToastNotification.info(null, url); }
+    }
+
+    private static void copier(String texte) {
+        javafx.scene.input.ClipboardContent c = new javafx.scene.input.ClipboardContent();
+        c.putString(texte);
+        javafx.scene.input.Clipboard.getSystemClipboard().setContent(c);
+        ToastNotification.info(null, "Copié : " + texte);
+    }
+
+    private static String normaliser(String num) {
+        String d = num.replaceAll("[^0-9]", "");
+        return d.startsWith("237") ? d.substring(3) : d;
+    }
+
+    private static String lisible(String enumValue) {
+        if (enumValue == null || enumValue.isBlank()) return "-";
+        String s = enumValue.replace('_', ' ').toLowerCase();
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
 
     private static String val(String v, String defaut) {
         return (v == null || v.isBlank()) ? defaut : v.trim();
     }
 
-//    private static String initiales(String prenom, String nom) {
-//        String s = "";
-//        if (prenom != null && !prenom.isBlank()) s += Character.toUpperCase(prenom.charAt(0));
-//        if (nom != null && !nom.isBlank()) s += Character.toUpperCase(nom.charAt(0));
-//        return s.isEmpty() ? "?" : s;
-//    }
-
     /* ============================================================
-       DTO POUR LE TABLEAU DES NOTES
+       DTO NOTES
        ============================================================ */
     public static class NoteLigneDto {
-        private final String matiere;
-        private final double note;
-        private final int coef;
-        private final String appreciation;
-
+        private final String matiere; private final double note;
+        private final int coef;       private final String appreciation;
         public NoteLigneDto(String matiere, double note, int coef, String appreciation) {
-            this.matiere = matiere;
-            this.note = note;
-            this.coef = coef;
-            this.appreciation = appreciation;
+            this.matiere = matiere; this.note = note; this.coef = coef; this.appreciation = appreciation;
         }
         public String getMatiere() { return matiere; }
         public double getNote() { return note; }

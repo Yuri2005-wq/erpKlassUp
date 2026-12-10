@@ -4,11 +4,11 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.image.ImageView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -18,194 +18,322 @@
 <?import javafx.scene.layout.VBox?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<?import javafx.scene.shape.Circle?>
-<StackPane prefHeight="750.0" prefWidth="1020.0" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.FicheEleveController">
+<StackPane prefHeight="750.0" prefWidth="1020.0" stylesheets="@../../style.css"
+           xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.FicheEleveController">
 
     <VBox spacing="0" styleClass="fiche-page">
 
-        <!-- ===== EN-TÊTE DE LA PAGE (BARRE SUPÉRIEURE) ===== -->
-        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
-            <Button fx:id="btnRetour" style="-fx-background-color: transparent; -fx-cursor: hand;">
+        <!-- ================= BARRE SUPÉRIEURE ================= -->
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="fiche-header-bar">
+            <Button fx:id="btnRetour" styleClass="btn-ghost">
                 <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" styleClass="icon-orange" /></graphic>
             </Button>
-            <VBox spacing="2">
+            <VBox spacing="1">
                 <Label styleClass="page-title" text="Fiche Élève" />
-                <Label fx:id="lblMatriculeTitre" styleClass="page-subtitle" text="Matricule : EDU-2024-0142" />
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label styleClass="page-subtitle" text="Élèves" />
+                    <Label styleClass="breadcrumb-separator" text="›" />
+                    <Label fx:id="lblMatriculeTitre" styleClass="page-subtitle" text="EDU-2024-0142" />
+                </HBox>
             </VBox>
             <Region HBox.hgrow="ALWAYS" />
-         <Button mnemonicParsing="false" styleClass="btn-icon-light" text="Voir le Dossier">
-            <graphic>
-               <FontIcon iconLiteral="fth-folder" />
-            </graphic>
-         </Button>
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Button fx:id="btnExporterPdf" styleClass="btn-icon-light" text="Exporter PDF">
-                    <graphic><FontIcon iconLiteral="fth-download" iconSize="15" /></graphic>
-                </Button>
-            <Button fx:id="btnModifier1" styleClass="button-primary" text="Modifier">
-               <graphic>
-                  <FontIcon iconLiteral="fth-edit-2" iconSize="15" styleClass="icon-navy" />
-               </graphic>
+            <Button fx:id="btnExporterPdf" styleClass="btn-icon-light" text="Imprimer PDF">
+                <graphic><FontIcon iconLiteral="fth-printer" iconSize="14" /></graphic>
             </Button>
-            </HBox>
-         <padding>
-            <Insets bottom="5.0" top="5.0" />
-         </padding>
+            <Button fx:id="btnModifier" styleClass="btn-icon-light" text="Modifier">
+                <graphic><FontIcon iconLiteral="fth-edit-2" iconSize="14" /></graphic>
+            </Button>
+            <Button fx:id="btnOuvrirDossier" styleClass="button-primary" text="Ouvrir le dossier">
+                <graphic><FontIcon iconLiteral="fth-folder" iconSize="14" /></graphic>
+            </Button>
+            <padding><Insets bottom="10.0" left="24.0" right="24.0" top="10.0" /></padding>
         </HBox>
 
-        <!-- ===== CONTENU DÉFILABLE ===== -->
+        <!-- ================= CONTENU DÉFILABLE ================= -->
         <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" VBox.vgrow="ALWAYS">
-            <VBox spacing="20" style="-fx-padding: 24;">
+            <VBox spacing="16">
+                <padding><Insets bottom="24.0" left="24.0" right="24.0" top="16.0" /></padding>
 
-                <!-- ===== BANDEAU PROFIL ÉLÈVE ===== -->
-                <VBox spacing="0" style="-fx-background-color: #16213A; -fx-background-radius: 12; -fx-padding: 20 24;">
-                    <HBox alignment="CENTER_LEFT" spacing="20">
+                <!-- ============ BANDEAU PROFIL ============ -->
+                <HBox alignment="CENTER_LEFT" spacing="20" styleClass="fiche-bandeau">
 
-                        <!-- Avatar / Photo -->
-                        <StackPane fx:id="avatarContainer" style="-fx-min-width: 90; -fx-min-height: 90; -fx-max-width: 90; -fx-max-height: 90;" />
+                    <!-- Photo : Eleve.photoPath, fallback initiales -->
+                    <StackPane fx:id="avatarContainer" styleClass="fiche-avatar-lg" />
 
-                        <!-- Nom et Infos principales -->
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <Label fx:id="lblNomComplet" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: 800;" text="Amina Benali" />
-                                <Label fx:id="badgeStatut" styleClass="tag-green" text="Actif" />
-                            </HBox>
-                            <Label fx:id="lblClasseSexe" style="-fx-text-fill: #94A3B8; -fx-font-size: 13px;" text="6ème A · Féminin" />
-
-                            <HBox spacing="15" style="-fx-padding: 6 0 0 0;">
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-calendar" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblDateNaissance" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="Né(e) le 12/03/2013" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-map-pin" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblLieuNaissance" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="Casablanca" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-user" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblNationalite" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="Marocaine" />
-                                </HBox>
-                            </HBox>
-                        </VBox>
-
-                        <!-- Statistiques rapides dans le bandeau -->
-                        <HBox alignment="CENTER" spacing="25">
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblMoyenneGenerale" style="-fx-text-fill: #16A34A; -fx-font-size: 24px; -fx-font-weight: 800;" text="15.5" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Moyenne" />
-                            </VBox>
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblTotalAbsences" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 800;" text="2" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Absences" />
-                            </VBox>
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblRangClasse" style="-fx-text-fill: #3B82F6; -fx-font-size: 24px; -fx-font-weight: 800;" text="5/6" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="≥14/20" />
-                            </VBox>
+                    <VBox spacing="5" HBox.hgrow="ALWAYS">
+                        <HBox alignment="CENTER_LEFT" spacing="10">
+                            <Label fx:id="lblNomComplet" styleClass="fiche-bandeau-nom" text="Amina BENALI" />
+                            <Label fx:id="badgeStatutEleve" styleClass="event-tag, tag-green" text="Actif" />
+                            <Label fx:id="badgeStatutInscription" styleClass="event-tag, tag-blue" text="Inscrit" />
                         </HBox>
-
-                    </HBox>
-                </VBox>
-
-                <!-- ===== GRILLE INFOS PERSONNELLES & RELEVÉ DE NOTES ===== -->
-                <GridPane hgap="20" vgap="20">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="35" />
-                        <ColumnConstraints percentWidth="65" />
-                    </columnConstraints>
-
-                    <!-- COLONNE GAUCHE : Informations personnelles + Contacts parents -->
-                    <VBox prefHeight="398.0" prefWidth="365.0" spacing="20" GridPane.columnIndex="0" GridPane.rowIndex="0">
-
-                        <!-- Carte Informations personnelles -->
-                        <VBox spacing="14" styleClass="input-container">
-                            <HBox alignment="CENTER_LEFT" spacing="8">
-                                <FontIcon iconLiteral="fth-user" iconSize="16" styleClass="icon-orange" />
-                                <Label styleClass="card-title" text="Informations personnelles" />
+                        <Label fx:id="lblClasseSexeAge" styleClass="fiche-bandeau-sub" text="6ème A · Féminin · 11 ans" />
+                        <HBox spacing="16">
+                            <HBox alignment="CENTER_LEFT" spacing="6">
+                                <FontIcon iconLiteral="fth-calendar" iconSize="13" styleClass="icon-orange" />
+                                <Label fx:id="lblDateNaissance" styleClass="fiche-bandeau-meta" text="12/03/2013" />
                             </HBox>
-                            <Separator />
-                            <VBox spacing="10">
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Adresse" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblAdresse" style="-fx-font-size: 12.5px; -fx-text-alignment: RIGHT;" styleClass="card-title" text="25, Rue des Oliviers, Casablanca" textAlignment="RIGHT" wrapText="true" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Groupe sanguin" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblGroupeSanguin" style="-fx-font-size: 12.5px;" styleClass="card-title" text="A+" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Date inscription" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblDateInscription" style="-fx-font-size: 12.5px;" styleClass="card-title" text="05/09/2023" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Matricule" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblMatricule" style="-fx-font-size: 12.5px;" styleClass="card-title" text="EDU-2024-0142" />
-                                </HBox>
-                            </VBox>
+                            <HBox alignment="CENTER_LEFT" spacing="6">
+                                <FontIcon iconLiteral="fth-map-pin" iconSize="13" styleClass="icon-orange" />
+                                <Label fx:id="lblLieuNaissance" styleClass="fiche-bandeau-meta" text="Douala" />
+                            </HBox>
+                            <HBox alignment="CENTER_LEFT" spacing="6">
+                                <FontIcon iconLiteral="fth-flag" iconSize="13" styleClass="icon-orange" />
+                                <Label fx:id="lblNationalite" styleClass="fiche-bandeau-meta" text="Camerounaise" />
+                            </HBox>
+                            <HBox alignment="CENTER_LEFT" spacing="6">
+                                <FontIcon iconLiteral="fth-log-in" iconSize="13" styleClass="icon-orange" />
+                                <Label fx:id="lblDateEntree" styleClass="fiche-bandeau-meta" text="Entré(e) le 05/09/2023" />
+                            </HBox>
+                        </HBox>
+                    </VBox>
+
+                    <!-- 4 KPI -->
+                    <HBox alignment="CENTER" spacing="0">
+                        <VBox alignment="CENTER" styleClass="fiche-kpi">
+                            <Label fx:id="lblMoyenne" styleClass="fiche-kpi-valeur, stat-success" text="15,50" />
+                            <Label fx:id="lblMoyenneLibelle" styleClass="fiche-kpi-libelle" text="MOYENNE T2" />
                         </VBox>
+                        <Region styleClass="fiche-kpi-sep" />
+                        <VBox alignment="CENTER" styleClass="fiche-kpi">
+                            <Label fx:id="lblRang" styleClass="fiche-kpi-valeur" text="5 / 42" />
+                            <Label styleClass="fiche-kpi-libelle" text="RANG" />
+                        </VBox>
+                        <Region styleClass="fiche-kpi-sep" />
+                        <VBox alignment="CENTER" styleClass="fiche-kpi">
+                            <Label fx:id="lblAbsencesHeures" styleClass="fiche-kpi-valeur" text="4 h" />
+                            <Label styleClass="fiche-kpi-libelle" text="ABSENCES" />
+                        </VBox>
+                        <Region styleClass="fiche-kpi-sep" />
+                        <VBox alignment="CENTER" styleClass="fiche-kpi">
+                            <Label fx:id="lblSoldeDu" styleClass="fiche-kpi-valeur, stat-danger" text="45 000" />
+                            <Label styleClass="fiche-kpi-libelle" text="SOLDE DÛ (FCFA)" />
+                        </VBox>
+                    </HBox>
+                </HBox>
 
-                        <!-- Carte Contacts parents -->
-                        <!-- Carte Contacts parents -->
-                        <VBox prefHeight="179.0" prefWidth="378.0" spacing="14" styleClass="input-container">
-                            <HBox alignment="CENTER_LEFT" spacing="8">
-                                <FontIcon iconLiteral="fth-users" iconSize="16" styleClass="icon-orange" />
-                                <Label styleClass="card-title" text="Contacts parents" />
+                <!-- ============ ALERTES (masqué si vide) ============ -->
+                <HBox fx:id="boxAlertes" managed="false" visible="false" spacing="10" styleClass="alerte-box">
+                    <!-- Rempli dynamiquement : Label.styleClass="alerte-item" + FontIcon fth-alert-triangle -->
+                </HBox>
+
+                <!-- ============ GRILLE 2 COLONNES ============ -->
+                <GridPane hgap="16" vgap="16">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50" />
+                        <ColumnConstraints percentWidth="50" />
+                    </columnConstraints>
+                    <rowConstraints>
+                        <RowConstraints vgrow="NEVER" />
+                        <RowConstraints vgrow="NEVER" />
+                        <RowConstraints vgrow="NEVER" />
+                    </rowConstraints>
+
+                    <!-- SCOLARITÉ -->
+                    <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <FontIcon iconLiteral="fth-award" iconSize="16" styleClass="icon-orange" />
+                            <Label styleClass="card-title" text="Scolarité" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblAnneeScolaire" styleClass="tag-neutral" text="2025-2026" />
+                        </HBox>
+                        <Separator />
+                        <GridPane hgap="16" vgap="9" styleClass="champ-grid">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50" />
+                                <ColumnConstraints percentWidth="50" />
+                            </columnConstraints>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label styleClass="champ-libelle" text="CLASSE" />
+                                <Label fx:id="lblClasse" styleClass="champ-valeur" text="6ème A (6A-M)" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label styleClass="champ-libelle" text="NIVEAU · FILIÈRE" />
+                                <Label fx:id="lblNiveauFiliere" styleClass="champ-valeur" text="6ème · Enseignement général" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label styleClass="champ-libelle" text="PROFESSEUR PRINCIPAL" />
+                                <Label fx:id="lblProfPrincipal" styleClass="champ-valeur" text="M. Ngono Jean-Paul" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label styleClass="champ-libelle" text="TYPE D'INSCRIPTION" />
+                                <Label fx:id="lblTypeInscription" styleClass="champ-valeur" text="Réinscription · Non redoublant" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                <Label styleClass="champ-libelle" text="RÉGIME · OPTIONS" />
+                                <Label fx:id="lblRegimeOptions" styleClass="champ-valeur" text="Externe · Cantine · Transport" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                <Label styleClass="champ-libelle" text="N° INSCRIPTION" />
+                                <Label fx:id="lblNumeroInscription" styleClass="champ-valeur" text="INS-2025-0142" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                <Label styleClass="champ-libelle" text="ANCIENNE ÉCOLE" />
+                                <Label fx:id="lblAncienneEcole" styleClass="champ-valeur" text="École Les Pigeons (12,50/20)" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                <Label styleClass="champ-libelle" text="ADRESSE" />
+                                <Label fx:id="lblAdresse" styleClass="champ-valeur" text="Bonamoussadi, Douala" wrapText="true" />
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+
+                    <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <FontIcon iconLiteral="fth-credit-card" iconSize="16" styleClass="icon-orange" />
+                            <Label styleClass="card-title" text="Situation financière" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="badgeStatutFacture" styleClass="event-tag, tag-orange" text="Partielle" />
+                        </HBox>
+                        <Separator />
+                        <GridPane hgap="16" vgap="9">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="50" />
+                                <ColumnConstraints percentWidth="50" />
+                            </columnConstraints>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <Label styleClass="champ-libelle" text="TOTAL FACTURÉ" />
+                                <Label fx:id="lblMontantNet" styleClass="champ-valeur" text="150 000 FCFA" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <Label styleClass="champ-libelle" text="REMISE ACCORDÉE" />
+                                <Label fx:id="lblRemise" styleClass="champ-valeur" text="10 000 FCFA" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <Label styleClass="champ-libelle" text="PAYÉ" />
+                                <Label fx:id="lblMontantPaye" styleClass="champ-valeur, stat-success" text="105 000 FCFA" />
+                            </VBox>
+                            <VBox styleClass="champ" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <Label styleClass="champ-libelle" text="RESTE À PAYER" />
+                                <Label fx:id="lblReste" styleClass="champ-valeur, stat-danger" text="45 000 FCFA" />
+                            </VBox>
+                        </GridPane>
+                        <VBox spacing="4">
+                            <ProgressBar fx:id="progressPaiement" maxWidth="Infinity" progress="0.7" styleClass="kpi-progress" />
+                            <HBox>
+                                <Label fx:id="lblPourcentPaye" styleClass="footer-info" text="70 % réglé" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblDernierPaiement" styleClass="footer-info" text="Dernier paiement : 02/11/2025 · Mobile Money" />
                             </HBox>
-                            <Separator />
-                            <VBox spacing="10">
-                                <Label fx:id="lblParentNom" styleClass="card-title" text="Benali Karim" />
-                                <Label fx:id="lblParentLien" styleClass="stat-label" text="Père · Ingénieur" />
-                                <HBox spacing="10" style="-fx-padding: 4 0 0 0;">
-                                    <!-- Appel téléphonique -->
-                                    <Button fx:id="btnAppelerParent" styleClass="btn-icon-light" text="06 12 34 56 78">
+                        </VBox>
+                        <HBox spacing="8">
+                            <Button fx:id="btnEncaisser" styleClass="button-primary" text="Encaisser">
+                                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
+                            </Button>
+                            <Button fx:id="btnVoirFactures" styleClass="btn-icon-light" text="Factures et reçus">
+                                <graphic><FontIcon iconLiteral="fth-file-text" iconSize="14" /></graphic>
+                            </Button>
+                        </HBox>
+                    </VBox>
+
+                    <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <FontIcon iconLiteral="fth-users" iconSize="16" styleClass="icon-orange" />
+                            <Label styleClass="card-title" text="Contacts" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label fx:id="lblNbParents" styleClass="footer-info" text="2 responsables" />
+                        </HBox>
+                        <Separator />
+                        <!-- Rempli dynamiquement : un .parent-row par ligne ParentEleve (voir contrôleur) -->
+                        <VBox fx:id="boxParents" spacing="10">
+                            <!-- Exemple statique d'une ligne, à reproduire en code -->
+                            <VBox spacing="6" styleClass="parent-row">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <Label styleClass="card-title" text="BENALI Karim" />
+                                    <Label styleClass="stat-label" text="Père · Ingénieur" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label styleClass="event-tag, tag-orange" text="Principal" />
+                                    <Label styleClass="event-tag, tag-green" text="Payeur" />
+                                    <Label styleClass="event-tag, tag-blue" text="Légal" />
+                                </HBox>
+                                <HBox spacing="8">
+                                    <Button styleClass="btn-icon-light" text="6 99 12 34 56">
                                         <graphic><FontIcon iconLiteral="fth-phone" iconSize="13" styleClass="icon-gray" /></graphic>
                                     </Button>
-
-                                    <!-- WhatsApp -->
-                                    <Button fx:id="btnWhatsappParent" styleClass="btn-icon-light" text="6 99 99 99 99">
+                                    <Button styleClass="btn-icon-light" text="WhatsApp">
                                         <graphic><FontIcon iconLiteral="fab-whatsapp" iconSize="13" styleClass="icon-whatsapp" /></graphic>
                                     </Button>
-
-                                    <!-- Email -->
-                                    <Button fx:id="btnEmailParent" styleClass="btn-icon-light" text="Email">
+                                    <Button styleClass="btn-icon-light" text="k.benali@mail.cm">
                                         <graphic><FontIcon iconLiteral="fth-mail" iconSize="13" styleClass="icon-gray" /></graphic>
                                     </Button>
                                 </HBox>
                             </VBox>
                         </VBox>
-
+                        <Separator />
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <FontIcon iconLiteral="fth-alert-circle" iconSize="14" styleClass="icon-red" />
+                            <Label styleClass="stat-label" text="Urgence santé" />
+                            <Label fx:id="lblUrgence" styleClass="champ-valeur" text="BENALI Fatou · 6 77 00 11 22" />
+                        </HBox>
                     </VBox>
 
-                    <!-- COLONNE DROITE : Relevé de notes -->
-                    <VBox spacing="14" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                    <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="1" GridPane.rowSpan="2">
                         <HBox alignment="CENTER_LEFT" spacing="8">
                             <FontIcon iconLiteral="fth-book-open" iconSize="16" styleClass="icon-orange" />
-                            <Label styleClass="card-title" text="Relevé de notes du Trimestre 2" />
+                            <Label styleClass="card-title" text="Relevé de notes" />
                             <Region HBox.hgrow="ALWAYS" />
-                     <ComboBox prefWidth="150.0" />
+                            <ComboBox fx:id="comboPeriode" prefWidth="150.0" promptText="Période" styleClass="special-combo" />
                         </HBox>
                         <Separator />
-
-                        <!-- Tableau des notes -->
-                        <TableView fx:id="tableNotes" prefHeight="310.0" styleClass="custom-table">
+                        <TableView fx:id="tableNotes" prefHeight="300.0" styleClass="custom-table" VBox.vgrow="ALWAYS">
                             <columns>
-                                <TableColumn fx:id="colMatiere" prefWidth="220.0" text="MATIÈRE" />
-                                <TableColumn fx:id="colNote" prefWidth="90.0" text="NOTE" />
-                                <TableColumn fx:id="colCoef" prefWidth="80.0" text="COEF" />
-                                <TableColumn fx:id="colAppreciation" prefWidth="210.0" text="APPRÉCIATION" />
+                                <TableColumn fx:id="colMatiere" prefWidth="200.0" text="MATIÈRE" />
+                                <TableColumn fx:id="colNote" prefWidth="70.0" text="NOTE" />
+                                <TableColumn fx:id="colCoef" prefWidth="60.0" text="COEF" />
+                                <TableColumn fx:id="colAppreciation" prefWidth="160.0" text="APPRÉCIATION" />
                             </columns>
+                            <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
                         </TableView>
+                        <HBox alignment="CENTER_LEFT" spacing="16" styleClass="table-footer">
+                            <Label fx:id="lblNbMatieres" styleClass="footer-info" text="9 matières" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Label styleClass="stat-label" text="Moyenne" />
+                            <Label fx:id="lblMoyennePeriode" styleClass="stat-number, stat-success" text="15,50 / 20" />
+                            <Label styleClass="stat-label" text="Rang" />
+                            <Label fx:id="lblRangPeriode" styleClass="stat-number" text="5 / 42" />
+                        </HBox>
                     </VBox>
 
-                    <rowConstraints>
-                        <RowConstraints />
-                    </rowConstraints>
-                </GridPane>
+                    <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                        <HBox alignment="CENTER_LEFT" spacing="8">
+                            <FontIcon iconLiteral="fth-clock" iconSize="16" styleClass="icon-orange" />
+                            <Label styleClass="card-title" text="Assiduité et santé" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Button fx:id="btnVoirAbsences" styleClass="btn-kebab-light" text="Tout voir">
+                                <graphic><FontIcon iconLiteral="fth-external-link" iconSize="13" styleClass="icon-gray" /></graphic>
+                            </Button>
+                        </HBox>
+                        <Separator />
+                        <HBox spacing="20">
+                            <VBox styleClass="champ" HBox.hgrow="ALWAYS">
+                                <Label styleClass="champ-libelle" text="TOTAL ABSENCES" />
+                                <Label fx:id="lblAbsTotal" styleClass="champ-valeur" text="4 h" />
+                            </VBox>
+                            <VBox styleClass="champ" HBox.hgrow="ALWAYS">
+                                <Label styleClass="champ-libelle" text="NON JUSTIFIÉES" />
+                                <Label fx:id="lblAbsNonJustifiees" styleClass="champ-valeur, stat-danger" text="1 h" />
+                            </VBox>
+                            <VBox styleClass="champ" HBox.hgrow="ALWAYS">
+                                <Label styleClass="champ-libelle" text="GROUPE SANGUIN" />
+                                <Label fx:id="lblGroupeSanguin" styleClass="champ-valeur" text="A+" />
+                            </VBox>
+                            <VBox styleClass="champ" HBox.hgrow="ALWAYS">
+                                <Label styleClass="champ-libelle" text="ALLERGIES" />
+                                <Label fx:id="lblAllergies" styleClass="champ-valeur" text="Arachide" wrapText="true" />
+                            </VBox>
+                        </HBox>
+                        <!-- 3 dernières absences : .absence-row générés en code -->
+                        <VBox fx:id="boxDernieresAbsences" spacing="6">
+                            <HBox alignment="CENTER_LEFT" spacing="10" styleClass="absence-row">
+                                <Label styleClass="event-date" text="18/11" />
+                                <Label styleClass="event-title" text="2 h · Maladie" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label styleClass="event-tag, tag-green" text="Justifiée" />
+                            </HBox>
+                        </VBox>
+                    </VBox>
 
+                </GridPane>
             </VBox>
         </ScrollPane>
     </VBox>

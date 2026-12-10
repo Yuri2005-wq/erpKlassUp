@@ -2595,3 +2595,217 @@
 .icon-whatsapp {
     -fx-icon-color: #25D366;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* ---------- Fiche élève : barre supérieure ---------- */
+.fiche-page .fiche-header-bar {
+    -fx-background-color: white;
+    -fx-border-color: #E2E8F0;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ---------- Bandeau profil navy ---------- */
+.fiche-page .fiche-bandeau {
+    -fx-background-color: -kl-navy;
+    -fx-background-radius: 12;
+    -fx-padding: 20 24;
+}
+
+.fiche-page .fiche-avatar-lg {
+    -fx-min-width: 84; -fx-pref-width: 84; -fx-max-width: 84;
+    -fx-min-height: 84; -fx-pref-height: 84; -fx-max-height: 84;
+    -fx-background-color: #2A3B61;
+    -fx-background-radius: 42;
+    -fx-border-color: -kl-orange;
+    -fx-border-width: 2;
+    -fx-border-radius: 42;
+}
+
+.fiche-page .fiche-avatar-lg .label {
+    -fx-text-fill: -kl-orange;
+    -fx-font-size: 26px;
+    -fx-font-weight: 800;
+}
+
+.fiche-page .fiche-bandeau-nom {
+    -fx-text-fill: white;
+    -fx-font-size: 21px;
+    -fx-font-weight: 800;
+}
+
+.fiche-page .fiche-bandeau-sub {
+    -fx-text-fill: #C7CEDE;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.fiche-page .fiche-bandeau-meta {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 12px;
+}
+
+/* KPI du bandeau */
+.fiche-page .fiche-kpi {
+    -fx-padding: 0 18 0 18;
+    -fx-spacing: 2;
+}
+
+.fiche-page .fiche-kpi-valeur {
+    -fx-text-fill: white;
+    -fx-font-size: 22px;
+    -fx-font-weight: 800;
+}
+
+.fiche-page .fiche-kpi-valeur.stat-success { -fx-text-fill: #4ADE80; }
+.fiche-page .fiche-kpi-valeur.stat-warning { -fx-text-fill: #F5A524; }
+.fiche-page .fiche-kpi-valeur.stat-danger  { -fx-text-fill: #F87171; }
+.fiche-page .fiche-kpi-valeur.stat-info    { -fx-text-fill: #60A5FA; }
+
+.fiche-page .fiche-kpi-libelle {
+    -fx-text-fill: #7E8CAE;
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+}
+
+.fiche-page .fiche-kpi-sep {
+    -fx-min-width: 1; -fx-max-width: 1;
+    -fx-min-height: 40;
+    -fx-background-color: rgba(255,255,255,0.10);
+}
+
+/* ---------- Bandeau d'alertes ---------- */
+.fiche-page .alerte-box {
+    -fx-background-color: #FFF3D6;
+    -fx-border-color: #F5A524;
+    -fx-border-width: 0 0 0 4;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10 14;
+    -fx-alignment: CENTER_LEFT;
+}
+
+.fiche-page .alerte-box.alerte-danger {
+    -fx-background-color: #FCE7E7;
+    -fx-border-color: #E5484D;
+}
+
+.fiche-page .alerte-item {
+    -fx-text-fill: #8A5A00;
+    -fx-font-size: 12.5px;
+    -fx-font-weight: 600;
+    -fx-graphic-text-gap: 6;
+}
+
+.fiche-page .alerte-box.alerte-danger .alerte-item { -fx-text-fill: #9B2C2C; }
+.fiche-page .alerte-item .ikonli-font-icon { -fx-icon-color: #D97706; }
+.fiche-page .alerte-box.alerte-danger .alerte-item .ikonli-font-icon { -fx-icon-color: #E5484D; }
+
+/* ---------- Paires libellé / valeur ---------- */
+.fiche-page .champ-libelle {
+    -fx-text-fill: #94A3B8;
+    -fx-font-size: 10.5px;
+    -fx-font-weight: 700;
+}
+
+.fiche-page .champ-valeur {
+    -fx-text-fill: #1E293B;
+    -fx-font-size: 13px;
+    -fx-font-weight: 600;
+}
+
+.fiche-page .champ-valeur.stat-success { -fx-text-fill: #16A34A; }
+.fiche-page .champ-valeur.stat-danger  { -fx-text-fill: #E5484D; }
+
+/* ---------- Ligne parent ---------- */
+.fiche-page .parent-row {
+    -fx-padding: 8 10;
+    -fx-background-color: #F8FAFC;
+    -fx-background-radius: 8;
+}
+
+.fiche-page .parent-row:hover {
+    -fx-background-color: #FEF9F0;
+}
+
+/* ---------- Ligne absence ---------- */
+.fiche-page .absence-row {
+    -fx-padding: 4 0;
+    -fx-border-color: transparent transparent #F1F5F9 transparent;
+}
+
+/* ---------- Boutons contacts plus compacts dans la fiche ---------- */
+.fiche-page .parent-row .btn-icon-light {
+    -fx-padding: 5 10;
+    -fx-font-size: 12px;
+}
+/* Entrée accentuée : le guichet de paiement */
+.nav-item.nav-item-accent {
+    -fx-background-color: rgba(245, 165, 36, 0.12);
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: 700;
+    -fx-border-color: #F5A524 transparent transparent transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-background-insets: 0 0 0 3;
+}
+.nav-item.nav-item-accent .ikonli-font-icon { -fx-icon-color: #F5A524; }
+.nav-item.nav-item-accent:hover { -fx-background-color: rgba(245, 165, 36, 0.20); }
+
+/* Badge rouge d'impayés dans la sidebar */
+.nav-badge {
+    -fx-background-color: #E5484D;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-font-size: 10px;
+    -fx-font-weight: 700;
+    -fx-padding: 1 7 1 7;
+}
+
+/* Pastille verte : session de caisse ouverte */
+.nav-dot-live {
+    -fx-min-width: 8; -fx-max-width: 8;
+    -fx-min-height: 8; -fx-max-height: 8;
+    -fx-background-radius: 4;
+    -fx-background-color: #16A34A;
+    -fx-effect: dropshadow(gaussian, rgba(22,163,74,0.6), 5, 0.4, 0, 0);
+}
+.nav-dot-live.alerte {
+    -fx-background-color: #F5A524;
+    -fx-effect: dropshadow(gaussian, rgba(245,165,36,0.6), 5, 0.4, 0, 0);
+}

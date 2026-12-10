@@ -194,9 +194,7 @@ public class AlertUtil {
 
         // Ajuster la hauteur max du ScrollPane selon la taille disponible
         // après que la scène ait sa taille préférée
-        stage.setOnShown(e -> {
-            WindowsTitleBar.setTitleBarColor(stage, APP_BAR_COLOR);
-        });
+        WindowsTitleBar.installer(stage, APP_BAR_COLOR);
 
         /* ─────────── ICÔNE ─────────── */
         try {
@@ -276,7 +274,7 @@ public class AlertUtil {
             stage.getIcons().add(new Image(HelloApplication.class.getResourceAsStream("logo.png")));
         } catch (Exception ignored) {}
 
-        stage.setOnShown(e -> WindowsTitleBar.setTitleBarColor(stage, APP_BAR_COLOR));
+        WindowsTitleBar.installer(stage, APP_BAR_COLOR);
 
         stage.showAndWait();
 

@@ -63,7 +63,7 @@ public final class NavigationUtil {
             currentStage.setTitle("KlassUp - Connexion");
             currentStage.centerOnScreen();
 
-            WindowsTitleBar.setTitleBarColor(currentStage, "#16213A");
+            WindowsTitleBar.installer(currentStage, "#16213A");
 
             loginRoot.setOpacity(0);
             FadeTransition fadeIn = new FadeTransition(Duration.millis(220), loginRoot);
@@ -110,7 +110,7 @@ public final class NavigationUtil {
             currentStage.setTitle("KlassUp - Connexion");
             currentStage.centerOnScreen();
 
-            WindowsTitleBar.setTitleBarColor(currentStage, "#16213A");
+            WindowsTitleBar.installer(currentStage, "#16213A");
 
             loginRoot.setOpacity(0);
             FadeTransition fadeIn = new FadeTransition(Duration.millis(220), loginRoot);

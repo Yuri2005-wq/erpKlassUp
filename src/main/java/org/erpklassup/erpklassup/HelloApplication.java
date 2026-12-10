@@ -24,11 +24,11 @@ public class HelloApplication extends Application {
 
     @Override
     public void start(Stage stage) throws IOException {
-//        Database.initializeDatabase();
+        Database.initializeDatabase();
         Thread.setDefaultUncaughtExceptionHandler((thread, exception) -> {
             exception.printStackTrace();
-            Platform.runLater(() ->
-                    new Alert(Alert.AlertType.ERROR, "Erreur inattendue : " + exception.getMessage()).showAndWait());
+            Platform.runLater(() -> AlertUtil.afficherErreur(
+                    "Erreur inattendue", String.valueOf(exception.getMessage())));
         });
 
         stage.initStyle(StageStyle.DECORATED);
@@ -45,13 +45,8 @@ public class HelloApplication extends Application {
         stage.setScene(scene);
         stage.getIcons().add(new Image(HelloApplication.class.getResourceAsStream("logo.png")));
 
-        stage.setOpacity(0);
-        stage.show(); // crée le HWND natif — obligatoire avant tout appel DWM
-
-        WindowsTitleBar.setTitleBarColor(stage, APP_BAR_COLOR);
-        WindowsTitleBar.enregistrerStage(stage); // met en cache le HWND pour toute la suite de l'appli
-
-        stage.setOpacity(1);
+        WindowsTitleBar.installer(stage);
+        stage.show();
 
         // Gestion de la fermeture de la fenêtre avec alerte de confirmation
         stage.setOnCloseRequest(event -> {

@@ -2,214 +2,342 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.SeparatorMenuItem?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
-<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Rectangle?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<StackPane prefHeight="750.0" prefWidth="1020.0" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.FicheEleveController">
+<StackPane fx:id="rootStack" prefHeight="750.0" prefWidth="1020.0" stylesheets="@../../style.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Academique.DossierEleveController">
 
-    <VBox spacing="0" styleClass="fiche-page">
+    <VBox spacing="0" styleClass="dossier-page">
 
-        <!-- ===== EN-TÊTE DE LA PAGE ===== -->
-        <HBox alignment="CENTER_LEFT" spacing="15" style="-fx-background-color: white; -fx-padding: 16 24; -fx-border-color: #E2E8F0; -fx-border-width: 0 0 1 0;">
-            <Button fx:id="btnRetour" style="-fx-background-color: transparent; -fx-cursor: hand;">
+        <!-- ================= BARRE SUPERIEURE ================= -->
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="dossier-header-bar">
+            <Button fx:id="btnRetour" styleClass="btn-ghost">
                 <graphic><FontIcon iconLiteral="fth-arrow-left" iconSize="16" styleClass="icon-orange" /></graphic>
             </Button>
-            <VBox spacing="2">
-                <Label styleClass="page-title" text="Fiche Élève" />
-                <Label fx:id="lblMatriculeTitre" styleClass="page-subtitle" text="Matricule : —" />
+            <VBox spacing="1">
+                <Label styleClass="page-title" text="Dossier élève" />
+                <HBox alignment="CENTER_LEFT" spacing="6">
+                    <Label styleClass="page-subtitle" text="Élèves" />
+                    <Label styleClass="breadcrumb-separator" text="›" />
+                    <Label fx:id="lblMatriculeTitre" styleClass="page-subtitle" text="EDU-2024-0142" />
+                    <Label styleClass="breadcrumb-separator" text="›" />
+                    <Label styleClass="page-subtitle" text="Dossier" />
+                </HBox>
             </VBox>
-
             <Region HBox.hgrow="ALWAYS" />
-
-            <!-- Sélecteur d'année scolaire (ajouté) -->
-            <HBox alignment="CENTER_LEFT" spacing="8">
-                <Label text="Année :" styleClass="stat-label" />
-                <ComboBox fx:id="comboAnneeReference" prefWidth="130" styleClass="special-combo" />
-            </HBox>
-
-            <Button fx:id="btnVoirDossier" styleClass="btn-icon-light" text="Voir le Dossier">
-                <graphic><FontIcon iconLiteral="fth-folder" /></graphic>
+            <Button fx:id="btnFicheRapide" styleClass="btn-icon-light" text="Fiche rapide">
+                <graphic><FontIcon iconLiteral="fth-eye" iconSize="14" /></graphic>
             </Button>
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Button fx:id="btnExporterPdf" styleClass="btn-icon-light" text="Exporter PDF">
-                    <graphic><FontIcon iconLiteral="fth-download" iconSize="15" /></graphic>
-                </Button>
-                <Button fx:id="btnModifier" styleClass="button-primary" text="Modifier">
-                    <graphic><FontIcon iconLiteral="fth-edit-2" iconSize="15" styleClass="icon-navy" /></graphic>
-                </Button>
-            </HBox>
+            <MenuButton fx:id="menuImprimer" styleClass="btn-icon-light" text="Imprimer">
+                <graphic><FontIcon iconLiteral="fth-printer" iconSize="14" /></graphic>
+                <items>
+                    <MenuItem fx:id="miCertificatScolarite" text="Certificat de scolarité" />
+                    <MenuItem fx:id="miAttestationInscription" text="Attestation d'inscription" />
+                    <MenuItem fx:id="miFicheIdentification" text="Fiche d'identification" />
+                    <MenuItem fx:id="miReleveCompte" text="Relevé de compte" />
+                    <SeparatorMenuItem />
+                    <MenuItem fx:id="miDossierComplet" text="Dossier complet (PDF)" />
+                </items>
+            </MenuButton>
+            <MenuButton fx:id="menuActions" styleClass="button-primary" text="Actions">
+                <graphic><FontIcon iconLiteral="fth-more-horizontal" iconSize="14" /></graphic>
+                <items>
+                    <MenuItem fx:id="miChangerClasse" text="Changer de classe" />
+                    <MenuItem fx:id="miCreerComptePortail" text="Créer un compte portail" />
+                    <SeparatorMenuItem />
+                    <MenuItem fx:id="miProononcerSortie" text="Prononcer une sortie" />
+                    <MenuItem fx:id="miReintegrer" text="Réintégrer l'élève" />
+                    <SeparatorMenuItem />
+                    <MenuItem fx:id="miFusionner" text="Fusionner un doublon" />
+                    <MenuItem fx:id="miArchiver" text="Archiver" />
+                </items>
+            </MenuButton>
+            <padding><Insets bottom="10.0" left="24.0" right="24.0" top="10.0" /></padding>
         </HBox>
 
-        <!-- ===== CONTENU DÉFILABLE ===== -->
-        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" VBox.vgrow="ALWAYS">
-            <VBox spacing="20" style="-fx-padding: 24;">
+        <!-- ================= EN-TETE PERSISTANTE ================= -->
+        <HBox alignment="CENTER_LEFT" spacing="18" styleClass="dossier-entete">
+            <StackPane fx:id="avatarContainer" />
+            <VBox spacing="4" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <Label fx:id="lblNomComplet" styleClass="dossier-nom" text="Amina BENALI" />
+                    <Label fx:id="badgeStatutEleve" styleClass="event-tag, tag-green" text="Actif" />
+                    <Label fx:id="badgeStatutInscription" styleClass="event-tag, tag-blue" text="Inscrit" />
+                </HBox>
+                <Label fx:id="lblLigneScolarite" styleClass="dossier-sub" text="EDU-2024-0142 · 6ème A · 2025-2026" />
+                <Label fx:id="lblLigneIdentite" styleClass="dossier-meta" text="Féminin · 11 ans · Née le 12/03/2013 à Douala · Camerounaise" />
+            </VBox>
+            <VBox alignment="CENTER_RIGHT" spacing="6" minWidth="260">
+                <HBox alignment="CENTER_RIGHT" spacing="8">
+                    <Label styleClass="champ-libelle" text="COMPLÉTUDE DU DOSSIER" />
+                    <Label fx:id="lblCompletude" styleClass="champ-valeur" text="6 / 8 pièces" />
+                </HBox>
+                <ProgressBar fx:id="progressCompletude" maxWidth="Infinity" prefWidth="260" progress="0.75" styleClass="kpi-progress" />
+                <Label fx:id="lblDerniereModif" styleClass="footer-info" text="Modifié le 02/11/2025 par M. Ngono" />
+            </VBox>
+            <padding><Insets bottom="14.0" left="24.0" right="24.0" top="14.0" /></padding>
+        </HBox>
 
-                <!-- ===== BANDEAU PROFIL ÉLÈVE ===== -->
-                <VBox spacing="0" style="-fx-background-color: #16213A; -fx-background-radius: 12; -fx-padding: 20 24;">
-                    <HBox alignment="CENTER_LEFT" spacing="20">
+        <!-- ================= ALERTES (masque si vide) ================= -->
+        <HBox fx:id="boxAlertes" managed="false" visible="false" spacing="10" styleClass="alerte-box">
+            <VBox.margin><Insets left="24.0" right="24.0" top="12.0" /></VBox.margin>
+        </HBox>
 
-                        <!-- Avatar / Photo avec clip rectangulaire arrondi -->
-                        <StackPane style="-fx-min-width: 75; -fx-min-height: 75; -fx-max-width: 75; -fx-max-height: 75;">
-                            <Rectangle arcWidth="12" arcHeight="12" width="75" height="75" fill="#2A3B61" />
-                            <ImageView fx:id="imgAvatar" fitHeight="75" fitWidth="75" preserveRatio="true">
-                                <clip>
-                                    <Rectangle arcWidth="12" arcHeight="12" width="75" height="75" />
-                                </clip>
-                            </ImageView>
-                            <Label fx:id="lblAvatarInitials" style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;" text="AB" />
-                        </StackPane>
+        <!-- ================= ONGLETS ================= -->
+        <TabPane fx:id="tabPane" styleClass="top-tab-pane, tabs-arrondis-structure" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+            <VBox.margin><Insets bottom="20.0" left="24.0" right="24.0" top="14.0" /></VBox.margin>
 
-                        <!-- Nom et Infos principales -->
-                        <VBox spacing="4" HBox.hgrow="ALWAYS">
-                            <HBox alignment="CENTER_LEFT" spacing="10">
-                                <Label fx:id="lblNomComplet" style="-fx-text-fill: white; -fx-font-size: 20px; -fx-font-weight: 800;" text="Nom Prénom" />
-                                <Label fx:id="badgeStatut" styleClass="tag-green" text="Actif" />
-                            </HBox>
-                            <Label fx:id="lblClasseSexe" style="-fx-text-fill: #94A3B8; -fx-font-size: 13px;" text="Classe · Sexe" />
+            <!-- ============ ONGLET IDENTITE ============ -->
+            <Tab fx:id="tabIdentite" text="Identité">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
+                    <VBox spacing="16">
+                        <padding><Insets bottom="20.0" left="20.0" right="20.0" top="16.0" /></padding>
 
-                            <HBox spacing="15" style="-fx-padding: 6 0 0 0;">
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-calendar" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblDateNaissance" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="Né(e) le —" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-map-pin" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblLieuNaissance" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="—" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT" spacing="6">
-                                    <FontIcon iconLiteral="fth-user" iconSize="13" styleClass="icon-orange" />
-                                    <Label fx:id="lblNationalite" style="-fx-text-fill: #CBD5E1; -fx-font-size: 12px;" text="—" />
-                                </HBox>
-                            </HBox>
-                        </VBox>
-
-                        <!-- Statistiques rapides dans le bandeau -->
-                        <HBox alignment="CENTER" spacing="25">
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblMoyenneGenerale" style="-fx-text-fill: #16A34A; -fx-font-size: 24px; -fx-font-weight: 800;" text="—" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Moyenne" />
-                            </VBox>
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblTotalAbsences" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: 800;" text="—" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Absences" />
-                            </VBox>
-                            <VBox alignment="CENTER">
-                                <Label fx:id="lblRangClasse" style="-fx-text-fill: #3B82F6; -fx-font-size: 24px; -fx-font-weight: 800;" text="—" />
-                                <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11px; -fx-font-weight: 600;" text="Rang" />
-                            </VBox>
+                        <!-- Barre d'onglet -->
+                        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="onglet-barre">
+                            <Label styleClass="card-title" text="Informations d'identité" />
+                            <Label fx:id="lblIdentiteNonSauve" managed="false" visible="false" styleClass="event-tag, tag-orange" text="Modifications non enregistrées" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Button fx:id="btnIdentiteAnnuler" managed="false" visible="false" styleClass="btn-icon-light" text="Annuler" />
+                            <Button fx:id="btnIdentiteEnregistrer" managed="false" visible="false" styleClass="button-primary" text="Enregistrer">
+                                <graphic><FontIcon iconLiteral="fth-check" iconSize="14" /></graphic>
+                            </Button>
+                            <Button fx:id="btnIdentiteModifier" styleClass="btn-icon-light" text="Modifier">
+                                <graphic><FontIcon iconLiteral="fth-edit-2" iconSize="14" /></graphic>
+                            </Button>
                         </HBox>
 
-                    </HBox>
-                </VBox>
+                        <GridPane hgap="16" vgap="16">
+                            <columnConstraints>
+                                <ColumnConstraints percentWidth="62" />
+                                <ColumnConstraints percentWidth="38" />
+                            </columnConstraints>
 
-                <!-- ===== GRILLE INFOS PERSONNELLES & RELEVÉ DE NOTES ===== -->
-                <GridPane hgap="20" vgap="20">
-                    <columnConstraints>
-                        <ColumnConstraints percentWidth="35" />
-                        <ColumnConstraints percentWidth="65" />
-                    </columnConstraints>
-
-                    <!-- COLONNE GAUCHE -->
-                    <VBox spacing="20" GridPane.columnIndex="0" GridPane.rowIndex="0">
-
-                        <!-- Carte Informations personnelles -->
-                        <VBox spacing="14" styleClass="input-container">
-                            <HBox alignment="CENTER_LEFT" spacing="8">
-                                <FontIcon iconLiteral="fth-user" iconSize="16" styleClass="icon-orange" />
-                                <Label styleClass="card-title" text="Informations personnelles" />
-                            </HBox>
-                            <Separator />
-                            <VBox spacing="10">
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Adresse" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblAdresse" style="-fx-font-size: 12.5px;" styleClass="card-title" text="—" textAlignment="RIGHT" wrapText="true" />
+                            <!-- Etat civil -->
+                            <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <FontIcon iconLiteral="fth-user" iconSize="16" styleClass="icon-orange" />
+                                    <Label styleClass="card-title" text="État civil" />
                                 </HBox>
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Groupe sanguin" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblGroupeSanguin" style="-fx-font-size: 12.5px;" styleClass="card-title" text="—" />
-                                </HBox>
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Date inscription" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblDateInscription" style="-fx-font-size: 12.5px;" styleClass="card-title" text="—" />
-                                </HBox>
-                                <!-- Matricule : seule occurrence (retiré du titre) -->
-                                <HBox alignment="CENTER_LEFT">
-                                    <Label styleClass="stat-label" text="Matricule" />
-                                    <Region HBox.hgrow="ALWAYS" />
-                                    <Label fx:id="lblMatricule" style="-fx-font-size: 12.5px;" styleClass="card-title" text="—" />
-                                </HBox>
+                                <Separator />
+                                <GridPane hgap="14" vgap="10" styleClass="form-grid">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="50" />
+                                        <ColumnConstraints percentWidth="50" />
+                                    </columnConstraints>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                        <Label styleClass="champ-libelle" text="MATRICULE" />
+                                        <TextField fx:id="tfMatricule" editable="false" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                        <Label styleClass="champ-libelle" text="SEXE *" />
+                                        <ComboBox fx:id="cbSexe" maxWidth="Infinity" styleClass="special-combo" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                        <Label styleClass="champ-libelle" text="NOM *" />
+                                        <TextField fx:id="tfNom" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                        <Label styleClass="champ-libelle" text="PRÉNOM *" />
+                                        <TextField fx:id="tfPrenom" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="2">
+                                        <Label styleClass="champ-libelle" text="DATE DE NAISSANCE" />
+                                        <DatePicker fx:id="dpDateNaissance" maxWidth="Infinity" styleClass="date-picker-custom" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                                        <Label styleClass="champ-libelle" text="LIEU DE NAISSANCE" />
+                                        <TextField fx:id="tfLieuNaissance" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="3">
+                                        <Label styleClass="champ-libelle" text="NATIONALITÉ" />
+                                        <TextField fx:id="tfNationalite" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="3">
+                                        <Label styleClass="champ-libelle" text="SITUATION FAMILIALE" />
+                                        <ComboBox fx:id="cbSituationFamiliale" maxWidth="Infinity" styleClass="special-combo" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.columnSpan="2" GridPane.rowIndex="4">
+                                        <Label styleClass="champ-libelle" text="ADRESSE" />
+                                        <TextArea fx:id="taAdresse" prefRowCount="2" wrapText="true" styleClass="champ-lecture" />
+                                    </VBox>
+                                </GridPane>
                             </VBox>
+
+                            <!-- Photo -->
+                            <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <FontIcon iconLiteral="fth-camera" iconSize="16" styleClass="icon-orange" />
+                                    <Label styleClass="card-title" text="Photo" />
+                                </HBox>
+                                <Separator />
+                                <VBox fx:id="zonePhoto" alignment="CENTER" spacing="10" styleClass="zone-depot">
+                                    <StackPane fx:id="apercuPhoto" />
+                                    <Label styleClass="stat-label" text="Glissez une photo ici ou" />
+                                    <Button fx:id="btnParcourirPhoto" styleClass="btn-icon-light" text="Parcourir">
+                                        <graphic><FontIcon iconLiteral="fth-upload" iconSize="14" /></graphic>
+                                    </Button>
+                                    <Label styleClass="footer-info" text="JPG ou PNG · 2 Mo max · format identité" />
+                                </VBox>
+                            </VBox>
+
+                            <!-- Acte de naissance -->
+                            <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <FontIcon iconLiteral="fth-file-text" iconSize="16" styleClass="icon-orange" />
+                                    <Label styleClass="card-title" text="Acte de naissance" />
+                                    <Region HBox.hgrow="ALWAYS" />
+                                    <Label fx:id="badgeActe" styleClass="event-tag, tag-green" text="Pièce déposée" />
+                                </HBox>
+                                <Separator />
+                                <GridPane hgap="14" vgap="10">
+                                    <columnConstraints>
+                                        <ColumnConstraints percentWidth="50" />
+                                        <ColumnConstraints percentWidth="50" />
+                                    </columnConstraints>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="0">
+                                        <Label styleClass="champ-libelle" text="N° ACTE DE NAISSANCE" />
+                                        <TextField fx:id="tfNumeroActe" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                                        <Label styleClass="champ-libelle" text="CENTRE D'ÉTAT CIVIL" />
+                                        <TextField fx:id="tfCentreEtatCivil" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4" GridPane.columnIndex="0" GridPane.rowIndex="1">
+                                        <CheckBox fx:id="ckJugementSuppletif" styleClass="check-box-custom" text="L'acte est un jugement supplétif" />
+                                    </VBox>
+                                    <VBox fx:id="boxJugement" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                        <Label styleClass="champ-libelle" text="N° JUGEMENT SUPPLÉTIF" />
+                                        <TextField fx:id="tfNumeroJugement" styleClass="champ-lecture" />
+                                    </VBox>
+                                </GridPane>
+                            </VBox>
+
+                            <!-- Provenance -->
+                            <VBox spacing="12" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                                <HBox alignment="CENTER_LEFT" spacing="8">
+                                    <FontIcon iconLiteral="fth-log-in" iconSize="16" styleClass="icon-orange" />
+                                    <Label styleClass="card-title" text="Provenance" />
+                                </HBox>
+                                <Separator />
+                                <VBox spacing="10">
+                                    <VBox spacing="4">
+                                        <Label styleClass="champ-libelle" text="ANCIENNE ÉCOLE" />
+                                        <TextField fx:id="tfAncienneEcole" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4">
+                                        <Label styleClass="champ-libelle" text="NOTE DU BULLETIN D'ENTRÉE (/20)" />
+                                        <TextField fx:id="tfNoteBulletin" styleClass="champ-lecture" />
+                                    </VBox>
+                                    <VBox spacing="4">
+                                        <Label styleClass="champ-libelle" text="DATE D'ENTRÉE DANS L'ÉTABLISSEMENT" />
+                                        <DatePicker fx:id="dpDateEntree" maxWidth="Infinity" styleClass="date-picker-custom" />
+                                    </VBox>
+                                </VBox>
+                            </VBox>
+                        </GridPane>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <!-- ============ ONGLET FAMILLE ============ -->
+            <Tab fx:id="tabFamille" text="Famille">
+                <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll">
+                    <VBox spacing="16">
+                        <padding><Insets bottom="20.0" left="20.0" right="20.0" top="16.0" /></padding>
+
+                        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="onglet-barre">
+                            <Label styleClass="card-title" text="Responsables de l'élève" />
+                            <Label fx:id="lblNbResponsables" styleClass="footer-info" text="2 responsables" />
+                            <Region HBox.hgrow="ALWAYS" />
+                            <Button fx:id="btnLierResponsable" styleClass="button-primary" text="Lier un responsable">
+                                <graphic><FontIcon iconLiteral="fth-user-plus" iconSize="14" /></graphic>
+                            </Button>
+                        </HBox>
+
+                        <VBox spacing="12" styleClass="input-container">
+                            <TableView fx:id="tableResponsables" prefHeight="220.0" styleClass="custom-table">
+                                <columns>
+                                    <TableColumn fx:id="colRespNom" prefWidth="220.0" text="RESPONSABLE" />
+                                    <TableColumn fx:id="colRespLien" prefWidth="90.0" text="LIEN" />
+                                    <TableColumn fx:id="colRespRoles" prefWidth="220.0" text="RÔLES" />
+                                    <TableColumn fx:id="colRespTelephone" prefWidth="130.0" text="TÉLÉPHONE" />
+                                    <TableColumn fx:id="colRespEmail" prefWidth="170.0" text="EMAIL" />
+                                    <TableColumn fx:id="colRespPortail" prefWidth="90.0" text="PORTAIL" />
+                                    <TableColumn fx:id="colRespActions" prefWidth="100.0" text="" />
+                                </columns>
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
+                            </TableView>
                         </VBox>
 
-                        <!-- Carte Contacts parents -->
-                        <VBox spacing="14" styleClass="input-container">
+                        <VBox spacing="12" styleClass="input-container">
                             <HBox alignment="CENTER_LEFT" spacing="8">
                                 <FontIcon iconLiteral="fth-users" iconSize="16" styleClass="icon-orange" />
-                                <Label styleClass="card-title" text="Contacts parents" />
+                                <Label styleClass="card-title" text="Fratrie dans l'établissement" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Label fx:id="lblNbFratrie" styleClass="footer-info" text="1 frère ou sœur" />
                             </HBox>
                             <Separator />
-                            <VBox spacing="10">
-                                <Label fx:id="lblParentNom" styleClass="card-title" text="—" />
-                                <Label fx:id="lblParentLien" styleClass="stat-label" text="—" />
-                                <HBox spacing="10" style="-fx-padding: 4 0 0 0;">
-                                    <Button fx:id="btnAppelerParent" styleClass="btn-icon-light" text="+237 6XX XX XX XX">
-                                        <graphic><FontIcon iconLiteral="fth-phone" iconSize="13" styleClass="icon-gray" /></graphic>
-                                    </Button>
-                                    <Button fx:id="btnEmailParent" styleClass="btn-icon-light" text="Email">
-                                        <graphic><FontIcon iconLiteral="fth-mail" iconSize="13" styleClass="icon-gray" /></graphic>
-                                    </Button>
-                                </HBox>
-                            </VBox>
+                            <TableView fx:id="tableFratrie" prefHeight="140.0" styleClass="custom-table">
+                                <columns>
+                                    <TableColumn fx:id="colFratrieNom" prefWidth="240.0" text="ÉLÈVE" />
+                                    <TableColumn fx:id="colFratrieClasse" prefWidth="120.0" text="CLASSE" />
+                                    <TableColumn fx:id="colFratrieStatut" prefWidth="100.0" text="STATUT" />
+                                    <TableColumn fx:id="colFratrieSolde" prefWidth="140.0" text="SOLDE DÛ" />
+                                    <TableColumn fx:id="colFratrieParentCommun" prefWidth="200.0" text="RESPONSABLE COMMUN" />
+                                </columns>
+                                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
+                            </TableView>
                         </VBox>
-
                     </VBox>
+                </ScrollPane>
+            </Tab>
 
-                    <!-- COLONNE DROITE : Relevé de notes -->
-                    <VBox spacing="14" styleClass="input-container" GridPane.columnIndex="1" GridPane.rowIndex="0">
-                        <HBox alignment="CENTER_LEFT" spacing="8">
-                            <FontIcon iconLiteral="fth-book-open" iconSize="16" styleClass="icon-orange" />
-                            <!-- Titre dynamique -->
-                            <Label fx:id="lblTitreReleve" styleClass="card-title" text="Relevé de notes" />
-                            <Region HBox.hgrow="ALWAYS" />
-                            <!-- ComboBox identifiée -->
-                            <ComboBox fx:id="comboPeriodeReleve" prefWidth="150" styleClass="special-combo" />
-                        </HBox>
-                        <Separator />
-
-                        <!-- Tableau des notes -->
-                        <TableView fx:id="tableNotes" prefHeight="310.0" styleClass="custom-table">
-                            <columns>
-                                <TableColumn fx:id="colMatiere" prefWidth="220.0" text="MATIÈRE" />
-                                <TableColumn fx:id="colNote" prefWidth="90.0" text="NOTE" />
-                                <TableColumn fx:id="colCoef" prefWidth="80.0" text="COEF" />
-                                <TableColumn fx:id="colAppreciation" prefWidth="210.0" text="APPRÉCIATION" />
-                            </columns>
-                        </TableView>
-                    </VBox>
-
-                    <rowConstraints>
-                        <RowConstraints />
-                    </rowConstraints>
-                </GridPane>
-
-            </VBox>
-        </ScrollPane>
+            <!-- ============ AUTRES ONGLETS : un fx:include par onglet ============ -->
+            <Tab fx:id="tabScolarite" text="Scolarité">
+                <fx:include fx:id="ongletScolarite" source="dossier/ongletScolarite.fxml" />
+            </Tab>
+            <Tab fx:id="tabFinances" text="Finances">
+                <fx:include fx:id="ongletFinances" source="dossier/ongletFinances.fxml" />
+            </Tab>
+            <Tab fx:id="tabResultats" text="Résultats">
+                <fx:include fx:id="ongletResultats" source="dossier/ongletResultats.fxml" />
+            </Tab>
+            <Tab fx:id="tabAssiduite" text="Assiduité">
+                <fx:include fx:id="ongletAssiduite" source="dossier/ongletAssiduite.fxml" />
+            </Tab>
+            <Tab fx:id="tabSante" text="Santé">
+                <fx:include fx:id="ongletSante" source="dossier/ongletSante.fxml" />
+            </Tab>
+            <Tab fx:id="tabDocuments" text="Documents">
+                <fx:include fx:id="ongletDocuments" source="dossier/ongletDocuments.fxml" />
+            </Tab>
+            <Tab fx:id="tabJournal" text="Journal">
+                <fx:include fx:id="ongletJournal" source="dossier/ongletJournal.fxml" />
+            </Tab>
+        </TabPane>
     </VBox>
 </StackPane>

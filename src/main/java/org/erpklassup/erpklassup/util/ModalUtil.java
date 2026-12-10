@@ -69,8 +69,9 @@ public class ModalUtil {
                 // Pas d'icône → pas grave
             }
 
+            WindowsTitleBar.installer(stage, APP_BAR_COLOR);
+
             stage.show();
-            WindowsTitleBar.setTitleBarColor(stage, APP_BAR_COLOR);
 
             return loader.getController();
 
@@ -172,8 +173,9 @@ public class ModalUtil {
             // ==========================================
             // 5. Afficher + couleur de la barre de titre
             // ==========================================
+            WindowsTitleBar.installer(stage, APP_BAR_COLOR);
+
             stage.show();
-            WindowsTitleBar.setTitleBarColor(stage, APP_BAR_COLOR);
 
             return loader.getController();
 

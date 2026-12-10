@@ -2025,6 +2025,8 @@ CREATE TABLE IF NOT EXISTS TypeFrais (
     codeFrais VARCHAR(20) NOT NULL,
     libelle VARCHAR(100) NOT NULL,
     description VARCHAR(255) NULL,
+    categorie VARCHAR(30) NOT NULL DEFAULT 'DIVERS',
+    beneficiaire VARCHAR(10) NOT NULL DEFAULT 'ECOLE',
     estObligatoireInscription TINYINT(1) NOT NULL DEFAULT 1,
     ordreAffichage INT NOT NULL DEFAULT 1,
     version BIGINT DEFAULT 1,
@@ -2035,7 +2037,9 @@ CREATE TABLE IF NOT EXISTS TypeFrais (
     PRIMARY KEY (idTypeFrais),
     UNIQUE KEY uq_typefrais_code_actif (codeFrais_actif, idEcole),
     INDEX idx_tf_sync (idEcole, updated_at, version),
-    CONSTRAINT fk_tf_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole)
+    CONSTRAINT fk_tf_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
+    CONSTRAINT chk_tf_categorie CHECK (categorie IN ('SCOLARITE', 'FRAIS_INSCRIPTION', 'APEE', 'EXAMEN', 'PENSION', 'TRANSPORT', 'CANTINE', 'TENUE', 'ASSURANCE', 'DIVERS')),
+    CONSTRAINT chk_tf_beneficiaire CHECK (beneficiaire IN ('ECOLE', 'APEE'))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
@@ -2066,9 +2070,8 @@ CREATE TABLE IF NOT EXISTS Tarification (
     CONSTRAINT chk_tar_montant CHECK (montant >= 0)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
 CREATE TABLE IF NOT EXISTS Facture (
-    idFacture VARCHAR(50) NOT NULL,
+                                       idFacture VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
     idAnnee VARCHAR(50) NOT NULL,
@@ -2081,7 +2084,11 @@ CREATE TABLE IF NOT EXISTS Facture (
     montantNet DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     montantPaye DECIMAL(12,2) NOT NULL DEFAULT 0.00,
     statut ENUM('BROUILLON', 'NON_PAYEE', 'PARTIELLE', 'PAYEE', 'ANNULEE') NOT NULL DEFAULT 'NON_PAYEE',
+    emisPar VARCHAR(50) NULL,
+    motifRemise VARCHAR(255) NULL,
     motifAnnulation VARCHAR(255) NULL,
+    dateAnnulation TIMESTAMP(3) NULL DEFAULT NULL,
+    annulePar VARCHAR(50) NULL,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
@@ -2091,12 +2098,22 @@ CREATE TABLE IF NOT EXISTS Facture (
     UNIQUE KEY uq_facture_numero_actif (numeroFacture_actif, idEcole),
     INDEX idx_facture_eleve (idEleve, idAnnee, statut),
     INDEX idx_facture_inscription (idInscription),
+    INDEX idx_facture_recouvrement (idEcole, idAnnee, statut),
     INDEX idx_facture_sync (idEcole, updated_at, version),
     CONSTRAINT fk_fact_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
     CONSTRAINT fk_fact_eleve FOREIGN KEY (idEleve) REFERENCES Eleve(idEleve),
     CONSTRAINT fk_fact_annee FOREIGN KEY (idAnnee) REFERENCES AnneeScolaire(idAnnee),
     CONSTRAINT fk_fact_inscription FOREIGN KEY (idInscription) REFERENCES Inscription(idInscription) ON DELETE SET NULL,
-    CONSTRAINT chk_fact_montants CHECK (montantBrut >= 0 AND montantRemise >= 0 AND montantNet >= 0 AND montantPaye >= 0 AND montantPaye <= montantNet)
+    CONSTRAINT fk_fact_emetteur FOREIGN KEY (emisPar) REFERENCES Utilisateur(idUtilisateur) ON DELETE SET NULL,
+    CONSTRAINT fk_fact_annuleur FOREIGN KEY (annulePar) REFERENCES Utilisateur(idUtilisateur) ON DELETE SET NULL,
+    CONSTRAINT chk_fact_montants CHECK (
+                                           montantBrut >= 0 AND montantRemise >= 0 AND montantNet >= 0
+                                           AND montantNet = montantBrut - montantRemise
+                                           AND montantPaye >= 0 AND montantPaye <= montantNet
+                                       ),
+    CONSTRAINT chk_fact_annulation CHECK (
+                                             statut <> 'ANNULEE' OR (motifAnnulation IS NOT NULL AND dateAnnulation IS NOT NULL)
+    )
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS LigneFacture (
@@ -2106,38 +2123,40 @@ CREATE TABLE IF NOT EXISTS LigneFacture (
     idTypeFrais VARCHAR(50) NOT NULL,
     libelle VARCHAR(150) NOT NULL,
     montant DECIMAL(12,2) NOT NULL,
+    dateEcheance DATE NULL,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
     updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
     PRIMARY KEY (idLigneFacture),
     INDEX idx_lf_facture (idFacture),
+    INDEX idx_lf_tf (idTypeFrais),
     INDEX idx_lf_sync (idEcole, updated_at, version),
     CONSTRAINT fk_lf_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
-    CONSTRAINT fk_lf_facture FOREIGN KEY (idFacture) REFERENCES Facture(idFacture) ON DELETE CASCADE,
+    CONSTRAINT fk_lf_facture FOREIGN KEY (idFacture) REFERENCES Facture(idFacture),
     CONSTRAINT fk_lf_tf FOREIGN KEY (idTypeFrais) REFERENCES TypeFrais(idTypeFrais),
     CONSTRAINT chk_lf_montant CHECK (montant >= 0)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
-
-
 CREATE TABLE IF NOT EXISTS Paiement (
-    idPaiement VARCHAR(50) NOT NULL,
+                                        idPaiement VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
     idParentPayeur VARCHAR(50) NULL,
     idAnnee VARCHAR(50) NOT NULL,
-    idFacture VARCHAR(50) NULL,
     numeroRecu VARCHAR(50) NOT NULL,
     montantTotal DECIMAL(12,2) NOT NULL,
     modePaiement VARCHAR(20) NOT NULL DEFAULT 'ESPECES',
-    typePaiement VARCHAR(50) NULL,
+    operateurMobile VARCHAR(20) NULL,
     referencePaiement VARCHAR(100) NULL,
-    datePaiement TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+    datePaiement TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
     encaissePar VARCHAR(50) NULL,
     statut VARCHAR(20) NOT NULL DEFAULT 'VALIDE',
+    dateAnnulation TIMESTAMP(3) NULL DEFAULT NULL,
+    annulePar VARCHAR(50) NULL,
+    motifAnnulation VARCHAR(255) NULL,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
@@ -2145,20 +2164,23 @@ CREATE TABLE IF NOT EXISTS Paiement (
     numeroRecu_actif VARCHAR(50) GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN numeroRecu END) VIRTUAL,
     PRIMARY KEY (idPaiement),
     UNIQUE KEY uq_recu_ecole_actif (numeroRecu_actif, idEcole),
-    INDEX idx_paiement_facture (idFacture),
     INDEX idx_paiement_eleve (idEleve, idAnnee),
+    INDEX idx_paiement_journal (idEcole, datePaiement, encaissePar),
+    INDEX idx_paiement_reference (idEcole, modePaiement, referencePaiement),
     INDEX idx_paiement_sync (idEcole, updated_at, version),
     CONSTRAINT fk_pay_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
     CONSTRAINT fk_pay_eleve FOREIGN KEY (idEleve) REFERENCES Eleve(idEleve),
     CONSTRAINT fk_pay_parent FOREIGN KEY (idParentPayeur) REFERENCES Parent(idParent) ON DELETE SET NULL,
     CONSTRAINT fk_pay_annee FOREIGN KEY (idAnnee) REFERENCES AnneeScolaire(idAnnee),
-    CONSTRAINT fk_pay_facture FOREIGN KEY (idFacture) REFERENCES Facture(idFacture),
     CONSTRAINT fk_pay_encaisseur FOREIGN KEY (encaissePar) REFERENCES Utilisateur(idUtilisateur) ON DELETE SET NULL,
+    CONSTRAINT fk_pay_annuleur FOREIGN KEY (annulePar) REFERENCES Utilisateur(idUtilisateur) ON DELETE SET NULL,
     CONSTRAINT chk_pay_montant CHECK (montantTotal > 0),
     CONSTRAINT chk_pay_mode CHECK (modePaiement IN ('ESPECES', 'VIREMENT', 'MOBILE_MONEY', 'CHEQUE')),
-    CONSTRAINT chk_pay_statut CHECK (statut IN ('VALIDE', 'ANNULE'))
+    CONSTRAINT chk_pay_operateur CHECK (operateurMobile IS NULL OR operateurMobile IN ('MTN_MOMO', 'ORANGE_MONEY')),
+    CONSTRAINT chk_pay_operateur_exige CHECK (modePaiement <> 'MOBILE_MONEY' OR operateurMobile IS NOT NULL),
+    CONSTRAINT chk_pay_statut CHECK (statut IN ('VALIDE', 'ANNULE')),
+    CONSTRAINT chk_pay_annulation CHECK (statut <> 'ANNULE' OR (dateAnnulation IS NOT NULL AND motifAnnulation IS NOT NULL))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 CREATE TABLE IF NOT EXISTS LignePaiement (
     idLignePaiement VARCHAR(50) NOT NULL,
@@ -2176,10 +2198,60 @@ CREATE TABLE IF NOT EXISTS LignePaiement (
     INDEX idx_lp_lignefacture (idLigneFacture),
     INDEX idx_lp_sync (idEcole, updated_at, version),
     CONSTRAINT fk_lp_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
-    CONSTRAINT fk_lp_paiement FOREIGN KEY (idPaiement) REFERENCES Paiement(idPaiement) ON DELETE CASCADE,
+    CONSTRAINT fk_lp_paiement FOREIGN KEY (idPaiement) REFERENCES Paiement(idPaiement),
     CONSTRAINT fk_lp_lignefacture FOREIGN KEY (idLigneFacture) REFERENCES LigneFacture(idLigneFacture) ON DELETE SET NULL,
     CONSTRAINT fk_lp_tf FOREIGN KEY (idTypeFrais) REFERENCES TypeFrais(idTypeFrais),
     CONSTRAINT chk_lp_montant CHECK (montant > 0)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS CompteurNumerotation (
+    idCompteur VARCHAR(50) NOT NULL,
+    idEcole VARCHAR(50) NOT NULL,
+    idAnnee VARCHAR(50) NOT NULL,
+    prefixe VARCHAR(10) NOT NULL,
+    idClient VARCHAR(50) NOT NULL,
+    dernierNumero BIGINT NOT NULL DEFAULT 0,
+    version BIGINT DEFAULT 1,
+    deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (idCompteur),
+    UNIQUE KEY uq_compteur_cle (idEcole, idAnnee, prefixe, idClient),
+    INDEX idx_cpt_sync (idEcole, updated_at, version),
+    CONSTRAINT fk_cpt_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
+    CONSTRAINT fk_cpt_annee FOREIGN KEY (idAnnee) REFERENCES AnneeScolaire(idAnnee),
+    CONSTRAINT chk_cpt_numero CHECK (dernierNumero >= 0)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS Remboursement (
+                                             idRemboursement VARCHAR(50) NOT NULL,
+    idEcole VARCHAR(50) NOT NULL,
+    idPaiementOrigine VARCHAR(50) NOT NULL,
+    idEleve VARCHAR(50) NOT NULL,
+    idAnnee VARCHAR(50) NOT NULL,
+    numeroRemboursement VARCHAR(50) NOT NULL,
+    montant DECIMAL(12,2) NOT NULL,
+    modeRemboursement VARCHAR(20) NOT NULL DEFAULT 'ESPECES',
+    motif VARCHAR(255) NOT NULL,
+    dateRemboursement DATE NOT NULL,
+    statut VARCHAR(20) NOT NULL DEFAULT 'VALIDE',
+    accordePar VARCHAR(50) NULL,
+    version BIGINT DEFAULT 1,
+    deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    numeroRemboursement_actif VARCHAR(50) GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN numeroRemboursement END) VIRTUAL,
+    PRIMARY KEY (idRemboursement),
+    UNIQUE KEY uq_rmb_numero_actif (numeroRemboursement_actif, idEcole),
+    INDEX idx_rmb_eleve (idEleve, idAnnee),
+    INDEX idx_rmb_sync (idEcole, updated_at, version),
+    CONSTRAINT fk_rmb_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
+    CONSTRAINT fk_rmb_paiement FOREIGN KEY (idPaiementOrigine) REFERENCES Paiement(idPaiement),
+    CONSTRAINT fk_rmb_eleve FOREIGN KEY (idEleve) REFERENCES Eleve(idEleve),
+    CONSTRAINT fk_rmb_annee FOREIGN KEY (idAnnee) REFERENCES AnneeScolaire(idAnnee),
+    CONSTRAINT fk_rmb_accordeur FOREIGN KEY (accordePar) REFERENCES Utilisateur(idUtilisateur) ON DELETE SET NULL,
+    CONSTRAINT chk_rmb_montant CHECK (montant > 0),
+    CONSTRAINT chk_rmb_statut CHECK (statut IN ('VALIDE', 'ANNULE'))
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==============================================================
