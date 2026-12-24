@@ -1,15 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
 <?import javafx.scene.chart.CategoryAxis?>
-<?import javafx.scene.chart.LineChart?>
 <?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.chart.PieChart?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ProgressBar?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
@@ -18,373 +20,297 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
-<?import javafx.scene.shape.Circle?>
 <?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<!--
-  Tableau de bord GRH : maquette FXML.
-  Classes utilisées : uniquement celles de style.css (aucune nouvelle classe).
-  Pour un aperçu isolé (Scene Builder) : ajouter stylesheets="@style.css" sur le ScrollPane.
-  Les données sont fictives ; les fx:id marquent ce que le contrôleur remplira.
--->
+<ScrollPane fx:id="rootScroll" fitToWidth="true" hbarPolicy="NEVER" prefHeight="780.0" prefWidth="1100.0" styleClass="page-scroll" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.GRH.DashboardGrhController">
 
-<ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="page-scroll" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
-    <VBox spacing="16" styleClass="content-area">
-        <padding>
-            <Insets bottom="28" left="28" right="28" top="24" />
-        </padding>
+    <VBox spacing="18" styleClass="dashboard-page, grh-dashboard">
+        <padding><Insets bottom="24.0" left="24.0" right="24.0" top="18.0" /></padding>
 
-        <!-- ============ EN-TÊTE DE PAGE ============ -->
-        <HBox alignment="CENTER_LEFT" spacing="10" styleClass="page-toolbar">
-            <VBox spacing="4" />
+        <!-- ================= BARRE SUPÉRIEURE ================= -->
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="2">
+                <Label styleClass="page-title" text="Tableau de bord RH" />
+                <Label fx:id="lblSousTitre" styleClass="page-subtitle" text="86 agents actifs · Jeudi 10 décembre 2026" />
+            </VBox>
             <Region HBox.hgrow="ALWAYS" />
-            <ComboBox fx:id="cbPeriode" prefWidth="180" promptText="Septembre 2026" />
-            <Button styleClass="button-primary" text="Nouvel employé">
-                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="16" /></graphic>
+            <ComboBox fx:id="cbMois" prefWidth="150.0" promptText="Mois" styleClass="special-combo" />
+            <ComboBox fx:id="cbDepartement" prefWidth="180.0" promptText="Tous départements" styleClass="special-combo" />
+            <Button fx:id="btnExporter" styleClass="btn-icon-light" text="Exporter">
+                <graphic><FontIcon iconLiteral="fth-download" iconSize="14" /></graphic>
+            </Button>
+            <Button fx:id="btnRecruter" styleClass="button-primary" text="Nouvel agent">
+                <graphic><FontIcon iconLiteral="fth-user-plus" iconSize="14" /></graphic>
             </Button>
         </HBox>
 
-        <!-- ============ INDICATEURS CLÉS ============ -->
-        <GridPane hgap="16">
+        <!-- ================= RANGÉE KPI ================= -->
+        <GridPane hgap="14" vgap="14">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="25" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="25" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="25" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="25" />
+                <ColumnConstraints percentWidth="20" />
+                <ColumnConstraints percentWidth="20" />
+                <ColumnConstraints percentWidth="20" />
+                <ColumnConstraints percentWidth="20" />
+                <ColumnConstraints percentWidth="20" />
             </columnConstraints>
 
-            <HBox spacing="14" styleClass="card, card-clickable" GridPane.columnIndex="0">
-                <VBox spacing="4" HBox.hgrow="ALWAYS">
-                    <Label styleClass="stat-label" text="Effectif total" />
-                    <Label fx:id="lblEffectif" styleClass="stat-value" text="148" />
-                    <Label fx:id="lblTendanceEffectif" styleClass="stat-trend, trend-up" text="▲ 3 depuis août" />
-                </VBox>
-                <StackPane styleClass="stat-icon, icon-blue">
-                    <FontIcon iconLiteral="fth-users" iconSize="18" />
-                </StackPane>
-            </HBox>
+            <!-- KPI 1 : Personnel actif -->
+            <VBox fx:id="kpiEffectif" spacing="10" styleClass="card, kpi-card, card-clickable" GridPane.columnIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-navy">
+                        <FontIcon iconLiteral="fth-users" iconSize="18" />
+                    </StackPane>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblEffectifTrend" styleClass="kpi-trend, kpi-trend-up" text="▲ 2" />
+                </HBox>
+                <Label fx:id="lblEffectif" styleClass="stat-value" text="86" />
+                <Label fx:id="lblEffectifDetail" styleClass="stat-label" text="Personnel actif · 62 enseignants" />
+            </VBox>
 
-            <HBox spacing="14" styleClass="card, card-clickable" GridPane.columnIndex="1">
-                <VBox spacing="4" HBox.hgrow="ALWAYS">
-                    <Label styleClass="stat-label" text="Masse salariale brute (M FCFA)" />
-                    <Label fx:id="lblMasseSalariale" styleClass="stat-value" text="38,4" />
-                    <Label fx:id="lblTendanceMasse" styleClass="stat-trend, trend-neutral" text="▲ 9,4 % vs août" />
-                </VBox>
-                <StackPane styleClass="stat-icon, icon-orange">
-                    <FontIcon iconLiteral="fth-credit-card" iconSize="18" />
-                </StackPane>
-            </HBox>
+            <!-- KPI 2 : Masse salariale du mois -->
+            <VBox fx:id="kpiMasseSalariale" spacing="10" styleClass="card, kpi-card, card-clickable" GridPane.columnIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-violet">
+                        <FontIcon iconLiteral="fth-credit-card" iconSize="18" />
+                    </StackPane>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblMasseTrend" styleClass="kpi-trend, kpi-trend-neutral" text="= vs nov." />
+                </HBox>
+                <Label fx:id="lblMasseSalariale" styleClass="stat-value" text="18,6 M" />
+                <Label styleClass="stat-label" text="Masse salariale du mois (FCFA)" />
+            </VBox>
 
-            <HBox spacing="14" styleClass="card, card-clickable" GridPane.columnIndex="2">
-                <VBox spacing="4" HBox.hgrow="ALWAYS">
-                    <Label styleClass="stat-label" text="Congés à valider" />
-                    <Label fx:id="lblCongesAttente" styleClass="stat-value" text="7" />
-                    <Label fx:id="lblTendanceConges" styleClass="stat-trend, trend-neutral" text="Dont 2 depuis hier" />
-                </VBox>
-                <StackPane styleClass="stat-icon, icon-red">
-                    <FontIcon iconLiteral="fth-calendar" iconSize="18" />
-                </StackPane>
-            </HBox>
+            <!-- KPI 3 : Absents aujourd'hui -->
+            <VBox fx:id="kpiAbsents" spacing="10" styleClass="card, kpi-card, card-clickable" GridPane.columnIndex="2">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-orange">
+                        <FontIcon iconLiteral="fth-user-x" iconSize="18" />
+                    </StackPane>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblAbsentsTaux" styleClass="kpi-trend, kpi-trend-down" text="4,7 %" />
+                </HBox>
+                <Label fx:id="lblAbsents" styleClass="stat-value" text="4" />
+                <Label fx:id="lblAbsentsDetail" styleClass="stat-label" text="Absents aujourd'hui · 2 non justifiés" />
+            </VBox>
 
-            <HBox spacing="14" styleClass="card, card-clickable" GridPane.columnIndex="3">
-                <VBox spacing="4" HBox.hgrow="ALWAYS">
-                    <Label styleClass="stat-label" text="Taux d'absentéisme" />
-                    <Label fx:id="lblAbsenteisme" styleClass="stat-value, stat-value-success" text="3,2 %" />
-                    <Label fx:id="lblTendanceAbsenteisme" styleClass="stat-trend, trend-up" text="▼ 0,4 pt vs août" />
-                </VBox>
-                <StackPane styleClass="stat-icon, icon-green">
-                    <FontIcon iconLiteral="fth-user-check" iconSize="18" />
-                </StackPane>
-            </HBox>
+            <!-- KPI 4 : Contrats à échéance -->
+            <VBox fx:id="kpiContrats" spacing="10" styleClass="card, kpi-card, card-clickable" GridPane.columnIndex="3">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-blue">
+                        <FontIcon iconLiteral="fth-file-text" iconSize="18" />
+                    </StackPane>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblContratsUrgence" styleClass="kpi-trend, kpi-trend-down" text="2 sous 7 j" />
+                </HBox>
+                <Label fx:id="lblContrats" styleClass="stat-value" text="7" />
+                <Label styleClass="stat-label" text="Contrats expirant sous 30 jours" />
+            </VBox>
+
+            <!-- KPI 5 : Demandes en attente -->
+            <VBox fx:id="kpiDemandes" spacing="10" styleClass="card, kpi-card, card-clickable" GridPane.columnIndex="4">
+                <HBox alignment="CENTER_LEFT" spacing="10">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-green">
+                        <FontIcon iconLiteral="fth-inbox" iconSize="18" />
+                    </StackPane>
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Label fx:id="lblDemandesDelai" styleClass="kpi-trend, kpi-trend-neutral" text="+3 j en moy." />
+                </HBox>
+                <Label fx:id="lblDemandes" styleClass="stat-value" text="5" />
+                <Label styleClass="stat-label" text="Demandes en attente de décision" />
+            </VBox>
          <rowConstraints>
             <RowConstraints />
          </rowConstraints>
         </GridPane>
 
-        <!-- ============ MASSE SALARIALE + ÉTAT DE LA PAIE ============ -->
-        <GridPane hgap="16">
+        <!-- ================= RANGÉE GRAPHIQUES ================= -->
+        <GridPane hgap="16" vgap="16">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="66.67" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="33.33" />
+                <ColumnConstraints percentWidth="58" />
+                <ColumnConstraints percentWidth="42" />
             </columnConstraints>
 
-            <VBox spacing="8" styleClass="card, chart-card" GridPane.columnIndex="0">
+            <!-- Masse salariale sur 12 mois -->
+            <VBox spacing="6" styleClass="card, chart-card" GridPane.columnIndex="0">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <padding>
-                        <Insets left="12" />
-                    </padding>
-                    <StackPane styleClass="card-title-icon">
-                        <FontIcon iconLiteral="fth-trending-up" iconSize="16" />
-                    </StackPane>
-                    <Label styleClass="card-title" text="Évolution de la masse salariale" />
+                    <FontIcon iconLiteral="fth-bar-chart-2" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Masse salariale sur 12 mois" />
                     <Region HBox.hgrow="ALWAYS" />
-                    <Label styleClass="tag-neutral" text="6 derniers mois" />
+                    <Label fx:id="lblMasseAnnuelle" styleClass="tag-neutral" text="Total : 214 M FCFA" />
                 </HBox>
-                <LineChart fx:id="chartMasse" animated="false" legendVisible="false" prefHeight="270" styleClass="dashboard-chart" VBox.vgrow="ALWAYS">
-                    <xAxis>
-                        <CategoryAxis side="BOTTOM" />
-                    </xAxis>
-                    <yAxis>
-                        <NumberAxis forceZeroInRange="false" minorTickVisible="false" side="LEFT" />
-                    </yAxis>
-                </LineChart>
-            </VBox>
-
-            <VBox spacing="16" styleClass="card" GridPane.columnIndex="1">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <StackPane styleClass="card-title-icon">
-                        <FontIcon iconLiteral="fth-file-text" iconSize="16" />
-                    </StackPane>
-                    <Label styleClass="card-title" text="Paie de septembre 2026" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Label fx:id="tagStatutPaie" styleClass="event-tag, tag-orange" text="En cours" />
-                </HBox>
-
-                <HBox alignment="TOP_CENTER">
-                    <VBox alignment="TOP_CENTER" minWidth="60" spacing="6">
-                        <StackPane>
-                            <Circle radius="12" styleClass="step-circle, completed" />
-                            <Label styleClass="step-num, completed" text="✓" />
-                        </StackPane>
-                        <Label styleClass="step-label, completed" text="Saisie" />
-                    </VBox>
-                    <Region maxHeight="2" minHeight="2" prefHeight="2" styleClass="step-connector, completed" HBox.hgrow="ALWAYS">
-                        <HBox.margin><Insets top="11" /></HBox.margin>
-                    </Region>
-                    <VBox alignment="TOP_CENTER" minWidth="60" spacing="6">
-                        <StackPane>
-                            <Circle radius="12" styleClass="step-circle, active" />
-                            <Label styleClass="step-num, active" text="2" />
-                        </StackPane>
-                        <Label styleClass="step-label, active" text="Calcul" />
-                    </VBox>
-                    <Region maxHeight="2" minHeight="2" prefHeight="2" styleClass="step-connector" HBox.hgrow="ALWAYS">
-                        <HBox.margin><Insets top="11" /></HBox.margin>
-                    </Region>
-                    <VBox alignment="TOP_CENTER" minWidth="60" spacing="6">
-                        <StackPane>
-                            <Circle radius="12" styleClass="step-circle" />
-                            <Label styleClass="step-num" text="3" />
-                        </StackPane>
-                        <Label styleClass="step-label" text="Validation" />
-                    </VBox>
-                    <Region maxHeight="2" minHeight="2" prefHeight="2" styleClass="step-connector" HBox.hgrow="ALWAYS">
-                        <HBox.margin><Insets top="11" /></HBox.margin>
-                    </Region>
-                    <VBox alignment="TOP_CENTER" minWidth="60" spacing="6">
-                        <StackPane>
-                            <Circle radius="12" styleClass="step-circle" />
-                            <Label styleClass="step-num" text="4" />
-                        </StackPane>
-                        <Label styleClass="step-label" text="Clôture" />
-                    </VBox>
-                </HBox>
-
-                <VBox spacing="6">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label styleClass="stat-label" text="Bulletins calculés" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label fx:id="lblBulletins" styleClass="recap-value" text="92 / 148" />
-                    </HBox>
-                    <ProgressBar fx:id="progBulletins" maxWidth="Infinity" progress="0.62" styleClass="kpi-progress" />
-                </VBox>
-
                 <Separator />
+                <BarChart fx:id="chartMasseSalariale" animated="false" legendVisible="true" prefHeight="250.0" styleClass="dashboard-chart">
+                    <xAxis><CategoryAxis fx:id="axeMasseX" /></xAxis>
+                    <yAxis><NumberAxis fx:id="axeMasseY" label="FCFA (millions)" /></yAxis>
+                </BarChart>
+            </VBox>
 
-                <HBox alignment="CENTER_LEFT">
-                    <VBox spacing="2">
-                        <Label styleClass="stat-label" text="Net à payer estimé" />
-                        <Label fx:id="lblNetEstime" styleClass="recap-value" text="34,1 M FCFA" />
-                    </VBox>
+            <!-- Effectif par département -->
+            <VBox spacing="6" styleClass="card, chart-card" GridPane.columnIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fth-layers" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Effectif par département" />
                     <Region HBox.hgrow="ALWAYS" />
-                    <VBox alignment="TOP_RIGHT" spacing="2">
-                        <Label styleClass="stat-label" text="Retenues" />
-                        <Label fx:id="lblRetenues" styleClass="recap-value" text="4,3 M FCFA" />
-                    </VBox>
+                    <Label fx:id="lblNbDepartements" styleClass="tag-neutral" text="6 départements" />
                 </HBox>
-
-                <Button maxWidth="Infinity" styleClass="button-primary" text="Poursuivre le calcul">
-                    <graphic><FontIcon iconLiteral="fth-play" iconSize="14" /></graphic>
-                </Button>
+                <Separator />
+                <BarChart fx:id="chartDepartements" animated="false" legendVisible="false" prefHeight="250.0" styleClass="dashboard-chart">
+                    <xAxis><NumberAxis fx:id="axeDepX" /></xAxis>
+                    <yAxis><CategoryAxis fx:id="axeDepY" /></yAxis>
+                </BarChart>
             </VBox>
          <rowConstraints>
             <RowConstraints />
          </rowConstraints>
         </GridPane>
 
-        <!-- ============ RÉPARTITION + CONGÉS + ÉCHÉANCES ============ -->
-        <GridPane hgap="16">
+        <!-- ================= RANGÉE 3 : CONTRATS + ALERTES ================= -->
+        <GridPane hgap="16" vgap="16">
             <columnConstraints>
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="28" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="40" />
-                <ColumnConstraints hgrow="SOMETIMES" percentWidth="32" />
+                <ColumnConstraints percentWidth="42" />
+                <ColumnConstraints percentWidth="58" />
             </columnConstraints>
 
-            <!-- Répartition du personnel -->
-            <VBox spacing="14" styleClass="card" GridPane.columnIndex="0">
+            <!-- Répartition par type de contrat -->
+            <VBox spacing="6" styleClass="card, chart-card" GridPane.columnIndex="0">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <StackPane styleClass="card-title-icon">
-                        <FontIcon iconLiteral="fth-pie-chart" iconSize="16" />
-                    </StackPane>
-                    <Label styleClass="card-title" text="Répartition du personnel" />
+                    <FontIcon iconLiteral="fth-pie-chart" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Répartition par type de contrat" />
                 </HBox>
-
-                <VBox spacing="6">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label styleClass="stat-label" text="Enseignants" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label styleClass="recap-value" text="98" />
-                    </HBox>
-                    <ProgressBar maxWidth="Infinity" progress="0.66" styleClass="kpi-progress" />
-                </VBox>
-                <VBox spacing="6">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label styleClass="stat-label" text="Administratif" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label styleClass="recap-value" text="32" />
-                    </HBox>
-                    <ProgressBar maxWidth="Infinity" progress="0.22" styleClass="kpi-progress" />
-                </VBox>
-                <VBox spacing="6">
-                    <HBox alignment="CENTER_LEFT">
-                        <Label styleClass="stat-label" text="Personnel de soutien" />
-                        <Region HBox.hgrow="ALWAYS" />
-                        <Label styleClass="recap-value" text="18" />
-                    </HBox>
-                    <ProgressBar maxWidth="Infinity" progress="0.12" styleClass="kpi-progress" />
-                </VBox>
-
                 <Separator />
-
-                <FlowPane hgap="6" vgap="6">
-                    <Label styleClass="event-tag, tag-blue" text="CDI · 112" />
-                    <Label styleClass="event-tag, tag-orange" text="CDD · 24" />
-                    <Label styleClass="event-tag, tag-green" text="Vacataires · 12" />
-                </FlowPane>
+                <PieChart fx:id="chartContrats" animated="false" labelsVisible="false" legendVisible="true" prefHeight="230.0" styleClass="dashboard-chart" />
             </VBox>
 
-            <!-- Congés à valider -->
-            <VBox spacing="6" styleClass="card" GridPane.columnIndex="1">
+            <!-- Alertes RH -->
+            <VBox spacing="10" styleClass="card, input-container" GridPane.columnIndex="1">
                 <HBox alignment="CENTER_LEFT" spacing="8">
-                    <StackPane styleClass="card-title-icon">
-                        <FontIcon iconLiteral="fth-calendar" iconSize="16" />
-                    </StackPane>
-                    <Label styleClass="card-title" text="Congés à valider" />
+                    <FontIcon iconLiteral="fth-bell" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Alertes RH à traiter" />
                     <Region HBox.hgrow="ALWAYS" />
-                    <Label styleClass="event-tag, tag-orange" text="7 en attente" />
+                    <Label fx:id="badgeNbAlertes" styleClass="nav-badge" text="6" />
                 </HBox>
-
-                <VBox fx:id="listeConges">
-                    <HBox alignment="CENTER_LEFT" spacing="12">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="avatar-badge" text="NC" />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="activity-title" text="Nguefack Carine" />
-                            <Label styleClass="activity-time" text="Congé annuel · 12 au 23 oct. · 10 j" />
+                <Separator />
+                <VBox fx:id="listeAlertes" spacing="8">
+                    <!-- Rempli par le contrôleur. Exemple de rendu : -->
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alerte-ligne, alerte-rouge">
+                        <FontIcon iconLiteral="fth-alert-triangle" iconSize="15" />
+                        <VBox spacing="1" HBox.hgrow="ALWAYS">
+                            <Label styleClass="alerte-titre" text="2 contrats expirent cette semaine" />
+                            <Label styleClass="alerte-sous" text="M. Tchoupo (CDD, 14/12) · Mme Fouda (CDD, 16/12)" />
                         </VBox>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-check" iconSize="14" /></graphic></Button>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic></Button>
+                        <FontIcon iconLiteral="fth-chevron-right" iconSize="14" styleClass="icon-gray" />
                     </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="12">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="avatar-badge" text="KS" />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="activity-title" text="Kamga Sandrine" />
-                            <Label styleClass="activity-time" text="Congé maladie · 5 au 6 oct. · 2 j" />
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alerte-ligne, alerte-orange">
+                        <FontIcon iconLiteral="fth-file-minus" iconSize="15" />
+                        <VBox spacing="1" HBox.hgrow="ALWAYS">
+                            <Label styleClass="alerte-titre" text="9 dossiers agents incomplets" />
+                            <Label styleClass="alerte-sous" text="Pièce d'identité ou diplôme manquant" />
                         </VBox>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-check" iconSize="14" /></graphic></Button>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic></Button>
+                        <FontIcon iconLiteral="fth-chevron-right" iconSize="14" styleClass="icon-gray" />
                     </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="12">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="avatar-badge" text="TA" />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="activity-title" text="Tchoumi Alain" />
-                            <Label styleClass="activity-time" text="Congé annuel · 19 au 23 oct. · 5 j" />
+                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="alerte-ligne, alerte-bleue">
+                        <FontIcon iconLiteral="fth-clock" iconSize="15" />
+                        <VBox spacing="1" HBox.hgrow="ALWAYS">
+                            <Label styleClass="alerte-titre" text="Paie de décembre non validée" />
+                            <Label styleClass="alerte-sous" text="86 bulletins calculés, 0 validé · échéance 28/12" />
                         </VBox>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-check" iconSize="14" /></graphic></Button>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic></Button>
-                    </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="12">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="avatar-badge" text="EP" />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="activity-title" text="Essomba Paul" />
-                            <Label styleClass="activity-time" text="Congé annuel · 2 au 13 nov. · 10 j" />
-                        </VBox>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-check" iconSize="14" /></graphic></Button>
-                        <Button styleClass="btn-icon-light"><graphic><FontIcon iconLiteral="fth-x" iconSize="14" /></graphic></Button>
+                        <FontIcon iconLiteral="fth-chevron-right" iconSize="14" styleClass="icon-gray" />
                     </HBox>
                 </VBox>
-
-                <Label styleClass="cell-link" text="Voir les 7 demandes">
-                    <padding><Insets top="6" /></padding>
-                </Label>
-            </VBox>
-
-            <!-- Contrats à échéance -->
-            <VBox spacing="6" styleClass="card" GridPane.columnIndex="2">
-                <HBox alignment="CENTER_LEFT" spacing="8">
-                    <StackPane styleClass="card-title-icon">
-                        <FontIcon iconLiteral="fth-clock" iconSize="16" />
-                    </StackPane>
-                    <Label styleClass="card-title" text="Contrats à échéance" />
-                    <Region HBox.hgrow="ALWAYS" />
-                    <Label styleClass="tag-neutral" text="90 jours" />
-                </HBox>
-
-                <VBox fx:id="listeContrats">
-                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="event-row">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="event-date" text="30 oct." />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="event-title" text="Tchoumi Alain" />
-                            <Label styleClass="activity-time" text="CDD · Enseignant d'anglais" />
-                        </VBox>
-                        <Label styleClass="event-tag, tag-red" text="J-27" />
-                    </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="event-row">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="event-date" text="14 nov." />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="event-title" text="Kamga Sandrine" />
-                            <Label styleClass="activity-time" text="Vacataire · SVT" />
-                        </VBox>
-                        <Label styleClass="event-tag, tag-orange" text="J-42" />
-                    </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="event-row">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="event-date" text="28 nov." />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="event-title" text="Essomba Paul" />
-                            <Label styleClass="activity-time" text="CDD · Gardien" />
-                        </VBox>
-                        <Label styleClass="event-tag, tag-orange" text="J-56" />
-                    </HBox>
-                    <Separator />
-                    <HBox alignment="CENTER_LEFT" spacing="10" styleClass="event-row">
-                        <padding><Insets bottom="10" top="10" /></padding>
-                        <Label styleClass="event-date" text="31 déc." />
-                        <VBox spacing="2" HBox.hgrow="ALWAYS">
-                            <Label styleClass="event-title" text="Nguefack Carine" />
-                            <Label styleClass="activity-time" text="CDD · Secrétaire" />
-                        </VBox>
-                        <Label styleClass="event-tag, tag-blue" text="J-89" />
-                    </HBox>
-                </VBox>
-
-                <Label styleClass="cell-link" text="Voir tous les contrats">
-                    <padding><Insets top="6" /></padding>
-                </Label>
             </VBox>
          <rowConstraints>
             <RowConstraints />
          </rowConstraints>
         </GridPane>
+
+        <!-- ================= RANGÉE TABLEAUX ================= -->
+        <GridPane hgap="16" vgap="16">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50" />
+                <ColumnConstraints percentWidth="50" />
+            </columnConstraints>
+
+            <!-- Demandes à traiter -->
+            <VBox spacing="10" styleClass="card, input-container" GridPane.columnIndex="0">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fth-inbox" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Demandes à traiter" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnVoirDemandes" styleClass="btn-kebab-light" text="Voir tout" />
+                </HBox>
+                <Separator />
+                <TableView fx:id="tableDemandes" prefHeight="220.0" styleClass="custom-table">
+                    <columns>
+                        <TableColumn fx:id="colDemAgent" prefWidth="190.0" text="AGENT" />
+                        <TableColumn fx:id="colDemType" prefWidth="110.0" text="TYPE" />
+                        <TableColumn fx:id="colDemPeriode" prefWidth="140.0" text="PÉRIODE" />
+                        <TableColumn fx:id="colDemStatut" prefWidth="100.0" text="STATUT" />
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
+                </TableView>
+            </VBox>
+
+            <!-- Mouvements récents -->
+            <VBox spacing="10" styleClass="card, input-container" GridPane.columnIndex="1">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <FontIcon iconLiteral="fth-repeat" iconSize="16" styleClass="icon-orange" />
+                    <Label styleClass="card-title" text="Mouvements récents" />
+                    <Region HBox.hgrow="ALWAYS" />
+                    <Button fx:id="btnVoirMouvements" styleClass="btn-kebab-light" text="Voir tout" />
+                </HBox>
+                <Separator />
+                <TableView fx:id="tableMouvements" prefHeight="220.0" styleClass="custom-table">
+                    <columns>
+                        <TableColumn fx:id="colMvtAgent" prefWidth="190.0" text="AGENT" />
+                        <TableColumn fx:id="colMvtType" prefWidth="120.0" text="MOUVEMENT" />
+                        <TableColumn fx:id="colMvtPoste" prefWidth="140.0" text="POSTE" />
+                        <TableColumn fx:id="colMvtDate" prefWidth="100.0" text="DATE" />
+                    </columns>
+                    <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN" /></columnResizePolicy>
+                </TableView>
+            </VBox>
+         <rowConstraints>
+            <RowConstraints />
+         </rowConstraints>
+        </GridPane>
+
+        <!-- ================= ACCÈS RAPIDES ================= -->
+        <VBox spacing="10" styleClass="card, input-container">
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <FontIcon iconLiteral="fth-grid" iconSize="16" styleClass="icon-orange" />
+                <Label styleClass="card-title" text="Accès rapides" />
+            </HBox>
+            <Separator />
+            <FlowPane hgap="12" vgap="12">
+                <VBox fx:id="tuilePersonnel" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-navy"><FontIcon iconLiteral="fth-users" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Personnel" />
+                </VBox>
+                <VBox fx:id="tuileRecruter" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-green"><FontIcon iconLiteral="fth-user-plus" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Recruter" />
+                </VBox>
+                <VBox fx:id="tuileContrats" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-blue"><FontIcon iconLiteral="fth-file-text" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Contrats" />
+                </VBox>
+                <VBox fx:id="tuileConges" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-orange"><FontIcon iconLiteral="fth-sun" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Congés" />
+                </VBox>
+                <VBox fx:id="tuilePaie" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-violet"><FontIcon iconLiteral="fth-credit-card" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Paie" />
+                </VBox>
+                <VBox fx:id="tuilePresences" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-orange"><FontIcon iconLiteral="fth-user-check" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Présences" />
+                </VBox>
+                <VBox fx:id="tuileOrganigramme" alignment="CENTER" spacing="8" styleClass="quick-tile">
+                    <StackPane styleClass="kpi-icon-box, kpi-icon-navy"><FontIcon iconLiteral="fth-git-branch" iconSize="18" /></StackPane>
+                    <Label styleClass="quick-tile-label" text="Organigramme" />
+                </VBox>
+            </FlowPane>
+        </VBox>
     </VBox>
 </ScrollPane>

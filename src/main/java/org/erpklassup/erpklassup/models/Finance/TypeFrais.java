@@ -1,10 +1,10 @@
 // models/Finance/TypeFrais.java
 package org.erpklassup.erpklassup.models.Finance;
 
-import java.time.LocalDateTime;
+import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
-public class TypeFrais {
-    private String idTypeFrais;
+public class TypeFrais extends BaseEntity {
+
     private String idEcole;
     private String codeFrais;
     private String libelle;
@@ -13,34 +13,45 @@ public class TypeFrais {
     private String beneficiaire;    // Beneficiaire.name()
     private boolean estObligatoireInscription = true;
     private int ordreAffichage = 1;
-    private long version = 1;
-    private LocalDateTime createdAt;
-    private LocalDateTime updatedAt;
 
-    public TypeFrais() {}
+    public TypeFrais() {
+        super();
+        this.estObligatoireInscription = true;
+        this.ordreAffichage = 1;
+    }
 
-    public String getIdTypeFrais() { return idTypeFrais; }
-    public void setIdTypeFrais(String v) { this.idTypeFrais = v; }
+    // --- Accesseurs id (héritage BaseEntity) ---
+    public String getIdTypeFrais() { return getId(); }
+    public void setIdTypeFrais(String idTypeFrais) { setId(idTypeFrais); }
+
     public String getIdEcole() { return idEcole; }
-    public void setIdEcole(String v) { this.idEcole = v; }
+    public void setIdEcole(String idEcole) { this.idEcole = idEcole; }
+
     public String getCodeFrais() { return codeFrais; }
-    public void setCodeFrais(String v) { this.codeFrais = v; }
+    public void setCodeFrais(String codeFrais) { this.codeFrais = codeFrais; }
+
     public String getLibelle() { return libelle; }
-    public void setLibelle(String v) { this.libelle = v; }
+    public void setLibelle(String libelle) { this.libelle = libelle; }
+
     public String getDescription() { return description; }
-    public void setDescription(String v) { this.description = v; }
+    public void setDescription(String description) { this.description = description; }
+
     public String getCategorie() { return categorie; }
-    public void setCategorie(String v) { this.categorie = v; }
+    public void setCategorie(String categorie) { this.categorie = categorie; }
+
     public String getBeneficiaire() { return beneficiaire; }
-    public void setBeneficiaire(String v) { this.beneficiaire = v; }
+    public void setBeneficiaire(String beneficiaire) { this.beneficiaire = beneficiaire; }
+
     public boolean isEstObligatoireInscription() { return estObligatoireInscription; }
-    public void setEstObligatoireInscription(boolean v) { this.estObligatoireInscription = v; }
+    public void setEstObligatoireInscription(boolean estObligatoireInscription) {
+        this.estObligatoireInscription = estObligatoireInscription;
+    }
+
     public int getOrdreAffichage() { return ordreAffichage; }
-    public void setOrdreAffichage(int v) { this.ordreAffichage = v; }
-    public long getVersion() { return version; }
-    public void setVersion(long v) { this.version = v; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime v) { this.createdAt = v; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime v) { this.updatedAt = v; }
+    public void setOrdreAffichage(int ordreAffichage) { this.ordreAffichage = ordreAffichage; }
+
+    @Override
+    public String toString() {
+        return libelle != null ? libelle : codeFrais;
+    }
 }

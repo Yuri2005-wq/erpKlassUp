@@ -471,8 +471,8 @@ public class HelloController implements Initializable {
     @FXML void handlePlansPaiement(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Finance/plans-paiement.fxml",       btnRecouvrement, "Recouvrement"); }
 
     // Paramètres financiers
-    @FXML void handleTypesFrais(ActionEvent e)          { loadPage("/org/erpklassup/erpklassup/view/Finance/types-frais.fxml",          btnParamFinance, "Paramètres financiers"); }
-    @FXML void handleGrilleTarifaire(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/grille-tarifaire.fxml",     btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleTypesFrais(ActionEvent e)          { loadPage("/org/erpklassup/erpklassup/view/Finance/type-frais-view.fxml",          btnParamFinance, "Paramètres financiers"); }
+    @FXML void handleGrilleTarifaire(ActionEvent e)     { loadPage("/org/erpklassup/erpklassup/view/Finance/grille-tarifaire-view.fxml",     btnParamFinance, "Paramètres financiers"); }
     @FXML void handleEcheanciers(ActionEvent e)         { loadPage("/org/erpklassup/erpklassup/view/Finance/echeanciers.fxml",          btnParamFinance, "Paramètres financiers"); }
     @FXML void handleBoursesRemises(ActionEvent e)      { loadPage("/org/erpklassup/erpklassup/view/Finance/bourses-remises.fxml",      btnParamFinance, "Paramètres financiers"); }
     @FXML void handleModesPaiement(ActionEvent e)       { loadPage("/org/erpklassup/erpklassup/view/Finance/modes-paiement.fxml",       btnParamFinance, "Paramètres financiers"); }

@@ -611,4 +611,83 @@ public final class ValidationUtil {
             tt.play();
         });
     }
+
+    // Dans ValidationUtil.java — remplace la méthode forcerMontantFormate par ceci
+
+    /**
+     * Force un champ à ne recevoir que des chiffres positifs (0-9) et formate
+     * automatiquement la valeur avec des espaces comme séparateurs de milliers
+     * (ex : 1 000 000).
+     *
+     * <p>Le champ conserve uniquement les chiffres en interne ; l'utilisateur
+     * voit le formatage appliqué en temps réel. Utilise {@link #lireMontantFormate(TextField)}
+     * pour récupérer la valeur numérique brute.</p>
+     */
+    public static void forcerMontantFormate(TextField field) {
+        if (field == null) return;
+
+        field.setTextFormatter(new javafx.scene.control.TextFormatter<>(change -> {
+            // On reconstruit le texte brut (sans espaces) après le changement
+            String ancienTexte = change.getControlText();
+            String nouveauTexte = ancienTexte.substring(0, change.getRangeStart())
+                    + (change.getText() != null ? change.getText() : "")
+                    + ancienTexte.substring(change.getRangeEnd());
+
+            String chiffres = nouveauTexte.replaceAll("[^0-9]", "");
+            if (chiffres.length() > 15) return null;
+
+            // On reformate avec des espaces tous les 3 chiffres
+            String formate = formaterMontant(chiffres);
+
+            // ✅ On remplace TOUT le contenu du champ par la version formatée
+            //    (évite la ré-entrance car on ne touche qu'au texte final)
+            change.setRange(0, ancienTexte.length());
+            change.setText(formate);
+
+            return change;
+        }));
+    }
+
+    /**
+     * Formate une chaîne de chiffres avec des espaces tous les 3 chiffres.
+     * Ex : "1000000" → "1 000 000"
+     */
+    private static String formaterMontant(String chiffres) {
+        if (chiffres == null || chiffres.isEmpty()) return "";
+        StringBuilder sb = new StringBuilder();
+        int longueur = chiffres.length();
+        for (int i = 0; i < longueur; i++) {
+            if (i > 0 && (longueur - i) % 3 == 0) sb.append(' ');
+            sb.append(chiffres.charAt(i));
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Lit la valeur numérique d'un champ formaté par {@link #forcerMontantFormate(TextField)}.
+     * Retourne {@code null} si le champ est vide ou ne contient aucun chiffre.
+     */
+    public static java.math.BigDecimal lireMontantFormate(TextField field) {
+        if (field == null || field.getText() == null) return null;
+        String chiffres = field.getText().replaceAll("[^0-9]", "");
+        if (chiffres.isEmpty()) return null;
+        try {
+            return new java.math.BigDecimal(chiffres);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /**
+     * Écrit une valeur numérique dans un champ formaté par {@link #forcerMontantFormate(TextField)}.
+     */
+    public static void ecrireMontantFormate(TextField field, java.math.BigDecimal valeur) {
+        if (field == null) return;
+        if (valeur == null) {
+            field.clear();
+            return;
+        }
+        String chiffres = valeur.toPlainString().replaceAll("[^0-9]", "");
+        field.setText(formaterMontant(chiffres));
+    }
 }

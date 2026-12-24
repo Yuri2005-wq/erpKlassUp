@@ -733,7 +733,7 @@ public class ElevesController implements Initializable, VueDisposable {
                 "/org/erpklassup/erpklassup/view/Academique/WizardInscription.fxml",
                 "Inscription d'un élève",
                 getStage(),
-                1040, 720
+                1100, 780
         );
         if (ctrl != null) {
             ctrl.initData(this.idEcoleCourante, () -> paginationController.rafraichirPageCourante());

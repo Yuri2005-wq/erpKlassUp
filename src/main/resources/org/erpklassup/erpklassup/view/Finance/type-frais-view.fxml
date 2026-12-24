@@ -1,14 +1,46 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import java.lang.*?>
-<?import java.util.*?>
-<?import javafx.scene.*?>
-<?import javafx.scene.control.*?>
-<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import org.kordamp.ikonli.javafx.FontIcon?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
-            fx:controller="$CONTROLLER_NAME$"
-            prefHeight="400.0" prefWidth="600.0" >
+<StackPane fx:id="rootStack" styleClass="root-pane" stylesheets="@../../style.css" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1" fx:controller="org.erpklassup.erpklassup.controllers.actionPage.Finance.TypeFraisController">
+    <VBox spacing="16" VBox.vgrow="ALWAYS">
+        <padding><Insets bottom="20" left="24" right="24" top="20" /></padding>
 
-</AnchorPane>
+        <!-- Toolbar -->
+        <HBox alignment="CENTER_LEFT" spacing="12" styleClass="page-toolbar">
+            <HBox alignment="CENTER_LEFT" maxWidth="320" styleClass="search-box-light">
+                <FontIcon iconLiteral="fth-search" iconSize="14" styleClass="search-icon-light" />
+                <TextField fx:id="searchField" promptText="Rechercher un type de frais..." styleClass="search-field-inner" HBox.hgrow="ALWAYS" />
+            </HBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnNouveau" styleClass="button-primary" text="Nouveau type de frais">
+                <graphic><FontIcon iconLiteral="fth-plus-circle" iconSize="14" /></graphic>
+            </Button>
+        </HBox>
+
+        <!-- Table -->
+        <TableView fx:id="tableTypesFrais" styleClass="custom-table" VBox.vgrow="ALWAYS">
+            <columns>
+                <TableColumn fx:id="colCode" prefWidth="120" text="Code" />
+                <TableColumn fx:id="colLibelle" prefWidth="200" text="Libellé" />
+                <TableColumn fx:id="colCategorie" prefWidth="150" text="Catégorie" />
+                <TableColumn fx:id="colBeneficiaire" prefWidth="120" text="Bénéficiaire" />
+                <TableColumn fx:id="colObligatoire" prefWidth="100" text="Obligatoire" />
+                <TableColumn fx:id="colActions" prefWidth="80" text="" />
+            </columns>
+            <placeholder>
+                <Label styleClass="table-placeholder" text="Aucun type de frais configuré." />
+            </placeholder>
+        </TableView>
+    </VBox>
+</StackPane>

@@ -800,15 +800,83 @@
 /* ============================ 7. GRAPHIQUES ============================== */
 
 .chart-card { -fx-padding: 20 16 12 8; }
-.dashboard-chart { -fx-background-color: transparent; }
-.dashboard-chart .chart-plot-background { -fx-background-color: transparent; }
-.dashboard-chart .axis { -fx-tick-label-fill: #94A3B8; -fx-font-size: 10px; }
-.dashboard-chart .axis-tick-mark, .dashboard-chart .axis-minor-tick-mark { -fx-stroke: transparent; }
-.dashboard-chart .chart-vertical-grid-lines, .dashboard-chart .chart-horizontal-grid-lines { -fx-stroke: #EEF1F6; }
-.dashboard-chart .default-color0.chart-bar { -fx-bar-fill: #16213A; }
-.dashboard-chart .default-color1.chart-bar { -fx-bar-fill: #F5A524; }
-.dashboard-chart .default-color0.chart-series-line { -fx-stroke: #F5A524; -fx-stroke-width: 3px; }
-.dashboard-chart .default-color0.chart-line-symbol { -fx-background-color: #F5A524, white; -fx-background-insets: 0, 2; -fx-background-radius: 6px; -fx-padding: 5px; }
+
+
+/* ---------- Cartes KPI ---------- */
+.dashboard-page .kpi-card {
+    -fx-padding: 16;
+    -fx-min-height: 120;
+}
+
+.dashboard-page .kpi-icon-box {
+    -fx-min-width: 36; -fx-max-width: 36;
+    -fx-min-height: 36; -fx-max-height: 36;
+    -fx-background-radius: 10;
+}
+.dashboard-page .kpi-icon-box .ikonli-font-icon { -fx-icon-color: white; }
+
+.dashboard-page .kpi-icon-blue   { -fx-background-color: #3B82F6; }
+.dashboard-page .kpi-icon-green  { -fx-background-color: #16A34A; }
+.dashboard-page .kpi-icon-orange { -fx-background-color: #F5A524; }
+.dashboard-page .kpi-icon-violet { -fx-background-color: #7C3AED; }
+.dashboard-page .kpi-icon-navy   { -fx-background-color: #16213A; }
+
+.dashboard-page .kpi-trend {
+    -fx-font-size: 11px;
+    -fx-font-weight: 700;
+    -fx-padding: 2 8;
+    -fx-background-radius: 999;
+}
+.dashboard-page .kpi-trend-up      { -fx-text-fill: #16A34A; -fx-background-color: #DCFCE7; }
+.dashboard-page .kpi-trend-down    { -fx-text-fill: #E5484D; -fx-background-color: #FEE2E2; }
+.dashboard-page .kpi-trend-neutral { -fx-text-fill: #64748B; -fx-background-color: #F1F5F9; }
+
+/* ---------- Lignes d'alerte ---------- */
+.dashboard-page .alerte-ligne {
+    -fx-padding: 10 12;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+.dashboard-page .alerte-ligne:hover { -fx-background-color: #F8FAFC; }
+.dashboard-page .alerte-titre { -fx-text-fill: #1E293B; -fx-font-size: 13px; -fx-font-weight: 700; }
+.dashboard-page .alerte-sous  { -fx-text-fill: #64748B; -fx-font-size: 11.5px; }
+
+.dashboard-page .alerte-rouge  { -fx-background-color: #FEF2F2; }
+.dashboard-page .alerte-rouge .ikonli-font-icon  { -fx-icon-color: #E5484D; }
+.dashboard-page .alerte-orange { -fx-background-color: #FFF8EC; }
+.dashboard-page .alerte-orange .ikonli-font-icon { -fx-icon-color: #F5A524; }
+.dashboard-page .alerte-bleue  { -fx-background-color: #EFF6FF; }
+.dashboard-page .alerte-bleue .ikonli-font-icon  { -fx-icon-color: #3B82F6; }
+
+/* ---------- Tuiles d'accès rapide ---------- */
+.dashboard-page .quick-tile {
+    -fx-padding: 16 22;
+    -fx-background-color: #F8FAFC;
+    -fx-background-radius: 12;
+    -fx-border-color: #E2E8F0;
+    -fx-border-radius: 12;
+    -fx-cursor: hand;
+    -fx-min-width: 110;
+}
+.dashboard-page .quick-tile:hover {
+    -fx-background-color: white;
+    -fx-border-color: #F5A524;
+    -fx-effect: dropshadow(gaussian, rgba(245,165,36,0.18), 10, 0, 0, 3);
+}
+.dashboard-page .quick-tile-label { -fx-text-fill: #334155; -fx-font-size: 12px; -fx-font-weight: 700; }
+
+/* ---------- Couleurs de séries (si non déjà définies dans .dashboard-chart) ---------- */
+.dashboard-page .dashboard-chart .default-color0.chart-bar { -fx-bar-fill: #16213A; }
+.dashboard-page .dashboard-chart .default-color1.chart-bar { -fx-bar-fill: #F5A524; }
+.dashboard-page .dashboard-chart .default-color0.chart-area-fill  { -fx-fill: rgba(245,165,36,0.18); }
+.dashboard-page .dashboard-chart .default-color0.chart-area-line  { -fx-stroke: #F5A524; -fx-stroke-width: 2; }
+
+
+
+
+
+
+
 
 /* ==================== 8. TABLEAUX & PAGINATION =========================== */
 
@@ -2809,3 +2877,36 @@
     -fx-background-color: #F5A524;
     -fx-effect: dropshadow(gaussian, rgba(245,165,36,0.6), 5, 0.4, 0, 0);
 }
+
+/* ============================================================
+   TABLEAU DE BORD GRH (complément de .dashboard-page)
+   ============================================================ */
+
+/* Graphique horizontal : barres navy, étiquettes départements lisibles */
+.grh-dashboard .dashboard-chart .default-color0.chart-bar { -fx-bar-fill: #16213A; }
+.grh-dashboard .dashboard-chart .default-color1.chart-bar { -fx-bar-fill: #F5A524; }
+.grh-dashboard .dashboard-chart .axis-label { -fx-text-fill: #94A3B8; -fx-font-size: 10px; }
+
+/* Légende des graphiques : alignée au style des cartes */
+.grh-dashboard .chart-legend {
+    -fx-background-color: transparent;
+    -fx-padding: 6 0 0 0;
+}
+.grh-dashboard .chart-legend-item { -fx-text-fill: #64748B; -fx-font-size: 11.5px; }
+
+/* Badges de type de demande / mouvement dans les tableaux */
+.grh-dashboard .tag-conge      { -fx-background-color: #EAF2FF; -fx-text-fill: #3B82F6; }
+.grh-dashboard .tag-permission { -fx-background-color: #F3E8FF; -fx-text-fill: #7C3AED; }
+.grh-dashboard .tag-maladie    { -fx-background-color: #FEE2E2; -fx-text-fill: #E5484D; }
+.grh-dashboard .tag-arrivee    { -fx-background-color: #DCFCE7; -fx-text-fill: #16A34A; }
+.grh-dashboard .tag-depart     { -fx-background-color: #FEE2E2; -fx-text-fill: #E5484D; }
+.grh-dashboard .tag-mutation   { -fx-background-color: #FEF3E2; -fx-text-fill: #F5A524; }
+
+/* Lignes de tableau "urgentes" (demande en attente depuis +5 jours) */
+.grh-dashboard .custom-table .table-row-cell.ligne-urgente {
+    -fx-border-color: transparent transparent transparent #E5484D;
+    -fx-border-width: 0 0 0 3;
+}
+
+/* Carte KPI masquée pour les rôles sans accès paie : on retire, on ne grise pas */
+.grh-dashboard .kpi-masque { visibility: hidden; -fx-managed: false; }

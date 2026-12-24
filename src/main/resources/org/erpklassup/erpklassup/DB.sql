@@ -1667,7 +1667,9 @@ CREATE TABLE IF NOT EXISTS Parent (
     idUtilisateur VARCHAR(50)  NULL,
 
     nom        VARCHAR(100) NOT NULL,
+    nomNormalise VARCHAR(120) NULL,
     prenom     VARCHAR(100) NULL,
+    prenomNormalise VARCHAR(120) NULL,
     sexe       VARCHAR(10)  NULL,
     telephone  VARCHAR(30)  NULL,
     telephoneNormalise VARCHAR(15) NULL,        -- 9 derniers chiffres, rempli par le service (detection de doublons)
@@ -1684,7 +1686,16 @@ CREATE TABLE IF NOT EXISTS Parent (
     updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
 
     idUtilisateur_actif VARCHAR(50) GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN idUtilisateur END) VIRTUAL,
-
+    telephoneNormaliseActif VARCHAR(30)
+    GENERATED ALWAYS AS (
+                            CASE
+                            WHEN deleted_at IS NULL
+                            AND telephoneNormalise IS NOT NULL
+                            AND telephoneNormalise <> ''
+                            THEN telephoneNormalise
+                            ELSE NULL
+                            END
+                        ) VIRTUAL,
     PRIMARY KEY (idParent),
     UNIQUE KEY uq_parent_user_actif (idEcole, idUtilisateur_actif),
     INDEX idx_parent_sync  (idEcole, updated_at, version),
@@ -1692,6 +1703,9 @@ CREATE TABLE IF NOT EXISTS Parent (
     INDEX idx_parent_tel   (idEcole, telephoneNormalise),
     INDEX idx_parent_email (idEcole, email),
     INDEX idx_parent_user  (idUtilisateur),
+    INDEX idx_parent_tel_norm (idEcole, telephoneNormalise),
+    INDEX idx_parent_nom_norm (idEcole, nomNormalise, prenomNormalise),
+    UNIQUE KEY uq_parent_tel_actif (idEcole, telephoneNormaliseActif),
 
     CONSTRAINT fk_parent_ecole FOREIGN KEY (idEcole)
     REFERENCES Ecole(idEcole),
@@ -1751,6 +1765,7 @@ CREATE TABLE IF NOT EXISTS SanteEleve (
     maladiesChroniques TEXT         NULL,
     urgenceNom         VARCHAR(100) NULL,
     urgenceTelephone   VARCHAR(30)  NULL,
+    indicateurAlertSante TINYINT(1)  NOT NULL DEFAULT 0,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
@@ -1808,35 +1823,86 @@ CREATE TABLE IF NOT EXISTS DocumentEleve (
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
+CREATE TABLE IF NOT EXISTS RegleRemiseFratrie (
+    idRegle    VARCHAR(50)  NOT NULL,
+    idEcole    VARCHAR(50)  NOT NULL,
+    idAnnee    VARCHAR(50)  NOT NULL,
+    rang       INT          NOT NULL,
+    taux       DECIMAL(5,2) NOT NULL,
+    version    BIGINT       NOT NULL DEFAULT 1,
+    deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    rang_actif INT GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN rang END) VIRTUAL,
+    PRIMARY KEY (idRegle),
+    UNIQUE KEY uq_rrf (idEcole, idAnnee, rang_actif),
+    INDEX idx_rrf_sync (idEcole, updated_at, version),
+    FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
+    FOREIGN KEY (idAnnee) REFERENCES AnneeScolaire(idAnnee),
+    CHECK (rang >= 2),
+    CHECK (taux BETWEEN 0 AND 100)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
+CREATE TABLE IF NOT EXISTS ReleveFamille (
+    idReleve     VARCHAR(50)  NOT NULL,
+    idEcole      VARCHAR(50)  NOT NULL,
+    idAnnee      VARCHAR(50)  NOT NULL,
+    idParent     VARCHAR(50)  NOT NULL,
+    dateEmission DATE         NOT NULL,
+    version      BIGINT       NOT NULL DEFAULT 1,
+    deleted_at   TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at   TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (idReleve),
+    UNIQUE KEY uq_releve (idParent, idAnnee, dateEmission),
+    INDEX idx_releve_sync (idEcole, updated_at, version),
+    FOREIGN KEY (idEcole)  REFERENCES Ecole(idEcole),
+    FOREIGN KEY (idAnnee)  REFERENCES AnneeScolaire(idAnnee),
+    FOREIGN KEY (idParent) REFERENCES Parent(idParent)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS ReleveFamilleFacture (
+                                                    idReleveFacture VARCHAR(50)  NOT NULL,
+    idEcole         VARCHAR(50)  NOT NULL,
+    idReleve        VARCHAR(50)  NOT NULL,
+    idFacture       VARCHAR(50)  NOT NULL,
+    version         BIGINT       NOT NULL DEFAULT 1,
+    deleted_at      TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at      TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (idReleveFacture),
+    UNIQUE KEY uq_releve_facture (idReleve, idFacture),
+    INDEX idx_rf_sync (idEcole, updated_at, version),
+    FOREIGN KEY (idEcole)   REFERENCES Ecole(idEcole),
+    FOREIGN KEY (idReleve)  REFERENCES ReleveFamille(idReleve),
+    FOREIGN KEY (idFacture) REFERENCES Facture(idFacture)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+CREATE TABLE IF NOT EXISTS Notification (
+                                            idNotification VARCHAR(50)  NOT NULL,
+    idEcole        VARCHAR(50)  NOT NULL,
+    idParent       VARCHAR(50)  NOT NULL,
+    idReleve       VARCHAR(50)  NULL,
+    typeMessage    VARCHAR(30)  NOT NULL,
+    canal          ENUM('WHATSAPP','SMS','EMAIL') NOT NULL,
+    destinataire   VARCHAR(150) NOT NULL,
+    message        TEXT         NOT NULL,
+    cleDedup       VARCHAR(150) NOT NULL,
+    statut         ENUM('EN_ATTENTE','ENVOYEE','ECHEC') NOT NULL DEFAULT 'EN_ATTENTE',
+    version        BIGINT       NOT NULL DEFAULT 1,
+    deleted_at     TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at     TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    PRIMARY KEY (idNotification),
+    UNIQUE KEY uq_notif_dedup (idEcole, cleDedup),
+    INDEX idx_notif_file (idEcole, statut, created_at),
+    INDEX idx_notif_sync (idEcole, updated_at, version),
+    FOREIGN KEY (idEcole)  REFERENCES Ecole(idEcole),
+    FOREIGN KEY (idParent) REFERENCES Parent(idParent),
+    FOREIGN KEY (idReleve) REFERENCES ReleveFamille(idReleve)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 
 
@@ -1844,7 +1910,7 @@ CREATE TABLE IF NOT EXISTS DocumentEleve (
 
 
 CREATE TABLE IF NOT EXISTS Inscription (
-                                           idInscription VARCHAR(50) NOT NULL,
+    idInscription VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
     idAnnee VARCHAR(50) NOT NULL,

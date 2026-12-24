@@ -1,8 +1,16 @@
-//package org.erpklassup.erpklassup.controllers.actionPage;
-//
-//import javafx.scene.control.Button;
-//
-//public class TableauBordGeneralController implements Initializable {
+package org.erpklassup.erpklassup.controllers.actionPage;
+
+import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
+
+import java.net.URL;
+import java.util.ResourceBundle;
+
+public class TableauBordGeneralController implements Initializable {
+    @Override
+    public void initialize(URL location, ResourceBundle resources) {
+
+    }
 //
 //    @FXML private ScrollPane rootScroll;
 //    @FXML private Label lblAccueil;
@@ -111,4 +119,4 @@
 //        tuileImpayes.setVisible(s.aPermission("FINANCE_LIRE"));
 //        tuilePersonnel.setVisible(s.aPermission("RH_LIRE"));
 //    }
-//}
+}

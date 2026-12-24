@@ -8,35 +8,47 @@ import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 public class TypeFraisDAO {
 
     private static final String COLONNES =
             "idTypeFrais, idEcole, codeFrais, libelle, description, categorie, "
                     + "beneficiaire, estObligatoireInscription, ordreAffichage, version, "
-                    + "created_at, updated_at";
+                    + "deleted_at, created_at, updated_at";
 
-    // ========== CREATE ==========
-    public boolean create(TypeFrais tf) {
+    // ========== CREATE (connexion externe — transactions) ==========
+    public boolean create(TypeFrais tf, Connection conn) throws SQLException {
+        if (tf.getIdTypeFrais() == null || tf.getIdTypeFrais().isBlank()) {
+            tf.setIdTypeFrais(UUID.randomUUID().toString());
+        }
         String sql = "INSERT INTO TypeFrais (idTypeFrais, idEcole, codeFrais, libelle, "
                 + "description, categorie, beneficiaire, estObligatoireInscription, ordreAffichage) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-
-            ps.setString(1, tf.getIdTypeFrais());
-            ps.setString(2, tf.getIdEcole());
-            ps.setString(3, tf.getCodeFrais());
-            ps.setString(4, tf.getLibelle());
-            ps.setString(5, tf.getDescription());
-            ps.setString(6, tf.getCategorie());
-            ps.setString(7, tf.getBeneficiaire());
-            ps.setBoolean(8, tf.isEstObligatoireInscription());
-            ps.setInt(9, tf.getOrdreAffichage());
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            ps.setString(i++, tf.getIdTypeFrais());
+            ps.setString(i++, tf.getIdEcole());
+            ps.setString(i++, tf.getCodeFrais());
+            ps.setString(i++, tf.getLibelle());
+            ps.setString(i++, tf.getDescription());
+            ps.setString(i++, tf.getCategorie());
+            ps.setString(i++, tf.getBeneficiaire());
+            ps.setBoolean(i++, tf.isEstObligatoireInscription());
+            ps.setInt(i, tf.getOrdreAffichage());
 
             return ps.executeUpdate() > 0;
+        }
+    }
 
+    // ========== CREATE (autonome) ==========
+    public boolean create(TypeFrais tf) {
+        if (tf.getIdTypeFrais() == null || tf.getIdTypeFrais().isBlank()) {
+            tf.setIdTypeFrais(UUID.randomUUID().toString());
+        }
+        try (Connection conn = Database.getConnexion()) {
+            return create(tf, conn);
         } catch (SQLException e) {
             System.err.println("Erreur create TypeFrais : " + e.getMessage());
             return false;
@@ -54,7 +66,7 @@ public class TypeFraisDAO {
             ps.setString(1, idTypeFrais);
 
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return Optional.of(mapper(rs));
+                if (rs.next()) return Optional.of(mapToTypeFrais(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur findById TypeFrais : " + e.getMessage());
@@ -76,7 +88,6 @@ public class TypeFraisDAO {
                 + "ORDER BY ordreAffichage, libelle";
 
         List<TypeFrais> resultats = new ArrayList<>();
-
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
@@ -84,24 +95,23 @@ public class TypeFraisDAO {
             ps.setString(2, categorie);
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) resultats.add(mapper(rs));
+                while (rs.next()) resultats.add(mapToTypeFrais(rs));
             }
         } catch (SQLException e) {
-            System.err.println("Erreur findByCategorie : " + e.getMessage());
+            System.err.println("Erreur findByCategorie TypeFrais : " + e.getMessage());
         }
         return resultats;
     }
 
     private List<TypeFrais> lister(String sql, String parametre) {
         List<TypeFrais> resultats = new ArrayList<>();
-
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, parametre);
 
             try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) resultats.add(mapper(rs));
+                while (rs.next()) resultats.add(mapToTypeFrais(rs));
             }
         } catch (SQLException e) {
             System.err.println("Erreur liste TypeFrais : " + e.getMessage());
@@ -126,46 +136,57 @@ public class TypeFraisDAO {
             }
         } catch (SQLException e) {
             System.err.println("Erreur existeCode TypeFrais : " + e.getMessage());
-            return true; // en cas de doute, on bloque la création
+            return true; // en cas de doute, on bloque
         }
     }
 
-    // ========== UPDATE ==========
-    public boolean update(TypeFrais tf) {
+    // ========== UPDATE (connexion externe — transactions) ==========
+    public boolean update(TypeFrais tf, Connection conn) throws SQLException {
         String sql = "UPDATE TypeFrais SET libelle = ?, description = ?, categorie = ?, "
                 + "beneficiaire = ?, estObligatoireInscription = ?, ordreAffichage = ?, "
-                + "updated_at = NOW(3), version = version + 1 "
-                + "WHERE idTypeFrais = ? AND deleted_at IS NULL";
+                + "version = version + 1, updated_at = NOW(3) "
+                + "WHERE idTypeFrais = ? AND idEcole = ? AND version = ? AND deleted_at IS NULL";
 
-        try (Connection conn = Database.getConnexion();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            int i = 1;
+            ps.setString(i++, tf.getLibelle());
+            ps.setString(i++, tf.getDescription());
+            ps.setString(i++, tf.getCategorie());
+            ps.setString(i++, tf.getBeneficiaire());
+            ps.setBoolean(i++, tf.isEstObligatoireInscription());
+            ps.setInt(i++, tf.getOrdreAffichage());
+            ps.setString(i++, tf.getIdTypeFrais());
+            ps.setString(i++, tf.getIdEcole());
+            ps.setLong(i, tf.getVersion() != null ? tf.getVersion() : 1L);
 
-            ps.setString(1, tf.getLibelle());
-            ps.setString(2, tf.getDescription());
-            ps.setString(3, tf.getCategorie());
-            ps.setString(4, tf.getBeneficiaire());
-            ps.setBoolean(5, tf.isEstObligatoireInscription());
-            ps.setInt(6, tf.getOrdreAffichage());
-            ps.setString(7, tf.getIdTypeFrais());
+            boolean ok = ps.executeUpdate() > 0;
+            if (ok) tf.incrementerVersion();
+            return ok;
+        }
+    }
 
-            return ps.executeUpdate() > 0;
-
+    // ========== UPDATE (autonome) ==========
+    public boolean update(TypeFrais tf) {
+        try (Connection conn = Database.getConnexion()) {
+            return update(tf, conn);
         } catch (SQLException e) {
             System.err.println("Erreur update TypeFrais : " + e.getMessage());
             return false;
         }
     }
 
-    // ========== DELETE (logique) ==========
-    public boolean supprimer(String idTypeFrais) {
+    // ========== DELETE (soft) ==========
+    public boolean softDelete(String idEcole, String idTypeFrais, long version) {
         String sql = "UPDATE TypeFrais SET deleted_at = NOW(3), "
-                + "updated_at = NOW(3), version = version + 1 "
-                + "WHERE idTypeFrais = ? AND deleted_at IS NULL";
+                + "version = version + 1, updated_at = NOW(3) "
+                + "WHERE idEcole = ? AND idTypeFrais = ? AND version = ? AND deleted_at IS NULL";
 
         try (Connection conn = Database.getConnexion();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
-            ps.setString(1, idTypeFrais);
+            ps.setString(1, idEcole);
+            ps.setString(2, idTypeFrais);
+            ps.setLong(3, version);
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
@@ -197,7 +218,7 @@ public class TypeFraisDAO {
     }
 
     // ========== MAPPING ==========
-    private TypeFrais mapper(ResultSet rs) throws SQLException {
+    private TypeFrais mapToTypeFrais(ResultSet rs) throws SQLException {
         TypeFrais tf = new TypeFrais();
         tf.setIdTypeFrais(rs.getString("idTypeFrais"));
         tf.setIdEcole(rs.getString("idEcole"));
@@ -209,6 +230,9 @@ public class TypeFraisDAO {
         tf.setEstObligatoireInscription(rs.getBoolean("estObligatoireInscription"));
         tf.setOrdreAffichage(rs.getInt("ordreAffichage"));
         tf.setVersion(rs.getLong("version"));
+
+        Timestamp deleted = rs.getTimestamp("deleted_at");
+        if (deleted != null) tf.setDeletedAt(deleted.toLocalDateTime());
 
         Timestamp cree = rs.getTimestamp("created_at");
         if (cree != null) tf.setCreatedAt(cree.toLocalDateTime());

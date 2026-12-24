@@ -13,8 +13,6 @@ import java.util.UUID;
 
 public class ParentDAO {
 
-    // ========== CREATE ==========
-
     public boolean create(Parent p, Connection conn) throws SQLException {
         String sql = """
         INSERT INTO Parent
@@ -422,5 +420,31 @@ public class ParentDAO {
             }
         }
         return Optional.empty();
+    }
+
+    public Optional<String> trouverIdParentParTelephone(Connection conn,
+                                                        String idEcole,
+                                                        String telephoneNormalise)
+            throws SQLException {
+
+        String sql = """
+        SELECT idParent
+        FROM Parent
+        WHERE idEcole = ?
+          AND telephoneNormalise = ?
+          AND deleted_at IS NULL
+        LIMIT 1
+        """;
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, idEcole);
+            ps.setString(2, telephoneNormalise);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next()
+                        ? Optional.of(rs.getString("idParent"))
+                        : Optional.empty();
+            }
+        }
     }
 }

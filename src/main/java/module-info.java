@@ -75,6 +75,9 @@ module org.erpklassup.erpklassup {
     opens  org.erpklassup.erpklassup.controllers.actionPage.RBAC to javafx.fxml;
     exports org.erpklassup.erpklassup.controllers.actionPage.RBAC;
 
+    opens  org.erpklassup.erpklassup.controllers.actionPage.Finance to javafx.fxml;
+    exports org.erpklassup.erpklassup.controllers.actionPage.Finance;
+
 
     exports org.erpklassup.erpklassup.util.grh;
     opens org.erpklassup.erpklassup.util.grh to javafx.fxml;
