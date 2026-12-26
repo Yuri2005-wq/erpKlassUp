@@ -10,6 +10,7 @@ import javafx.scene.shape.Circle;
 import javafx.stage.Window;
 import javafx.util.Duration;
 
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.regex.Pattern;
 
@@ -627,25 +628,43 @@ public final class ValidationUtil {
         if (field == null) return;
 
         field.setTextFormatter(new javafx.scene.control.TextFormatter<>(change -> {
-            // On reconstruit le texte brut (sans espaces) après le changement
-            String ancienTexte = change.getControlText();
-            String nouveauTexte = ancienTexte.substring(0, change.getRangeStart())
-                    + (change.getText() != null ? change.getText() : "")
-                    + ancienTexte.substring(change.getRangeEnd());
+            // Simple déplacement du curseur ou sélection : ne rien reformater
+            if (!change.isContentChange()) return change;
 
+            String nouveauTexte = change.getControlNewText();
             String chiffres = nouveauTexte.replaceAll("[^0-9]", "");
             if (chiffres.length() > 15) return null;
 
-            // On reformate avec des espaces tous les 3 chiffres
+            // Nombre de chiffres à droite du curseur, à conserver après formatage
+            int finSaisie = change.getRangeStart() + change.getText().length();
+            int chiffresADroite = nouveauTexte.substring(finSaisie)
+                    .replaceAll("[^0-9]", "").length();
+
             String formate = formaterMontant(chiffres);
 
-            // ✅ On remplace TOUT le contenu du champ par la version formatée
-            //    (évite la ré-entrance car on ne touche qu'au texte final)
-            change.setRange(0, ancienTexte.length());
-            change.setText(formate);
+            int curseur = formate.length();
+            for (int restants = chiffresADroite; restants > 0 && curseur > 0; ) {
+                if (Character.isDigit(formate.charAt(--curseur))) restants--;
+            }
+            while (curseur > 0 && formate.charAt(curseur - 1) == ' ') curseur--;
 
+            change.setRange(0, change.getControlText().length());
+            change.setText(formate);
+            change.setCaretPosition(curseur);
+            change.setAnchor(curseur);
             return change;
         }));
+    }
+
+    public static void ecrireMontantFormate(TextField field, java.math.BigDecimal valeur) {
+        if (field == null) return;
+        if (valeur == null) {
+            field.clear();
+            return;
+        }
+        // Arrondi à l'unité (FCFA) avant de formater
+        String chiffres = valeur.setScale(0, RoundingMode.HALF_UP).toPlainString();
+        field.setText(formaterMontant(chiffres.replaceAll("[^0-9]", "")));
     }
 
     /**
@@ -681,13 +700,5 @@ public final class ValidationUtil {
     /**
      * Écrit une valeur numérique dans un champ formaté par {@link #forcerMontantFormate(TextField)}.
      */
-    public static void ecrireMontantFormate(TextField field, java.math.BigDecimal valeur) {
-        if (field == null) return;
-        if (valeur == null) {
-            field.clear();
-            return;
-        }
-        String chiffres = valeur.toPlainString().replaceAll("[^0-9]", "");
-        field.setText(formaterMontant(chiffres));
-    }
+
 }

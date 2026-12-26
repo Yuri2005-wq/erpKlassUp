@@ -347,8 +347,8 @@ public class TarificationController implements Initializable, VueDisposable {
                 formaterMontant(d.getValue().getMontant())));
 
         colEcheance.setCellValueFactory(d -> new SimpleStringProperty(
-                d.getValue().getDateEcheance() != null
-                        ? d.getValue().getDateEcheance().format(FORMAT_DATE)
+                d.getValue().resumeEcheance() != null
+                        ? d.getValue().resumeEcheance()
                         : "—"));
 
         colTypeInscription.setCellValueFactory(d -> new SimpleStringProperty(
@@ -468,7 +468,7 @@ public class TarificationController implements Initializable, VueDisposable {
                 "/org/erpklassup/erpklassup/view/Finance/grille-modal.fxml",
                 "Nouveau tarif",
                 getStage(),
-                580, 680
+                580, 472
         );
         if (ctrl != null) {
             ctrl.initData(idEcoleCourante, null, this::relancerServiceImmediatement);
@@ -482,7 +482,7 @@ public class TarificationController implements Initializable, VueDisposable {
                 "/org/erpklassup/erpklassup/view/Finance/grille-modal.fxml",
                 "Modifier le tarif",
                 getStage(),
-                580, 680
+                580, 472
         );
         if (ctrl != null) {
             ctrl.initData(idEcoleCourante, t, this::relancerServiceImmediatement);

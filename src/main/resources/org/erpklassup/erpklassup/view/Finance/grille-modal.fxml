@@ -5,6 +5,8 @@
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.HBox?>
@@ -39,93 +41,121 @@
         <Separator />
 
         <!-- ===== Formulaire ===== -->
-        <VBox spacing="16.0">
-            <children>
-                <!-- Année + Type de frais -->
-                <HBox spacing="12.0">
-                    <children>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Année scolaire *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <ComboBox fx:id="comboAnnee" maxWidth="Infinity" />
-                                <Label fx:id="errAnnee" managed="false" styleClass="field-error" visible="false" />
-                            </children>
-                        </VBox>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Type de frais *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <ComboBox fx:id="comboTypeFrais" maxWidth="Infinity" />
-                                <Label fx:id="errTypeFrais" managed="false" styleClass="field-error" visible="false" />
-                            </children>
-                        </VBox>
-                    </children>
-                </HBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="form-scroll" VBox.vgrow="ALWAYS">
+            <VBox spacing="16.0">
+                <children>
+                    <!-- Année + Type de frais -->
+                    <HBox spacing="12.0">
+                        <children>
+                            <VBox spacing="6.0" prefWidth="200.0" minWidth="180.0" maxWidth="220.0">
+                                <children>
+                                    <Label text="Année scolaire *" textFill="#334155">
+                                        <font><Font name="System Bold" size="12.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="comboAnnee" maxWidth="Infinity" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Type de frais *" textFill="#334155">
+                                        <font><Font name="System Bold" size="12.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="comboTypeFrais" maxWidth="Infinity" />
+                                </children>
+                            </VBox>
+                        </children>
+                    </HBox>
 
-                <!-- Niveau + Filière -->
-                <HBox spacing="12.0">
-                    <children>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Niveau *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <ComboBox fx:id="comboNiveau" maxWidth="Infinity" />
-                                <Label fx:id="errNiveau" managed="false" styleClass="field-error" visible="false" />
-                            </children>
-                        </VBox>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Filière (optionnel)" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <ComboBox fx:id="comboFiliere" maxWidth="Infinity" />
-                            </children>
-                        </VBox>
-                    </children>
-                </HBox>
+                    <!-- Niveau + Filière -->
+                    <HBox spacing="12.0">
+                        <children>
+                            <VBox spacing="6.0" prefWidth="200.0" minWidth="180.0" maxWidth="220.0">
+                                <children>
+                                    <Label text="Niveau *" textFill="#334155">
+                                        <font><Font name="System Bold" size="12.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="comboNiveau" maxWidth="Infinity" />
+                                </children>
+                            </VBox>
+                            <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                                <children>
+                                    <Label text="Filière (optionnel)" textFill="#334155">
+                                        <font><Font name="System Bold" size="12.0" /></font>
+                                    </Label>
+                                    <ComboBox fx:id="comboFiliere" maxWidth="Infinity" />
+                                </children>
+                            </VBox>
+                        </children>
+                    </HBox>
 
-                <!-- Montant + Échéance -->
-                <HBox spacing="12.0">
-                    <children>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Montant (FCFA) *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <TextField fx:id="txtMontant" promptText="ex: 45000" styleClass="input" />
-                                <Label fx:id="errMontant" managed="false" styleClass="field-error" visible="false" />
-                            </children>
-                        </VBox>
-                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
-                            <children>
-                                <Label text="Date d'échéance" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                                <DatePicker fx:id="dateEcheance" maxWidth="Infinity" styleClass="date-picker-custom" />
-                            </children>
-                        </VBox>
-                    </children>
-                </HBox>
+                    <!-- Type d'inscription cible -->
+                    <VBox spacing="6.0">
+                        <children>
+                            <Label text="Type d'inscription cible" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                            <ComboBox fx:id="comboTypeInscription" maxWidth="Infinity" />
+                        </children>
+                    </VBox>
 
-                <!-- Type d'inscription cible -->
-                <VBox spacing="6.0">
-                    <children>
-                        <Label text="Type d'inscription cible" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
-                        <ComboBox fx:id="comboTypeInscription" maxWidth="Infinity" />
-                    </children>
-                </VBox>
+                    <Separator />
 
-                <!-- Erreur globale -->
-                <Label fx:id="errGlobal" managed="false" styleClass="error-label" visible="false" wrapText="true" />
-            </children>
-        </VBox>
+                    <!-- Montant + mode de paiement -->
+                    <HBox spacing="12.0">
+                        <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                            <Label text="Montant total (FCFA) *" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                            <TextField fx:id="txtMontant" promptText="ex : 45 000" styleClass="input" />
+                            <Label fx:id="errMontant" managed="false" styleClass="field-error" visible="false" />
+                        </VBox>
+                        <VBox spacing="6.0">
+                            <Label text="Mode de paiement" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                            <HBox styleClass="segment">
+                                <ToggleButton fx:id="btnUnique" mnemonicParsing="false" styleClass="segment-gauche" text="Paiement unique" />
+                                <ToggleButton fx:id="btnTranches" mnemonicParsing="false" styleClass="segment-droite" text="Par tranches" />
+                            </HBox>
+                        </VBox>
+                    </HBox>
+
+                    <VBox fx:id="zoneUnique" spacing="6.0">
+                        <Label text="Date d'échéance" textFill="#334155"><font><Font name="System Bold" size="12.0" /></font></Label>
+                        <DatePicker fx:id="dateEcheance" maxWidth="Infinity" styleClass="date-picker-custom" />
+                    </VBox>
+
+                    <VBox fx:id="zoneTranches" spacing="8.0">
+                        <HBox spacing="8.0" styleClass="tranche-entete">
+                            <Label text="Libellé" maxWidth="Infinity" HBox.hgrow="ALWAYS" />
+                            <Label text="Montant" prefWidth="120.0" minWidth="120.0" />
+                            <Label text="Échéance" prefWidth="140.0" minWidth="140.0" />
+                            <Label prefWidth="34.0" minWidth="34.0" />
+                        </HBox>
+                        <VBox fx:id="listeTranches" spacing="8.0" />
+                        <HBox alignment="CENTER_LEFT" spacing="8.0">
+                            <Button fx:id="btnAjouterTranche" mnemonicParsing="false" styleClass="btn-icon-light" text="Ajouter une tranche">
+                                <graphic><FontIcon iconLiteral="fth-plus" iconSize="14" /></graphic>
+                            </Button>
+                            <Button fx:id="btnRepartir" mnemonicParsing="false" styleClass="btn-icon-light" text="Répartir également" />
+                        </HBox>
+                        <Label fx:id="lblRepartition" styleClass="repartition" maxWidth="Infinity" wrapText="true" />
+                    </VBox>
+
+                    <!-- Erreur globale -->
+                    <Label fx:id="errGlobal" managed="false" styleClass="error-label" visible="false" wrapText="true" />
+                </children>
+            </VBox>
+        </ScrollPane>
 
         <!-- ===== Actions ===== -->
         <HBox alignment="CENTER_RIGHT" spacing="12.0">
             <children>
                 <Button fx:id="btnAnnuler" onAction="#handleAnnuler" styleClass="btn-icon-light" text="Annuler">
                     <font><Font name="System Bold" size="13.0" /></font>
-               <graphic>
-                  <FontIcon iconLiteral="fth-x" iconSize="16" />
-               </graphic>
+                    <graphic>
+                        <FontIcon iconLiteral="fth-x" iconSize="16" />
+                    </graphic>
                 </Button>
                 <Button fx:id="btnEnregistrer" defaultButton="true" onAction="#handleEnregistrer" styleClass="button-primary" text="Enregistrer">
                     <font><Font name="System Bold" size="13.0" /></font>
-               <graphic>
-                  <FontIcon iconLiteral="fth-save" iconSize="16" />
-               </graphic>
+                    <graphic>
+                        <FontIcon iconLiteral="fth-save" iconSize="16" />
+                    </graphic>
                 </Button>
             </children>
             <VBox.margin><Insets top="8.0" /></VBox.margin>

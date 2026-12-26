@@ -5,6 +5,9 @@ import org.erpklassup.erpklassup.models.RBAC.BaseEntity;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Tarification extends BaseEntity {
 
@@ -15,7 +18,7 @@ public class Tarification extends BaseEntity {
     private String idTypeFrais;
     private String typeInscriptionCible;   // TOUS | NOUVELLE | REINSCRIPTION | TRANSFERT
     private BigDecimal montant;
-    private LocalDate dateEcheance;        // nullable
+    private List<TrancheTarification> tranches = new ArrayList<>();
 
     public Tarification() {
         super();
@@ -49,8 +52,32 @@ public class Tarification extends BaseEntity {
     public BigDecimal getMontant() { return montant; }
     public void setMontant(BigDecimal montant) { this.montant = montant; }
 
-    public LocalDate getDateEcheance() { return dateEcheance; }
-    public void setDateEcheance(LocalDate dateEcheance) { this.dateEcheance = dateEcheance; }
+    public List<TrancheTarification> getTranches() { return tranches; }
+    public void setTranches(List<TrancheTarification> tranches) {
+        this.tranches = tranches != null ? new ArrayList<>(tranches) : new ArrayList<>();
+    }
+
+    public boolean estPaiementUnique() { return tranches.size() == 1; }
+
+    /** Paiement unique : conserve la première tranche existante (et son identifiant). */
+    public void definirPaiementUnique(LocalDate dateEcheance) {
+        TrancheTarification tr = tranches.isEmpty()
+                ? new TrancheTarification() : tranches.get(0);
+        tr.setLibelle("Paiement unique");
+        tr.setMontant(montant);
+        tr.setDateEcheance(dateEcheance);
+        tranches = new ArrayList<>(List.of(tr));
+    }
+
+    /** Texte court pour les tableaux et les fiches. */
+    public String resumeEcheance() {
+        if (tranches.isEmpty()) return "—";
+        LocalDate date = tranches.get(0).getDateEcheance();
+        String texte = date != null
+                ? date.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) : null;
+        if (estPaiementUnique()) return texte != null ? texte : "—";
+        return tranches.size() + " tranches" + (texte != null ? ", dès le " + texte : "");
+    }
 
     @Override
     public String toString() {

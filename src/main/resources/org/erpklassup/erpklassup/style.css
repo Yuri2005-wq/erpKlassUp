@@ -2910,3 +2910,26 @@
 
 /* Carte KPI masquée pour les rôles sans accès paie : on retire, on ne grise pas */
 .grh-dashboard .kpi-masque { visibility: hidden; -fx-managed: false; }
+
+.form-scroll, .form-scroll > .viewport { -fx-background-color: transparent; -fx-background: transparent; }
+.form-scroll { -fx-padding: 0; }
+.form-scroll > .viewport > * > * { -fx-padding: 0 6 4 0; }
+
+.segment .toggle-button {
+    -fx-background-color: #CBD5E1, white;
+    -fx-background-insets: 0, 1;
+    -fx-text-fill: #334155;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+.segment .segment-gauche { -fx-background-radius: 6 0 0 6, 5 0 0 5; }
+.segment .segment-droite { -fx-background-radius: 0 6 6 0, 0 5 5 0; }
+.segment .toggle-button:selected { -fx-background-color: #16213A, #16213A; -fx-text-fill: white; }
+.segment .toggle-button:focused { -fx-background-color: #3B82F6, white; }
+.segment .toggle-button:selected:focused { -fx-background-color: #3B82F6, #16213A; }
+
+.tranche-entete .label { -fx-text-fill: #64748B; -fx-font-size: 11px; }
+
+.repartition { -fx-padding: 8 0 0 0; -fx-border-color: #E2E8F0 transparent transparent transparent; -fx-font-weight: bold; }
+.repartition.equilibre { -fx-text-fill: #15803D; }
+.repartition.ecart { -fx-text-fill: #B45309; }

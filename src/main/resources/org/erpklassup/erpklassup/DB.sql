@@ -2118,16 +2118,16 @@ CREATE TABLE IF NOT EXISTS Tarification (
     idTypeFrais VARCHAR(50) NOT NULL,
     typeInscriptionCible ENUM('TOUS', 'NOUVELLE', 'REINSCRIPTION', 'TRANSFERT') NOT NULL DEFAULT 'TOUS',
     montant DECIMAL(12,2) NOT NULL,
-    dateEcheance DATE NULL,
     version BIGINT DEFAULT 1,
     deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
     created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
     updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-    tarif_actif VARCHAR(160) GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN
-                                                  CONCAT(idNiveau, '_', IFNULL(idFiliere, '@ALL'), '_', idAnnee, '_', idTypeFrais) END) VIRTUAL,
+    tarif_actif VARCHAR(220) GENERATED ALWAYS AS (CASE WHEN deleted_at IS NULL THEN
+                                                  CONCAT(idNiveau, '_', IFNULL(idFiliere, '@ALL'), '_', idAnnee, '_',
+    idTypeFrais, '_', typeInscriptionCible) END) VIRTUAL,
     PRIMARY KEY (idTarification),
-    UNIQUE KEY uq_tarif_scolarite_actif (tarif_actif, idEcole),
     INDEX idx_tar_sync (idEcole, updated_at, version),
+    UNIQUE KEY uq_tarif_scolarite_actif (tarif_actif, idEcole),
     CONSTRAINT fk_tar_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
     CONSTRAINT fk_tar_niveau FOREIGN KEY (idNiveau) REFERENCES Niveau(idNiveau),
     CONSTRAINT fk_tar_filiere FOREIGN KEY (idFiliere) REFERENCES Filiere(idFiliere),
@@ -2136,8 +2136,32 @@ CREATE TABLE IF NOT EXISTS Tarification (
     CONSTRAINT chk_tar_montant CHECK (montant >= 0)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS TrancheTarification (
+    idTrancheTarification VARCHAR(50) NOT NULL,
+    idEcole VARCHAR(50) NOT NULL,
+    idTarification VARCHAR(50) NOT NULL,
+    ordre INT NOT NULL,
+    libelle VARCHAR(100) NOT NULL,
+    montant DECIMAL(12,2) NOT NULL,
+    dateEcheance DATE NULL,  -- NULL = aucune date limite définie
+    version BIGINT DEFAULT 1,
+    deleted_at TIMESTAMP(3) NULL DEFAULT NULL,
+    created_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3),
+    updated_at TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+    tranche_actif VARCHAR(80) GENERATED ALWAYS AS
+        (CASE WHEN deleted_at IS NULL THEN CONCAT(idTarification, '_', ordre) END) VIRTUAL,
+    PRIMARY KEY (idTrancheTarification),
+    UNIQUE KEY uq_trtar_actif (tranche_actif, idEcole),
+    INDEX idx_trtar_tarif (idTarification),
+    INDEX idx_trtar_sync (idEcole, updated_at, version),
+    CONSTRAINT fk_trtar_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
+    CONSTRAINT fk_trtar_tarif FOREIGN KEY (idTarification) REFERENCES Tarification(idTarification),
+    CONSTRAINT chk_trtar_montant CHECK (montant >= 0)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 CREATE TABLE IF NOT EXISTS Facture (
-                                       idFacture VARCHAR(50) NOT NULL,
+    idFacture VARCHAR(50) NOT NULL,
     idEcole VARCHAR(50) NOT NULL,
     idEleve VARCHAR(50) NOT NULL,
     idAnnee VARCHAR(50) NOT NULL,
@@ -2187,6 +2211,7 @@ CREATE TABLE IF NOT EXISTS LigneFacture (
     idEcole VARCHAR(50) NOT NULL,
     idFacture VARCHAR(50) NOT NULL,
     idTypeFrais VARCHAR(50) NOT NULL,
+    idTrancheTarification VARCHAR(50) NULL,
     libelle VARCHAR(150) NOT NULL,
     montant DECIMAL(12,2) NOT NULL,
     dateEcheance DATE NULL,
@@ -2201,9 +2226,9 @@ CREATE TABLE IF NOT EXISTS LigneFacture (
     CONSTRAINT fk_lf_ecole FOREIGN KEY (idEcole) REFERENCES Ecole(idEcole),
     CONSTRAINT fk_lf_facture FOREIGN KEY (idFacture) REFERENCES Facture(idFacture),
     CONSTRAINT fk_lf_tf FOREIGN KEY (idTypeFrais) REFERENCES TypeFrais(idTypeFrais),
+    CONSTRAINT fk_lf_tranche FOREIGN KEY (idTrancheTarification) REFERENCES TrancheTarification(idTrancheTarification),
     CONSTRAINT chk_lf_montant CHECK (montant >= 0)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
 
 
 CREATE TABLE IF NOT EXISTS Paiement (

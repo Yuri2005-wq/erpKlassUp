@@ -3,29 +3,40 @@ package org.erpklassup.erpklassup.service.Finance;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import org.erpklassup.erpklassup.Database;
 import org.erpklassup.erpklassup.dao.Finance.TarificationDAO;
+import org.erpklassup.erpklassup.dao.Finance.TrancheTarificationDAO;
 import org.erpklassup.erpklassup.models.Finance.Tarification;
+import org.erpklassup.erpklassup.models.Finance.TrancheTarification;
 import org.erpklassup.erpklassup.service.RBAC.ServiceAsyncBase;
 
 import java.math.BigDecimal;
+import java.sql.Connection;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 
 @SuppressWarnings({"unused", "SpellCheckingInspection"})
 public class TarificationService extends ServiceAsyncBase {
 
     private final TarificationDAO tarificationDAO;
+    private final TrancheTarificationDAO trancheDAO;
 
     // ==========================================
     // CONSTRUCTEURS
     // ==========================================
     public TarificationService() {
-        this(new TarificationDAO());
+        this(new TarificationDAO(), new TrancheTarificationDAO());
     }
 
-    public TarificationService(TarificationDAO tarificationDAO) {
+    public TarificationService(TarificationDAO tarificationDAO,
+                               TrancheTarificationDAO trancheDAO) {
         this.tarificationDAO = tarificationDAO;
+        this.trancheDAO = trancheDAO;
     }
 
     // ==========================================
@@ -64,26 +75,16 @@ public class TarificationService extends ServiceAsyncBase {
         executer(() -> tarificationDAO.findById(idTarification), onSucces, onErreur);
     }
 
-    /**
-     * Résout le tarif applicable à un contexte d'inscription.
-     * Priorité : filière spécifique > @ALL, cible exacte > TOUS.
-     */
-    public Optional<Tarification> findTarifApplicable(String idEcole,
-                                                      String idNiveau,
-                                                      String idFiliere,
-                                                      String idAnnee,
-                                                      String idTypeFrais,
-                                                      String typeInscription) {
+    public Optional<Tarification> findTarifApplicable(String idEcole, String idNiveau,
+                                                      String idFiliere, String idAnnee,
+                                                      String idTypeFrais, String typeInscription) {
         return tarificationDAO.findTarifApplicable(
                 idEcole, idNiveau, idFiliere, idAnnee, idTypeFrais, typeInscription);
     }
 
-    public void findTarifApplicableAsync(String idEcole,
-                                         String idNiveau,
-                                         String idFiliere,
-                                         String idAnnee,
-                                         String idTypeFrais,
-                                         String typeInscription,
+    public void findTarifApplicableAsync(String idEcole, String idNiveau,
+                                         String idFiliere, String idAnnee,
+                                         String idTypeFrais, String typeInscription,
                                          Consumer<Optional<Tarification>> onSucces,
                                          Consumer<Throwable> onErreur) {
         executer(() -> tarificationDAO.findTarifApplicable(
@@ -93,17 +94,10 @@ public class TarificationService extends ServiceAsyncBase {
 
     // ==========================================
     // CRÉATION / MODIFICATION / SUPPRESSION
+    // Permissions RBAC à réactiver avec Autorisation.exigerAction("tarification.*")
     // ==========================================
-    public void creerAsync(Tarification t,
-                           Runnable onSucces,
-                           Consumer<Throwable> onErreur) {
+    public void creerAsync(Tarification t, Runnable onSucces, Consumer<Throwable> onErreur) {
         executerSansRetour(() -> {
-            // ⚠️ Permissions RBAC désactivées tant que les actions ne sont pas créées
-            // dans la table Permission / ActionPermission.
-            // Pour réactiver : décommenter la ligne ci-dessous et créer la permission
-            // "tarification.creer" dans le module RBAC.
-            // Autorisation.exigerAction("tarification.creer");
-
             valider(t);
 
             if (tarificationDAO.existeTarif(
@@ -114,18 +108,20 @@ public class TarificationService extends ServiceAsyncBase {
                         "Un tarif existe déjà pour ce niveau/filière/année/type/cible.");
             }
 
-            if (!tarificationDAO.create(t))
-                throw new IllegalStateException("Création de la tarification impossible.");
+            enTransaction(conn -> {
+                if (!tarificationDAO.create(t, conn))
+                    throw new IllegalStateException("Création de la tarification impossible.");
+                for (TrancheTarification tr : t.getTranches()) {
+                    tr.setIdTrancheTarification(null);
+                    rattacher(tr, t);
+                    trancheDAO.create(tr, conn);
+                }
+            });
         }, onSucces, onErreur);
     }
 
-    public void modifierAsync(Tarification t,
-                              Runnable onSucces,
-                              Consumer<Throwable> onErreur) {
+    public void modifierAsync(Tarification t, Runnable onSucces, Consumer<Throwable> onErreur) {
         executerSansRetour(() -> {
-            // ⚠️ Permissions RBAC désactivées — voir commentaire dans creerAsync().
-            // Autorisation.exigerAction("tarification.modifier");
-
             if (t.getIdTarification() == null || t.getIdTarification().isBlank())
                 throw new IllegalStateException("Identifiant de la tarification manquant.");
 
@@ -135,67 +131,57 @@ public class TarificationService extends ServiceAsyncBase {
                     t.getIdEcole(), t.getIdNiveau(), t.getIdFiliere(),
                     t.getIdAnnee(), t.getIdTypeFrais(),
                     t.getTypeInscriptionCible(), t.getIdTarification())) {
-                throw new IllegalStateException(
-                        "Un autre tarif existe déjà pour ce contexte.");
+                throw new IllegalStateException("Un autre tarif existe déjà pour ce contexte.");
             }
 
-            if (!tarificationDAO.update(t))
-                throw new IllegalStateException(
-                        "Mise à jour impossible (version obsolète ou tarif supprimé).");
+            enTransaction(conn -> {
+                if (!tarificationDAO.update(t, conn))
+                    throw new IllegalStateException(
+                            "Mise à jour impossible (version obsolète ou tarif supprimé).");
+                synchroniserTranches(t, conn);
+            });
+            t.incrementerVersion(); // seulement après le commit
         }, onSucces, onErreur);
     }
 
     public void supprimerAsync(String idEcole, String idTarification, long version,
-                               Runnable onSucces,
-                               Consumer<Throwable> onErreur) {
+                               Runnable onSucces, Consumer<Throwable> onErreur) {
         executerSansRetour(() -> {
-            // ⚠️ Permissions RBAC désactivées — voir commentaire dans creerAsync().
-            // Autorisation.exigerAction("tarification.supprimer");
-
             if (tarificationDAO.estUtilise(idTarification))
                 throw new IllegalStateException(
-                        "Cette tarification est déjà utilisée sur une facture ou une échéance.");
+                        "Cette tarification est déjà utilisée sur une facture.");
 
-            if (!tarificationDAO.softDelete(idEcole, idTarification, version))
-                throw new IllegalStateException(
-                        "Suppression impossible (version obsolète ou tarif introuvable).");
+            enTransaction(conn -> supprimer(idEcole, idTarification, version, conn));
         }, onSucces, onErreur);
     }
 
     // ==========================================
     // ACTIONS PAR LOT
     // ==========================================
-    public void supprimerEnMasseAsync(String idEcole,
-                                      List<Tarification> tarifs,
-                                      Runnable onSucces,
-                                      Consumer<Throwable> onErreur) {
+    public void supprimerEnMasseAsync(String idEcole, List<Tarification> tarifs,
+                                      Runnable onSucces, Consumer<Throwable> onErreur) {
         executerSansRetour(() -> {
-            // ⚠️ Permissions RBAC désactivées — voir commentaire dans creerAsync().
-            // Autorisation.exigerAction("tarification.supprimer");
-
             for (Tarification t : tarifs) {
                 if (tarificationDAO.estUtilise(t.getIdTarification())) {
                     throw new IllegalStateException(
                             "Le tarif « " + t.getIdTarification() + " » est déjà utilisé.");
                 }
             }
-            for (Tarification t : tarifs) {
-                long v = t.getVersion() != null ? t.getVersion() : 1L;
-                tarificationDAO.softDelete(idEcole, t.getIdTarification(), v);
-            }
+            enTransaction(conn -> {
+                for (Tarification t : tarifs) {
+                    long v = t.getVersion() != null ? t.getVersion() : 1L;
+                    supprimer(idEcole, t.getIdTarification(), v, conn);
+                }
+            });
         }, onSucces, onErreur);
     }
 
     // ==========================================
     // UTILITAIRES
     // ==========================================
-    public boolean existeTarif(String idEcole,
-                               String idNiveau,
-                               String idFiliere,
-                               String idAnnee,
-                               String idTypeFrais,
-                               String typeInscriptionCible,
-                               String idAExclure) {
+    public boolean existeTarif(String idEcole, String idNiveau, String idFiliere,
+                               String idAnnee, String idTypeFrais,
+                               String typeInscriptionCible, String idAExclure) {
         return tarificationDAO.existeTarif(idEcole, idNiveau, idFiliere,
                 idAnnee, idTypeFrais, typeInscriptionCible, idAExclure);
     }
@@ -220,5 +206,117 @@ public class TarificationService extends ServiceAsyncBase {
             throw new IllegalStateException("Le type d'inscription cible est obligatoire.");
         if (t.getMontant() == null || t.getMontant().compareTo(BigDecimal.ZERO) < 0)
             throw new IllegalStateException("Le montant doit être positif ou nul.");
+
+        validerTranches(t);
+    }
+
+    private void validerTranches(Tarification t) {
+        List<TrancheTarification> tranches = t.getTranches();
+        if (tranches.isEmpty())
+            throw new IllegalStateException("Au moins une tranche est requise.");
+
+        boolean unique = tranches.size() == 1;
+        if (unique) tranches.get(0).setMontant(t.getMontant());
+
+        BigDecimal somme = BigDecimal.ZERO;
+        LocalDate precedente = null;
+        int ordre = 1;
+
+        for (TrancheTarification tr : tranches) {
+            tr.setOrdre(ordre);
+            if (tr.getLibelle() == null || tr.getLibelle().isBlank())
+                tr.setLibelle(unique ? "Paiement unique" : "Tranche " + ordre);
+            if (tr.getMontant() == null || tr.getMontant().signum() < 0
+                    || (!unique && tr.getMontant().signum() == 0))
+                throw new IllegalStateException("Montant invalide pour la tranche " + ordre + ".");
+
+            if (!unique) {
+                LocalDate date = tr.getDateEcheance();
+                if (date == null)
+                    throw new IllegalStateException("Échéance requise pour la tranche " + ordre + ".");
+                if (precedente != null && !date.isAfter(precedente))
+                    throw new IllegalStateException("Les échéances doivent être croissantes.");
+                precedente = date;
+            }
+            somme = somme.add(tr.getMontant());
+            ordre++;
+        }
+
+        if (somme.compareTo(t.getMontant()) != 0)
+            throw new IllegalStateException(
+                    "La somme des tranches (" + somme.toPlainString()
+                            + ") doit égaler le montant du tarif.");
+    }
+
+    // ==========================================
+    // PERSISTANCE DES TRANCHES
+    // ==========================================
+    private void rattacher(TrancheTarification tr, Tarification t) {
+        tr.setIdEcole(t.getIdEcole());
+        tr.setIdTarification(t.getIdTarification());
+    }
+
+    private void synchroniserTranches(Tarification t, Connection conn) throws SQLException {
+        List<TrancheTarification> existantes = trancheDAO
+                .findByTarifications(List.of(t.getIdTarification()), conn)
+                .getOrDefault(t.getIdTarification(), List.of());
+
+        Set<String> conservees = new HashSet<>();
+        for (TrancheTarification tr : t.getTranches()) {
+            if (tr.getIdTrancheTarification() != null) conservees.add(tr.getIdTrancheTarification());
+        }
+        for (TrancheTarification ancienne : existantes) {
+            if (!conservees.contains(ancienne.getIdTrancheTarification()))
+                trancheDAO.softDelete(ancienne.getIdTrancheTarification(), conn);
+        }
+
+        trancheDAO.libererOrdres(t.getIdTarification(), conn);
+
+        Set<String> idsExistants = new HashSet<>();
+        existantes.forEach(e -> idsExistants.add(e.getIdTrancheTarification()));
+
+        for (TrancheTarification tr : t.getTranches()) {
+            rattacher(tr, t);
+            if (idsExistants.contains(tr.getIdTrancheTarification())) {
+                if (!trancheDAO.update(tr, conn))
+                    throw new IllegalStateException("Mise à jour d'une tranche impossible.");
+            } else {
+                tr.setIdTrancheTarification(null);
+                trancheDAO.create(tr, conn);
+            }
+        }
+    }
+
+    private void supprimer(String idEcole, String idTarification, long version,
+                           Connection conn) throws SQLException {
+        if (!tarificationDAO.softDelete(idEcole, idTarification, version, conn))
+            throw new IllegalStateException(
+                    "Suppression impossible (version obsolète ou tarif introuvable).");
+        trancheDAO.softDeleteParTarification(idTarification, conn);
+    }
+
+    // ==========================================
+    // TRANSACTIONS
+    // ==========================================
+    @FunctionalInterface
+    private interface Operation {
+        void executer(Connection conn) throws SQLException;
+    }
+
+    private void enTransaction(Operation operation) {
+        try (Connection conn = Database.getConnexion()) {
+            conn.setAutoCommit(false);
+            try {
+                operation.executer(conn);
+                conn.commit();
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException("Erreur base de données : " + e.getMessage(), e);
+        }
     }
 }
